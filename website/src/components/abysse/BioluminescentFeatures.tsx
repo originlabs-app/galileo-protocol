@@ -351,7 +351,7 @@ export function BioluminescentFeatures() {
                       <div
                         className="text-xl font-light transition-colors duration-500"
                         style={{
-                          fontFamily: "var(--font-mono, monospace)",
+                          fontFamily: "monospace",
                           color:
                             activeFeature === feature.id
                               ? feature.color
