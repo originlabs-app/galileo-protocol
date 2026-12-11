@@ -164,7 +164,7 @@ export function DiscoverSection() {
                   <span
                     className="text-6xl font-extralight transition-colors duration-500"
                     style={{
-                      fontFamily: 'var(--font-mono, monospace)',
+                      fontFamily: 'monospace',
                       color: activeIndex === index ? 'rgba(0, 255, 255, 0.3)' : 'rgba(255, 255, 255, 0.05)',
                     }}
                   >
@@ -237,7 +237,7 @@ export function DiscoverSection() {
               <div key={index}>
                 <div
                   className="text-2xl md:text-3xl font-light text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400"
-                  style={{ fontFamily: 'var(--font-mono, monospace)' }}
+                  style={{ fontFamily: 'monospace' }}
                 >
                   {stat.value}
                 </div>

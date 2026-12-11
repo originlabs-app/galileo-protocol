@@ -185,7 +185,7 @@ export function DescentSection() {
             <div
               className="text-3xl md:text-4xl font-extralight tabular-nums"
               style={{
-                fontFamily: 'var(--font-mono, monospace)',
+                fontFamily: 'monospace',
                 color: '#00FFFF',
                 textShadow: '0 0 20px rgba(0, 255, 255, 0.5)',
               }}
@@ -274,7 +274,7 @@ export function DescentSection() {
             <span
               className="text-2xl font-light tabular-nums"
               style={{
-                fontFamily: 'var(--font-mono, monospace)',
+                fontFamily: 'monospace',
                 color: scrollProgress > 0.7 ? '#FF6B6B' : '#00FFFF',
               }}
             >
@@ -330,7 +330,7 @@ export function DescentSection() {
                 <span
                   className="text-sm font-light tabular-nums"
                   style={{
-                    fontFamily: 'var(--font-mono, monospace)',
+                    fontFamily: 'monospace',
                     color: '#00FFFF',
                   }}
                 >

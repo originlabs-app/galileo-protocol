@@ -365,7 +365,7 @@ export function UseCasesSection() {
                     <div
                       className="text-2xl font-light transition-colors duration-500"
                       style={{
-                        fontFamily: "var(--font-mono, monospace)",
+                        fontFamily: "monospace",
                         color:
                           activeCase === useCase.id
                             ? "#D4AF37"

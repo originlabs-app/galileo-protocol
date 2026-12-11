@@ -318,7 +318,7 @@ export function TreasureReveal() {
                 <div
                   className="text-2xl md:text-3xl font-light"
                   style={{
-                    fontFamily: "var(--font-mono, monospace)",
+                    fontFamily: "monospace",
                     color: "#D4AF37",
                   }}
                 >
