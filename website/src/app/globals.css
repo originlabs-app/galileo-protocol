@@ -78,11 +78,12 @@
   --warning: #F59E0B;
   --error: #EF4444;
 
-  /* Typography */
-  --font-outfit: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
-  --font-satoshi: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-serif), 'Cormorant Garamond', Georgia, serif;
-  --font-mono: var(--font-mono), 'JetBrains Mono', ui-monospace, monospace;
+  /* Typography: the site displays the system font everywhere. One stack, declared once. */
+  --font-system: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-outfit: var(--font-system);
+  --font-satoshi: var(--font-system);
+  --font-serif: var(--font-system);
+  --font-mono: var(--font-system);
 
   /* Spacing */
   --section-padding: clamp(4rem, 10vw, 8rem);
@@ -170,9 +171,9 @@
   --color-blue: var(--precision-blue);
 
   /* Typography */
-  --font-serif: var(--font-serif);
-  --font-sans: var(--font-satoshi);
-  --font-mono: var(--font-mono);
+  --font-serif: var(--font-system);
+  --font-sans: var(--font-system);
+  --font-mono: var(--font-system);
 }
 
 /* Base Styles */
@@ -194,7 +195,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Swiss-Luxe Typography */
+/* Typography */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-outfit);
   font-weight: 500;
@@ -207,7 +208,7 @@ h2 { font-size: clamp(2rem, 4vw, 3rem); }
 h3 { font-size: clamp(1.5rem, 3vw, 2rem); }
 h4 { font-size: clamp(1.25rem, 2vw, 1.5rem); }
 
-/* Display Headlines - Cormorant Garamond Light for Hero */
+/* Display Headlines - light system font for Hero */
 .display-headline {
   font-family: var(--font-serif);
   font-weight: 300;
@@ -1324,7 +1325,7 @@ code, pre {
   color: var(--cyan-primary);
 }
 
-/* Blockquotes with Cormorant font and cyan border */
+/* Blockquotes with cyan border */
 .prose-blog blockquote {
   font-family: var(--font-serif);
   font-size: 1.125rem;

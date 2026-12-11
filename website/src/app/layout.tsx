@@ -1,45 +1,7 @@
 import type { Metadata } from "next";
-import {
-  Outfit,
-  Inter,
-  Cormorant_Garamond,
-  JetBrains_Mono,
-} from "next/font/google";
 import { Navigation } from "@/components/layout/Navigation";
 import { OrganizationJsonLd } from "@/components/seo/OrganizationJsonLd";
 import "./globals.css";
-
-// Swiss-Luxe Typography Stack
-const outfit = Outfit({
-  subsets: ["latin"],
-  variable: "--font-outfit",
-  display: "swap",
-  preload: false,
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-satoshi", // Satoshi proxy until we add local font
-  display: "swap",
-  preload: false,
-});
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-serif",
-  display: "swap",
-  preload: false,
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-mono",
-  display: "swap",
-  preload: false,
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.galileoprotocol.io"),
@@ -89,10 +51,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${outfit.variable} ${inter.variable} ${cormorant.variable} ${jetbrainsMono.variable}`}
-    >
+    <html lang="en">
       <body>
         <OrganizationJsonLd />
         <Navigation />

@@ -83,7 +83,7 @@ export async function generateMetadata({
 
 /**
  * MDX components for custom rendering
- * Blog-specific styling: cyan/emerald accents, Cormorant blockquotes, gradient HR
+ * Blog-specific styling: cyan/emerald accents, blockquotes, gradient HR
  */
 const mdxComponents = {
   // Custom heading styles with cyan underline accent
@@ -145,7 +145,7 @@ const mdxComponents = {
   li: (props: React.LiHTMLAttributes<HTMLLIElement>) => (
     <li {...props} className="leading-relaxed pl-1" />
   ),
-  // Blockquote with Cormorant font and cyan accent
+  // Blockquote with cyan accent
   blockquote: (props: React.BlockquoteHTMLAttributes<HTMLQuoteElement>) => (
     <blockquote
       {...props}
