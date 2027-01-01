@@ -192,7 +192,7 @@ test.describe("Scanner — Active product verification", () => {
 });
 
 test.describe("Scanner — Offline cache", () => {
-  test("replays a previously loaded verification page while offline", async ({
+  test("never shows a saved verification result while offline", async ({
     page,
     request,
   }) => {
@@ -229,14 +229,11 @@ test.describe("Scanner — Offline cache", () => {
 
     await page.context().setOffline(true);
     try {
+      await page.goto(verificationUrl);
       await expect(
-        page.getByRole("heading", { name: productName }),
-      ).toBeVisible({ timeout: 15_000 });
-      await expectStatusToMatchBlockchain(page);
-      await expect(
-        page.getByText(/Verified on blockchain|Not verified on blockchain/),
+        page.getByRole("heading", { name: "No connection" }),
       ).toBeVisible();
-      await expect(page.getByText("Provenance Timeline")).toBeVisible();
+      await expect(page.getByText(productName)).toHaveCount(0);
     } finally {
       await page.context().setOffline(false);
     }

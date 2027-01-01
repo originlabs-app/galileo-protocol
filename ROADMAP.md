@@ -97,7 +97,7 @@ All features shipped across the initial development cycle.
 - ✅ Public product page with provenance timeline
 - ✅ Material composition display
 - ✅ GS1 Digital Link deep-link routing (`/01/:gtin/21/:serial`)
-- ✅ Offline caching of previously scanned products
+- ✅ Home and scan pages open offline; results always require a connection
 - ✅ Camera guidance UX
 
 ### Observability & Operations

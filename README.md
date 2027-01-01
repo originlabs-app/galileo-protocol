@@ -118,7 +118,7 @@ The API tests need the tables in the test database, which is separate from the d
 
 ```bash
 export DATABASE_URL_TEST="postgresql://YOUR_USER@localhost:5432/galileo_test"
-DATABASE_URL="$DATABASE_URL_TEST" pnpm db:push
+env DATABASE_URL="$DATABASE_URL_TEST" pnpm db:push
 
 pnpm test                                      # Unit and integration tests
 pnpm --filter @galileo/dashboard test:e2e      # Browser tests

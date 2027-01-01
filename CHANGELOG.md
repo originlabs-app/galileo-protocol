@@ -36,6 +36,7 @@ galileoprotocol.io.
 - **Identity registry** — A claim is accepted only when it comes from the trusted issuer being checked. The registry
   already deployed on Base Sepolia predates this fix and will be redeployed
 - **Offline scan page** — The scan page opens without a network and says that scanning needs a connection
+- **Offline results** — A saved result is no longer shown without a connection, because the product may have been recalled since
 
 ### Security
 - **Webhooks** — A brand receives only the events of its own products, and targets must be public HTTPS addresses
