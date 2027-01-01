@@ -116,6 +116,13 @@ export default async function loginRoute(fastify: FastifyInstance) {
       // Set httpOnly cookies
       setAuthCookies(reply, tokens.accessToken, tokens.refreshToken);
 
+      // Attribute the audit entry, so that account erasure can reach it
+      request.user = {
+        sub: user.id,
+        role: user.role,
+        brandId: user.brandId,
+      };
+
       // Log without PII
       fastify.log.info({ userId: user.id }, "User logged in");
 

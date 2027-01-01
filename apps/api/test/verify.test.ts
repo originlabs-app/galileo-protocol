@@ -26,6 +26,14 @@ vi.mock("viem/chains", () => ({
   baseSepolia: { id: 84532, name: "Base Sepolia" },
 }));
 
+const verifyOnChain = vi.hoisted(() => vi.fn());
+vi.mock("../src/services/blockchain/verify.js", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("../src/services/blockchain/verify.js")
+  >()),
+  verifyOnChain,
+}));
+
 import { parseCookies, cleanDb } from "./helpers.js";
 
 const VALID_GTIN_13 = "4006381333931";
@@ -49,6 +57,7 @@ describe("POST /products/:id/verify", () => {
 
   beforeEach(async () => {
     await cleanDb(app.prisma);
+    verifyOnChain.mockReset();
 
     const brand = await app.prisma.brand.create({
       data: {
@@ -116,6 +125,21 @@ describe("POST /products/:id/verify", () => {
       headers: { cookie, ...CSRF },
     });
 
+    // The contract carries the same identity as the record
+    const { did, gtin, serialNumber } = await app.prisma.product.update({
+      where: { id: productId },
+      data: {
+        passport: { update: { tokenAddress: `0x${"a".repeat(40)}` } },
+      },
+    });
+    verifyOnChain.mockResolvedValue({
+      found: true,
+      productDID: did,
+      gtin,
+      serialNumber,
+      isDecommissioned: false,
+    });
+
     return productId;
   }
 
@@ -163,9 +187,91 @@ describe("POST /products/:id/verify", () => {
       (e: { type: string }) => e.type === "VERIFIED",
     );
     expect(verifiedEvent).toBeDefined();
-    expect(verifiedEvent.data.location).toBe("Paris, France");
-    expect(verifiedEvent.data.userAgent).toBe("TestScanner/1.0");
-    expect(verifiedEvent.performedBy).toBeNull();
+
+    const stored = await app.prisma.productEvent.findFirstOrThrow({
+      where: { productId, type: "VERIFIED" },
+    });
+    expect(stored.data).toEqual({
+      location: "Paris, France",
+      userAgent: "TestScanner/1.0",
+    });
+    expect(stored.performedBy).toBeNull();
+  });
+
+  it("returns only the fields of the public resolver", async () => {
+    const productId = await createMintedProduct(brandAdminCookie, "PUBLIC-001");
+    const owner = `0x${"b".repeat(40)}`;
+    await app.prisma.product.update({
+      where: { id: productId },
+      data: { walletAddress: owner },
+    });
+
+    const res = await app.inject({
+      method: "POST",
+      url: `/products/${productId}/verify`,
+      headers: { cookie: brandAdminCookie, ...CSRF },
+      payload: { location: "Paris, France" },
+    });
+
+    const { product } = res.json().data;
+    expect(Object.keys(product).sort()).toEqual([
+      "brand",
+      "category",
+      "description",
+      "did",
+      "events",
+      "gtin",
+      "name",
+      "passport",
+      "serialNumber",
+      "status",
+    ]);
+    expect(Object.keys(product.brand).sort()).toEqual(["did", "name"]);
+    expect(Object.keys(product.passport).sort()).toEqual([
+      "chainId",
+      "digitalLink",
+      "mintedAt",
+      "tokenAddress",
+      "txHash",
+    ]);
+    for (const event of product.events) {
+      expect(Object.keys(event).sort()).toEqual(["createdAt", "type"]);
+    }
+    for (const hidden of [productId, testBrandId, owner, "Paris, France"]) {
+      expect(res.body).not.toContain(hidden);
+    }
+  });
+
+  it("does not verify or record an event when the contract does not match", async () => {
+    const productId = await createMintedProduct(
+      brandAdminCookie,
+      "MISMATCH-V-001",
+    );
+    const onChain = await verifyOnChain();
+
+    for (const result of [
+      { found: false },
+      { ...onChain, serialNumber: "SN-OTHER" },
+    ]) {
+      verifyOnChain.mockResolvedValue(result);
+      const res = await app.inject({
+        method: "POST",
+        url: `/products/${productId}/verify`,
+        headers: { ...CSRF },
+      });
+
+      expect(res.statusCode).toBe(200);
+      expect(res.json().data).toEqual({
+        verified: false,
+        status: "ACTIVE",
+        reason: "Product is not verified on blockchain",
+      });
+    }
+
+    const events = await app.prisma.productEvent.count({
+      where: { productId, type: "VERIFIED" },
+    });
+    expect(events).toBe(0);
   });
 
   it("returns verified: false for a DRAFT product", async () => {
@@ -270,12 +376,13 @@ describe("POST /products/:id/verify", () => {
     const body = res.json();
     expect(body.data.verified).toBe(true);
 
-    // The performedBy should be the user ID, not "anonymous"
-    const verifiedEvent = body.data.product.events.find(
-      (e: { type: string }) => e.type === "VERIFIED",
-    );
-    expect(verifiedEvent).toBeDefined();
-    expect(verifiedEvent.performedBy).not.toBe("anonymous");
+    const { sub } = app.jwt.decode<{ sub: string }>(
+      brandAdminCookie.split("=")[1]!,
+    )!;
+    const stored = await app.prisma.productEvent.findFirstOrThrow({
+      where: { productId, type: "VERIFIED" },
+    });
+    expect(stored.performedBy).toBe(sub);
   });
 
   it("works without request body (body is optional)", async () => {

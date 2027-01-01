@@ -44,12 +44,26 @@ import type { WebhookSubscription } from "../src/services/webhooks/types.js";
 const CSRF = { "x-galileo-client": "test" };
 const VALID_GTIN_13 = "4006381333931";
 const VALID_ETH_ADDRESS = "0x1234567890abcdef1234567890abcdef12345678";
+const BRAND_PRODUCT_IDS = [
+  "prod-a",
+  "prod-b",
+  "prod-c",
+  "prod-old",
+  "prod-new",
+  "prod-0",
+  "prod-1",
+  "prod-2",
+  "prod-3",
+  "prod-4",
+];
+const OTHER_BRAND_PRODUCT_ID = "prod-other";
 
 describe("Webhook system", () => {
   let app: FastifyInstance;
   let brandAdminCookie: string;
   let adminCookie: string;
   let otherBrandAdminCookie: string;
+  let brandlessAdminCookie: string;
   let testBrandId: string;
   let otherBrandId: string;
 
@@ -83,6 +97,22 @@ describe("Webhook system", () => {
       },
     });
     otherBrandId = otherBrand.id;
+
+    const seedProduct = (id: string, brandId: string) => ({
+      id,
+      brandId,
+      gtin: VALID_GTIN_13,
+      serialNumber: id,
+      did: `did:galileo:${id}`,
+      name: id,
+      category: "Watches",
+    });
+    await app.prisma.product.createMany({
+      data: [
+        ...BRAND_PRODUCT_IDS.map((id) => seedProduct(id, testBrandId)),
+        seedProduct(OTHER_BRAND_PRODUCT_ID, otherBrandId),
+      ],
+    });
 
     async function setupUser(
       email: string,
@@ -118,6 +148,10 @@ describe("Webhook system", () => {
       "webhook-other@test.com",
       "BRAND_ADMIN",
       otherBrandId,
+    );
+    brandlessAdminCookie = await setupUser(
+      "webhook-brandless@test.com",
+      "BRAND_ADMIN",
     );
   });
 
@@ -175,6 +209,92 @@ describe("Webhook system", () => {
       });
 
       expect(res.statusCode).toBe(401);
+    });
+  });
+
+  describe("POST /webhooks target and brand", () => {
+    const create = (cookie: string, payload: Record<string, unknown>) =>
+      app.inject({
+        method: "POST",
+        url: "/webhooks",
+        headers: { cookie, ...CSRF },
+        payload: { events: ["TRANSFERRED"], ...payload },
+      });
+
+    it.each([
+      "http://example.com/hook",
+      "http://127.0.0.1:4011",
+      "https://localhost/hook",
+      "https://2130706433/hook",
+      "https://169.254.169.254/latest/meta-data",
+      "https://[::ffff:10.0.0.1]/hook",
+    ])("rejects %s (400)", async (url) => {
+      const res = await create(brandAdminCookie, { url });
+
+      expect(res.statusCode).toBe(400);
+      expect(res.json().error.code).toBe("VALIDATION_ERROR");
+    });
+
+    it("requires ADMIN without a brand to name an existing brand", async () => {
+      const url = "https://example.com/hook";
+
+      const missing = await create(adminCookie, { url });
+      expect(missing.statusCode).toBe(400);
+
+      const unknown = await create(adminCookie, { url, brandId: "nope" });
+      expect(unknown.statusCode).toBe(404);
+
+      const created = await create(adminCookie, { url, brandId: otherBrandId });
+      expect(created.statusCode).toBe(201);
+      expect(created.json().data.subscription.brandId).toBe(otherBrandId);
+    });
+
+    it("keeps BRAND_ADMIN on their own brand", async () => {
+      const res = await create(brandAdminCookie, {
+        url: "https://example.com/hook",
+        brandId: otherBrandId,
+      });
+
+      expect(res.statusCode).toBe(201);
+      expect(res.json().data.subscription.brandId).toBe(testBrandId);
+    });
+  });
+
+  describe("Brand isolation", () => {
+    it("returns 403 to a BRAND_ADMIN without a brand on list and stats", async () => {
+      for (const url of ["/webhooks", "/webhooks/stats"]) {
+        const res = await app.inject({
+          method: "GET",
+          url,
+          headers: { cookie: brandlessAdminCookie },
+        });
+        expect(res.statusCode).toBe(403);
+      }
+    });
+
+    it("blocks deliveries, retry and deletion on another brand's subscription", async () => {
+      const sub = await app.inject({
+        method: "POST",
+        url: "/webhooks",
+        headers: { cookie: otherBrandAdminCookie, ...CSRF },
+        payload: { url: "https://example.com/hook", events: ["TRANSFERRED"] },
+      });
+      const id = sub.json().data.subscription.id;
+
+      for (const cookie of [brandAdminCookie, brandlessAdminCookie]) {
+        for (const [method, url] of [
+          ["GET", `/webhooks/${id}/deliveries`],
+          ["POST", `/webhooks/${id}/retry`],
+          ["DELETE", `/webhooks/${id}`],
+        ] as const) {
+          const res = await app.inject({
+            method,
+            url,
+            headers: { cookie, ...CSRF },
+          });
+          expect(res.statusCode).toBe(403);
+        }
+      }
     });
   });
 
@@ -402,6 +522,12 @@ describe("Webhook system", () => {
       await seedSubscription(testBrandId, ["TRANSFERRED"]);
       await seedSubscription(otherBrandId, ["TRANSFERRED"]);
       await enqueueWebhookEvent(app.prisma, "TRANSFERRED", "prod-a", {});
+      await enqueueWebhookEvent(
+        app.prisma,
+        "TRANSFERRED",
+        OTHER_BRAND_PRODUCT_ID,
+        {},
+      );
 
       const res = await app.inject({
         method: "GET",
@@ -630,6 +756,29 @@ describe("Webhook system", () => {
       expect(entries.length).toBe(1);
       expect(entries[0]!.subscriptionId).toBe("sub-1");
       expect(entries[0]!.status).toBe("pending");
+    });
+
+    it("enqueue reaches only the subscriptions of the product's brand", async () => {
+      for (const brandId of [testBrandId, otherBrandId]) {
+        await addSubscription(app.prisma, {
+          id: `sub-of-${brandId}`,
+          brandId,
+          url: "https://example.com/hook",
+          secret: "secret-key",
+          events: ["TRANSFERRED"],
+          active: true,
+          createdAt: new Date().toISOString(),
+        });
+      }
+
+      await enqueueWebhookEvent(app.prisma, "TRANSFERRED", "prod-1", {
+        toAddress: VALID_ETH_ADDRESS,
+      });
+
+      const entries = await getOutboxEntries(app.prisma);
+      expect(entries.map((e) => e.subscriptionId)).toEqual([
+        `sub-of-${testBrandId}`,
+      ]);
     });
 
     it("enqueue skips inactive subscriptions", async () => {

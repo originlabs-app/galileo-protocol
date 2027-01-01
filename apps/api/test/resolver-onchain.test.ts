@@ -123,4 +123,23 @@ describe("resolver blockchain verification", () => {
     });
     expect((await resolveBlockchain()).verified).toBe(false);
   });
+
+  it("finds a product by either form of its GTIN", async () => {
+    verifyOnChain.mockResolvedValue(onChain);
+
+    for (const stored of [GTIN, `0${GTIN}`]) {
+      await app.prisma.product.update({
+        where: { id: productId },
+        data: { gtin: stored },
+      });
+      for (const requested of [GTIN, `0${GTIN}`]) {
+        const response = await app.inject({
+          method: "GET",
+          url: `/01/${requested}/21/${SERIAL}`,
+        });
+        expect(response.statusCode).toBe(200);
+        expect(response.json()["@id"]).toBe(DID);
+      }
+    }
+  });
 });

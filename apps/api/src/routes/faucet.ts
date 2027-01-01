@@ -5,15 +5,74 @@ import {
   getPublicClient,
   getWalletClient,
 } from "../services/blockchain/client.js";
+import { publicSafeErrorReason } from "../utils/public-safe-error.js";
 
-/** In-memory rate limiter: normalized address → timestamp of last successful drip */
-const rateLimitMap = new Map<string, number>();
-
-const RATE_LIMIT_MS = 24 * 60 * 60 * 1000; // 24 hours
 const DRIP_AMOUNT = parseEther("0.001");
 const MIN_BALANCE = parseEther("0.002");
 
+const WINDOW_MS = 24 * 60 * 60 * 1000; // 24 hours
+const MAX_DRIPS_PER_IP = 3;
+const MAX_DRIPS_PER_DAY = 50; // 0.05 ETH
+
+interface Drip {
+  address: string;
+  ip: string;
+  at: number;
+}
+
+/**
+ * Drips of the last 24 hours, sent or being sent. In memory: a restart clears
+ * them, and each instance counts its own.
+ */
+let recentDrips: Drip[] = [];
+
 let totalDrips = 0;
+
+function dripsInWindow(): Drip[] {
+  const start = Date.now() - WINDOW_MS;
+  recentDrips = recentDrips.filter((drip) => drip.at > start);
+  return recentDrips;
+}
+
+/** Returns why a drip is refused, or null when it is allowed. */
+function dripLimitReached(
+  address: string,
+  ip: string,
+): { code: string; message: string } | null {
+  const drips = dripsInWindow();
+  const hoursLeft = (drip: Drip) =>
+    Math.ceil((drip.at + WINDOW_MS - Date.now()) / (60 * 60 * 1000));
+
+  const sameAddress = drips.find((drip) => drip.address === address);
+  if (sameAddress) {
+    return {
+      code: "RATE_LIMITED",
+      message: `Already claimed in the last 24h. Try again in ${hoursLeft(sameAddress)}h.`,
+    };
+  }
+
+  const sameIp = drips.filter((drip) => drip.ip === ip);
+  if (sameIp.length >= MAX_DRIPS_PER_IP) {
+    return {
+      code: "RATE_LIMITED",
+      message: `Too many claims from your network in the last 24h. Try again in ${hoursLeft(sameIp[0]!)}h.`,
+    };
+  }
+
+  if (drips.length >= MAX_DRIPS_PER_DAY) {
+    return {
+      code: "DAILY_LIMIT_REACHED",
+      message: `The faucet reached its daily limit. Try again in ${hoursLeft(drips[0]!)}h.`,
+    };
+  }
+
+  return null;
+}
+
+// Exported for testing
+export function _clearFaucetDrips(): void {
+  recentDrips = [];
+}
 
 const DripBodySchema = z.object({
   address: z
@@ -29,7 +88,10 @@ export default async function faucetRoutes(fastify: FastifyInstance) {
     "/faucet/drip",
     {
       schema: {
-        description: "Request 0.001 ETH from the Galileo testnet faucet",
+        description:
+          "Request 0.001 ETH from the Galileo testnet faucet. " +
+          `Over 24 hours: one drip per address, ${MAX_DRIPS_PER_IP} per IP, ` +
+          `${MAX_DRIPS_PER_DAY} in total.`,
         tags: ["Faucet"],
       },
     },
@@ -53,22 +115,6 @@ export default async function faucetRoutes(fastify: FastifyInstance) {
       }
 
       const { address } = parsed.data;
-      const key = address.toLowerCase();
-
-      // Rate limit: one drip per wallet per 24h
-      const lastDrip = rateLimitMap.get(key);
-      if (lastDrip !== undefined && Date.now() - lastDrip < RATE_LIMIT_MS) {
-        const remainingMs = lastDrip + RATE_LIMIT_MS - Date.now();
-        const remainingHours = Math.ceil(remainingMs / (60 * 60 * 1000));
-        return reply.status(429).send({
-          success: false,
-          error: {
-            code: "RATE_LIMITED",
-            message: `Already claimed in the last 24h. Try again in ${remainingHours}h.`,
-          },
-        });
-      }
-
       const walletClient = getWalletClient();
       if (!walletClient?.account) {
         return reply.status(503).send({
@@ -96,6 +142,18 @@ export default async function faucetRoutes(fastify: FastifyInstance) {
         });
       }
 
+      // Checked and booked together, so that parallel requests cannot share a slot
+      const drip: Drip = {
+        address: address.toLowerCase(),
+        ip: request.ip,
+        at: Date.now(),
+      };
+      const refusal = dripLimitReached(drip.address, drip.ip);
+      if (refusal) {
+        return reply.status(429).send({ success: false, error: refusal });
+      }
+      recentDrips.push(drip);
+
       try {
         const txHash = await walletClient.sendTransaction({
           account: walletClient.account,
@@ -104,7 +162,6 @@ export default async function faucetRoutes(fastify: FastifyInstance) {
           chain: null,
         });
 
-        rateLimitMap.set(key, Date.now());
         totalDrips++;
 
         return reply.status(200).send({
@@ -117,11 +174,14 @@ export default async function faucetRoutes(fastify: FastifyInstance) {
           },
         });
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Transaction failed";
+        recentDrips = recentDrips.filter((other) => other !== drip);
         request.log.error({ err }, "[faucet] drip failed");
         return reply.status(502).send({
           success: false,
-          error: { code: "TX_FAILED", message: `Transaction failed: ${message}` },
+          error: {
+            code: "TX_FAILED",
+            message: `Transaction failed: ${publicSafeErrorReason(err)}`,
+          },
         });
       }
     },
@@ -157,7 +217,9 @@ export default async function faucetRoutes(fastify: FastifyInstance) {
         address: walletClient.account.address,
       });
 
-      const active = faucetEnabled && balance >= MIN_BALANCE;
+      const dailyLimitReached = dripsInWindow().length >= MAX_DRIPS_PER_DAY;
+      const active =
+        faucetEnabled && balance >= MIN_BALANCE && !dailyLimitReached;
 
       return reply.status(200).send({
         success: true,
@@ -171,7 +233,9 @@ export default async function faucetRoutes(fastify: FastifyInstance) {
             ? "Faucet is active"
             : balance < MIN_BALANCE
               ? "Faucet balance too low — please refill"
-              : "Faucet is disabled",
+              : !faucetEnabled
+                ? "Faucet is disabled"
+                : "Faucet daily limit reached, please try again later",
         },
       });
     },

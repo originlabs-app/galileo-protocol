@@ -365,6 +365,26 @@ describe("POST /products/:id/transfer", () => {
       expect(res.json().success).toBe(true);
     });
 
+    it("checks the jurisdiction given by the caller", async () => {
+      const productId = await createMintedProduct(brandAdminCookie);
+      const transfer = (jurisdiction: string) =>
+        app.inject({
+          method: "POST",
+          url: `/products/${productId}/transfer`,
+          headers: { cookie: brandAdminCookie, ...CSRF },
+          payload: { toAddress: VALID_ETH_ADDRESS, jurisdiction },
+        });
+
+      for (const blocked of ["KP", "ua-43"]) {
+        const res = await transfer(blocked);
+        expect(res.statusCode).toBe(403);
+        expect(res.json().error.code).toBe("COMPLIANCE_REJECTED");
+        expect(res.json().error.message).toContain("jurisdiction");
+      }
+      expect((await transfer("North Korea")).statusCode).toBe(400);
+      expect((await transfer("FR")).statusCode).toBe(200);
+    });
+
     it("ADMIN can transfer cross-brand products (brand-auth passes for ADMIN)", async () => {
       const productId = await createMintedProduct(brandAdminCookie);
 

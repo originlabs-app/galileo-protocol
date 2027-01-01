@@ -120,6 +120,13 @@ export default async function refreshRoute(fastify: FastifyInstance) {
         result.tokens.refreshToken,
       );
 
+      // Attribute the audit entry, so that account erasure can reach it
+      request.user = {
+        sub: result.user.id,
+        role: result.user.role,
+        brandId: result.user.brandId,
+      };
+
       // Log without PII
       fastify.log.info({ userId: result.user.id }, "Token refreshed");
 

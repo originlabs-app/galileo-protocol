@@ -42,4 +42,16 @@ describe("config", () => {
       "Invalid environment configuration",
     );
   });
+
+  it.each([
+    ["no proxy by default", {}, 0],
+    ["the Railway edge when hosted there", { RAILWAY_PROJECT_ID: "p" }, 2],
+    ["an explicit value first", { RAILWAY_PROJECT_ID: "p", TRUST_PROXY_HOPS: "1" }, 1],
+  ])("trusts %s", async (_name, env, hops) => {
+    Object.assign(process.env, env);
+
+    const { config } = await import("../src/config.js");
+
+    expect(config.trustProxyHops).toBe(hops);
+  });
 });

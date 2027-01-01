@@ -1,17 +1,13 @@
 /**
  * Sanctions list compliance module.
  *
- * Checks destination address against a static blocklist.
- * MVP: empty blocklist (no addresses are sanctioned).
- * Extension point: integrate OFAC/EU sanctions API later.
+ * Extension point: no sanctions list is connected and the blocklist is empty,
+ * so this check passes for every address until one is added.
  */
 
 import type { ComplianceContext, ComplianceResult } from "./index.js";
 
-/**
- * Static sanctions blocklist.
- * Add addresses (lowercase) to block transfers to sanctioned entities.
- */
+/** In-memory blocklist of lowercase addresses, empty by default. */
 export const sanctionedAddresses = new Set<string>();
 
 export async function sanctionsCheck(

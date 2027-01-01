@@ -13,11 +13,13 @@ export default async function dataErasureRoute(fastify: FastifyInstance) {
     "/auth/me/data",
     {
       onRequest: [requireCsrfHeader, fastify.authenticate],
+      config: { auditAnonymously: true },
       schema: {
         description:
           "Delete all personal data for the authenticated user (GDPR Art. 17). " +
           "Requires body { confirm: 'DELETE_MY_ACCOUNT' }. " +
-          "Anonymizes event references, removes user record, and clears auth cookies. " +
+          "Anonymizes event references and audit log entries, removes user record, " +
+          "and clears auth cookies. " +
           "Products and images belong to the brand and are NOT deleted.",
         tags: ["Auth", "GDPR"],
         security: [{ cookieAuth: [] }],
@@ -57,13 +59,25 @@ export default async function dataErasureRoute(fastify: FastifyInstance) {
           data: { performedBy: null },
         });
 
-        // 2. Delete the user record (cascades brand membership via brandId nullification)
+        // 2. Anonymize the audit log: metadata goes when it describes the account
+        //    itself or quotes the e-mail, then the actor and IP of every entry
+        await tx.$executeRaw`
+          UPDATE "AuditLog" SET "metadata" = '{}'
+          WHERE ("actor" = ${sub} AND "action" LIKE '%/auth/%')
+             OR position(lower(${user.email}) IN lower("metadata"::text)) > 0
+        `;
+        await tx.auditLog.updateMany({
+          where: { actor: sub },
+          data: { actor: null, ip: null },
+        });
+
+        // 3. Delete the user record (cascades brand membership via brandId nullification)
         await tx.user.delete({
           where: { id: sub },
         });
       });
 
-      // 3. Clear auth cookies
+      // 4. Clear auth cookies
       clearAuthCookies(reply);
 
       return reply.status(200).send({

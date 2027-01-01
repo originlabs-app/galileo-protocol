@@ -15,6 +15,10 @@ import { randomUUID } from "node:crypto";
 import { requireRole } from "../../middleware/rbac.js";
 import { requireCsrfHeader } from "../../middleware/csrf.js";
 import {
+  buildWorkspaceBrandFilter,
+  resolveWorkspaceMutationBrandId,
+} from "../../utils/workspace.js";
+import {
   addSubscription,
   removeSubscription,
   getSubscription,
@@ -24,14 +28,19 @@ import {
   requeueFailed,
   getStats,
 } from "../../services/webhooks/outbox.js";
+import { webhookUrlProblem } from "../../services/webhooks/target.js";
 import type { WebhookSubscription } from "../../services/webhooks/types.js";
 
 const createWebhookBody = z
   .object({
-    url: z.string().url("URL must be a valid HTTP(S) URL"),
+    url: z.string().superRefine((value, ctx) => {
+      const message = webhookUrlProblem(value);
+      if (message) ctx.addIssue({ code: "custom", message });
+    }),
     events: z
       .array(z.string().min(1))
       .min(1, "At least one event type is required"),
+    brandId: z.string().min(1).optional(),
   })
   .strict();
 
@@ -46,7 +55,11 @@ export default async function webhookRoutes(fastify: FastifyInstance) {
         requireRole("BRAND_ADMIN", "ADMIN"),
       ],
       schema: {
-        description: "Create a webhook subscription for product events",
+        description:
+          "Create a webhook subscription for the product events of one brand. " +
+          "The URL must be a public HTTPS endpoint; redirects are not followed. " +
+          "ADMIN chooses the brand with brandId, unless their account has one. " +
+          "For BRAND_ADMIN the brand is always their own.",
         tags: ["Webhooks"],
         security: [{ cookieAuth: [] }],
       },
@@ -67,20 +80,27 @@ export default async function webhookRoutes(fastify: FastifyInstance) {
       const user = request.user;
       const { url, events } = parsed.data;
 
-      // BRAND_ADMIN must have a brandId
-      if (user.role !== "ADMIN" && !user.brandId) {
-        return reply.status(403).send({
+      const brandId = resolveWorkspaceMutationBrandId(
+        reply,
+        user,
+        parsed.data.brandId ?? user.brandId ?? undefined,
+      );
+      if (!brandId) return;
+
+      const brand = await fastify.prisma.brand.findUnique({
+        where: { id: brandId },
+        select: { id: true },
+      });
+      if (!brand) {
+        return reply.status(404).send({
           success: false,
-          error: {
-            code: "FORBIDDEN",
-            message: "User must belong to a brand",
-          },
+          error: { code: "NOT_FOUND", message: "Brand not found" },
         });
       }
 
       const subscription: WebhookSubscription = {
         id: randomUUID(),
-        brandId: user.brandId ?? "system",
+        brandId,
         url,
         secret: generateSecret(),
         events,
@@ -136,10 +156,10 @@ export default async function webhookRoutes(fastify: FastifyInstance) {
       },
     },
     async (request, reply) => {
-      const user = request.user;
-      const brandId =
-        user.role === "ADMIN" ? undefined : (user.brandId ?? undefined);
-      const subs = await listSubscriptions(fastify.prisma, brandId);
+      const filter = buildWorkspaceBrandFilter(reply, request.user);
+      if (!filter) return;
+
+      const subs = await listSubscriptions(fastify.prisma, filter.brandId);
 
       return reply.status(200).send({
         success: true,
@@ -162,10 +182,10 @@ export default async function webhookRoutes(fastify: FastifyInstance) {
       },
     },
     async (request, reply) => {
-      const user = request.user;
-      const brandId =
-        user.role === "ADMIN" ? undefined : (user.brandId ?? undefined);
-      const stats = await getStats(fastify.prisma, brandId);
+      const filter = buildWorkspaceBrandFilter(reply, request.user);
+      if (!filter) return;
+
+      const stats = await getStats(fastify.prisma, filter.brandId);
 
       return reply.status(200).send({
         success: true,

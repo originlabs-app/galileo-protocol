@@ -26,6 +26,7 @@ const EXPLORER_BASE_URLS: Record<number, string> = {
 /**
  * Maps internal product status to public-safe resolver values.
  * Only ACTIVE and RECALLED are exposed; other statuses are hidden behind 404.
+ * This is the state of the record: the on-chain proof is `blockchain.verified`.
  */
 const STATUS_MAP: Partial<Record<ProductStatus, string>> = {
   ACTIVE: "verified",
@@ -64,7 +65,7 @@ export default async function resolveDigitalLinkRoute(
         params: {
           type: "object",
           properties: {
-            gtin: { type: "string", description: "GS1 GTIN (8-14 digits)" },
+            gtin: { type: "string", description: "GS1 GTIN (13 or 14 digits)" },
             serial: { type: "string", description: "Product serial number" },
           },
           required: ["gtin", "serial"],
@@ -87,30 +88,18 @@ export default async function resolveDigitalLinkRoute(
         });
       }
 
-      // DB stores the original GTIN length — try raw param first, then
-      // try with leading zeros stripped (e.g., 14-digit "00012345678905" → 13-digit "0012345678905")
-      // so that both padded and unpadded GTINs resolve correctly.
-      let product = await fastify.prisma.product.findUnique({
+      // The database keeps the GTIN length typed by the brand, so look for both
+      // the 14-digit GS1 form and its 13-digit equivalent.
+      const gtin14 = padGtin14(rawGtin);
+      const product = await fastify.prisma.product.findFirst({
         where: {
-          gtin_serialNumber: { gtin: rawGtin, serialNumber: serial },
+          serialNumber: serial,
+          gtin: {
+            in: gtin14.startsWith("0") ? [gtin14, gtin14.slice(1)] : [gtin14],
+          },
         },
         include: RESOLVER_INCLUDE,
       });
-
-      if (!product) {
-        // Strip leading zeros added by 14-digit padding to recover the stored form
-        const strippedGtin = rawGtin.replace(/^0+/, "") || "0";
-        // Re-pad to common lengths: try 13-digit form (most common stored form)
-        const gtin13 = strippedGtin.padStart(13, "0");
-        if (gtin13 !== rawGtin) {
-          product = await fastify.prisma.product.findUnique({
-            where: {
-              gtin_serialNumber: { gtin: gtin13, serialNumber: serial },
-            },
-            include: RESOLVER_INCLUDE,
-          });
-        }
-      }
 
       // Return 404 if not found or status not publicly resolvable
       if (!product || !STATUS_MAP[product.status]) {
@@ -123,8 +112,6 @@ export default async function resolveDigitalLinkRoute(
         });
       }
 
-      // Pad GTIN to 14 digits for all URIs (GS1 canonical form)
-      const gtin14 = padGtin14(rawGtin);
       const mappedStatus = STATUS_MAP[product.status];
 
       const authoringMetadata = readProductPassportAuthoringMetadata(

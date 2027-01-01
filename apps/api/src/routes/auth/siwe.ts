@@ -321,6 +321,13 @@ export default async function siweRoutes(fastify: FastifyInstance) {
 
       setAuthCookies(reply, tokens.accessToken, tokens.refreshToken);
 
+      // Attribute the audit entry, so that account erasure can reach it
+      request.user = {
+        sub: user.id,
+        role: user.role,
+        brandId: user.brandId,
+      };
+
       fastify.log.info({ userId: user.id }, "User logged in via SIWE");
 
       return reply.status(200).send({

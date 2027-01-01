@@ -27,6 +27,8 @@ import { startWorker, stopWorker } from "./services/webhooks/outbox.js";
 
 export async function buildApp() {
   const fastify = Fastify({
+    // Hop 0 is the socket peer. Fastify ignores a plain hop count.
+    trustProxy: (_address, hop) => hop < config.trustProxyHops,
     logger:
       config.NODE_ENV !== "test"
         ? {

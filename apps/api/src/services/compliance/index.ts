@@ -3,6 +3,10 @@
  *
  * Executes compliance modules sequentially and fails fast on the first rejection.
  * Each module is a pure async function returning a ComplianceResult.
+ *
+ * `passed` means "nothing blocked the transfer", not "screened": the jurisdiction
+ * and CPO modules pass when their input is missing, and the sanctions module has
+ * no list connected.
  */
 
 export interface ComplianceContext {
@@ -14,9 +18,9 @@ export interface ComplianceContext {
   userId: string;
   userRole: string;
   userBrandId: string | null;
-  /** ISO 3166-1 alpha-2 country code of the destination — optional, from GeoIP or caller */
+  /** ISO 3166-1 alpha-2 country or ISO 3166-2 region of the destination, declared by the caller */
   jurisdiction?: string | null;
-  /** Brand's CPO email address — fetched from DB by the route before running checks */
+  /** Brand's Certified Pre-Owned contact — fetched from DB by the route before running checks */
   brandCpoEmail?: string | null;
 }
 

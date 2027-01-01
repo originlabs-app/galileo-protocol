@@ -132,6 +132,17 @@ describe("POST /auth/link-wallet", () => {
       where: { email },
     });
     expect(dbUser!.walletAddress).toBe(wallet1.address);
+
+    // The signed message carries the e-mail, so the audit log must not keep it
+    const entry = await vi.waitFor(() =>
+      app.prisma.auditLog.findFirstOrThrow({
+        where: { action: "POST /auth/link-wallet" },
+      }),
+    );
+    expect(entry.metadata).toMatchObject({
+      body: { message: "[REDACTED]", signature: "[REDACTED]" },
+    });
+    expect(JSON.stringify(entry.metadata)).not.toContain(email);
   });
 
   // ─── 409: Address already linked ─────────────────────────────

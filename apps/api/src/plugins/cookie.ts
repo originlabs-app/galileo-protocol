@@ -3,18 +3,10 @@ import fastifyCookie from "@fastify/cookie";
 import type { FastifyInstance } from "fastify";
 import { config } from "../config.js";
 
-const isProduction = config.NODE_ENV === "production";
-
+/**
+ * Auth cookies are not signed by this plugin: they carry JWTs, which have their
+ * own signature. COOKIE_SECRET only makes the signing helpers available.
+ */
 export default fp(async (fastify: FastifyInstance) => {
-  const secret = config.COOKIE_SECRET;
-
-  if (!secret && !isProduction) {
-    fastify.log.warn(
-      "COOKIE_SECRET not set — cookies are unsigned. Set COOKIE_SECRET for signed cookies.",
-    );
-  }
-
-  await fastify.register(fastifyCookie, {
-    secret: secret || undefined,
-  });
+  await fastify.register(fastifyCookie, { secret: config.COOKIE_SECRET });
 });
