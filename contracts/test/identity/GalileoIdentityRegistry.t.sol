@@ -910,4 +910,24 @@ contract GalileoIdentityRegistryTest is Test {
             "Self-issued consent claim must be rejected"
         );
     }
+
+    // ─────────────────────────────────────────────────
+    // Claim issuer must be the trusted issuer that was looked up
+    // ─────────────────────────────────────────────────
+
+    /// The identity contract is chosen by its holder: it can answer the trusted issuer's claim ID
+    /// with another issuer that approves everything.
+    function test_isVerified_falseWhenIdentityReturnsAnotherIssuer() public {
+        _setupVerifiedUser();
+        assertTrue(reg.isVerified(user1));
+
+        address ownIssuer = makeAddr("ownIssuer"); // not in TIR
+        bytes32 claimId = keccak256(abi.encode(issuer1, TOPIC_KYC));
+        bytes memory sig = abi.encodePacked("own-sig");
+        bytes memory data = abi.encodePacked("own-data");
+        _mockGetClaim(address(id1), claimId, TOPIC_KYC, ownIssuer, sig, data);
+        _mockClaimValid(ownIssuer, id1, TOPIC_KYC, sig, data, true);
+
+        assertFalse(reg.isVerified(user1), "Claim from an untrusted issuer must be rejected");
+    }
 }

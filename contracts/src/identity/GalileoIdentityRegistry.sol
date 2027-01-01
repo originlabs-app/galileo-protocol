@@ -486,6 +486,8 @@ contract GalileoIdentityRegistry is IGalileoIdentityRegistry, AccessControlEnume
             }
 
             if (foundTopic != _claimTopic) continue;
+            // The identity contract is controlled by its holder: only accept the issuer we looked up
+            if (issuer != address(trustedIssuers[i])) continue;
 
             try IClaimIssuer(issuer).isClaimValid(userIdentity, _claimTopic, sig, data)
                 returns (bool valid)
