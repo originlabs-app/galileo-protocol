@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { FastifyInstance } from "fastify";
+import { EventType } from "@galileo/shared";
 import type { TxClient } from "../../plugins/prisma.js";
 import { clearAuthCookies } from "../../utils/cookies.js";
 import { requireCsrfHeader } from "../../middleware/csrf.js";
@@ -7,6 +8,12 @@ import { requireCsrfHeader } from "../../middleware/csrf.js";
 const dataErasureBody = z.object({
   confirm: z.literal("DELETE_MY_ACCOUNT"),
 });
+
+/** Regular expression matching the whole e-mail, not the end of a longer one */
+function quotesEmail(email: string): string {
+  const literal = email.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return `(?<![a-z0-9_.+-])${literal}(?![a-z0-9-]|\\.[a-z0-9])`;
+}
 
 export default async function dataErasureRoute(fastify: FastifyInstance) {
   fastify.delete(
@@ -53,18 +60,29 @@ export default async function dataErasureRoute(fastify: FastifyInstance) {
       }
 
       await fastify.prisma.$transaction(async (tx: TxClient) => {
-        // 1. Anonymize events performed by this user (set performedBy to null)
+        // 1. Anonymize events performed by this user (set performedBy to null).
+        //    A verification only holds the place and browser of its author
+        await tx.productEvent.updateMany({
+          where: { performedBy: sub, type: EventType.VERIFIED },
+          data: { data: {} },
+        });
         await tx.productEvent.updateMany({
           where: { performedBy: sub },
           data: { performedBy: null },
         });
 
         // 2. Anonymize the audit log: metadata goes when it describes the account
-        //    itself or quotes the e-mail, then the actor and IP of every entry
+        //    itself, a verification or quotes the e-mail, then the actor and IP
+        //    of every entry
         await tx.$executeRaw`
           UPDATE "AuditLog" SET "metadata" = '{}'
-          WHERE ("actor" = ${sub} AND "action" LIKE '%/auth/%')
-             OR position(lower(${user.email}) IN lower("metadata"::text)) > 0
+          WHERE ("actor" = ${sub}
+                 AND ("action" LIKE '%/auth/%' OR "action" LIKE '%/verify'))
+             OR EXISTS (
+               SELECT 1 FROM jsonb_path_query("metadata", 'strict $.**') AS value
+               WHERE value #>> '{}' ~* ${quotesEmail(user.email)}
+                 AND jsonb_typeof(value) = 'string'
+             )
         `;
         await tx.auditLog.updateMany({
           where: { actor: sub },

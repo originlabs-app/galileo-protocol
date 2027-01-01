@@ -100,13 +100,10 @@ export default async function verifyProductRoute(fastify: FastifyInstance) {
       const { location, userAgent } = bodyParsed.data;
 
       // Optional auth: try to extract user ID from cookie if present
-      let performedBy: string | null = null;
-      try {
-        await request.jwtVerify();
-        performedBy = request.user.sub;
-      } catch {
-        // No valid auth — that's fine, this is a public endpoint
-      }
+      // No valid auth is fine, this is a public endpoint
+      const performedBy = (await fastify.verifyAccount(request))
+        ? request.user.sub
+        : null;
 
       // Fetch the public record with relations upfront (single DB round-trip)
       const product = await fastify.prisma.product.findUnique({

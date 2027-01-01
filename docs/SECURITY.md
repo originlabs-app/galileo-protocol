@@ -54,7 +54,7 @@ required env vars at startup with Zod.
 ## GDPR support
 
 - `GET /auth/me/data`: Art. 15 data export (user, brand, products, webhooks, audit entries, events)
-- `DELETE /auth/me/data`: Art. 17 erasure. Deletes the user, clears `ProductEvent.performedBy` and removes the user ID and IP address from the user's `AuditLog` entries
+- `DELETE /auth/me/data`: Art. 17 erasure. Deletes the user, clears `ProductEvent.performedBy` and the place and browser of the user's verifications, and removes the user ID and IP address from the user's `AuditLog` entries. Access tokens are refused once the account no longer exists
 - Pino redaction of credentials and email in structured logs; the client IP address is logged
 - No direct identifiers on-chain; wallet addresses are on-chain
 

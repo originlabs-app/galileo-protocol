@@ -198,6 +198,55 @@ describe("POST /products/:id/verify", () => {
     expect(stored.performedBy).toBeNull();
   });
 
+  it("erases the place, browser and author of the verifications of a deleted account", async () => {
+    const productId = await createMintedProduct(brandAdminCookie, "ERASED-001");
+    const verify = (cookie?: string) =>
+      app.inject({
+        method: "POST",
+        url: `/products/${productId}/verify`,
+        headers: { ...(cookie ? { cookie } : {}), ...CSRF },
+        payload: { location: "Lyon, France", userAgent: "OwnBrowser/1.0" },
+      });
+    const verifications = () =>
+      app.prisma.productEvent.findMany({
+        where: { productId, type: "VERIFIED" },
+        orderBy: { createdAt: "asc" },
+      });
+    const audits = () =>
+      app.prisma.auditLog.findMany({
+        where: { action: "POST /products/:id/verify" },
+        orderBy: { createdAt: "asc" },
+      });
+
+    expect((await verify(brandAdminCookie)).statusCode).toBe(200);
+    expect((await verifications())[0]!.performedBy).not.toBeNull();
+    await vi.waitFor(async () => expect(await audits()).toHaveLength(1));
+
+    const erasure = await app.inject({
+      method: "DELETE",
+      url: "/auth/me/data",
+      headers: { cookie: brandAdminCookie, ...CSRF },
+      payload: { confirm: "DELETE_MY_ACCOUNT" },
+    });
+    expect(erasure.statusCode).toBe(200);
+    const [erased] = await verifications();
+    expect([erased!.data, erased!.performedBy]).toEqual([{}, null]);
+    const [audit] = await audits();
+    expect([audit!.metadata, audit!.actor, audit!.ip]).toEqual([{}, null, null]);
+
+    // The token is still signed: the public endpoint treats it as anonymous
+    expect((await verify(brandAdminCookie)).statusCode).toBe(200);
+    expect((await verifications())[1]!.performedBy).toBeNull();
+    await vi.waitFor(async () => expect(await audits()).toHaveLength(2));
+    expect((await audits())[1]!.actor).toBeNull();
+
+    // Other events keep what describes the product
+    const created = await app.prisma.productEvent.findFirstOrThrow({
+      where: { productId, type: "CREATED" },
+    });
+    expect(created.data).toMatchObject({ serialNumber: "ERASED-001" });
+  });
+
   it("returns only the fields of the public resolver", async () => {
     const productId = await createMintedProduct(brandAdminCookie, "PUBLIC-001");
     const owner = `0x${"b".repeat(40)}`;
