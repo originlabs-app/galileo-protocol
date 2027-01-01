@@ -5,6 +5,10 @@
 **Last Updated:** 2026-01-30
 **Specification Series:** GSPEC-IDENTITY-002
 
+> **Note:** Hostnames under `galileoprotocol.io` used in examples are illustrative; only `www.galileoprotocol.io` is live (checked 2027-01-01).
+>
+> **Implementation status:** No product registry contract (`ProductRegistry.getRecord()`) is part of `contracts/src`. Section 8 describes a target design.
+
 ---
 
 ## Table of Contents
@@ -64,7 +68,7 @@ Every Galileo DID document MUST include:
     "https://galileoprotocol.io/ns/v1"
   ],
   "id": "did:galileo:01:09506000134352:21:ABC123",
-  "controller": "did:galileo:brand:hermesparis"
+  "controller": "did:galileo:brand:maison-aurelle"
 }
 ```
 
@@ -143,7 +147,7 @@ Per the Galileo crypto-agility specification ([crypto-agility.md](../crypto/cryp
   "verificationMethod": [{
     "id": "did:galileo:01:09506000134352:21:ABC123#key-1",
     "type": "Ed25519VerificationKey2020",
-    "controller": "did:galileo:brand:hermesparis",
+    "controller": "did:galileo:brand:maison-aurelle",
     "publicKeyMultibase": "z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK"
   }]
 }
@@ -156,7 +160,7 @@ Per the Galileo crypto-agility specification ([crypto-agility.md](../crypto/cryp
   "verificationMethod": [{
     "id": "did:galileo:01:09506000134352:21:ABC123#key-2",
     "type": "EcdsaSecp256k1VerificationKey2019",
-    "controller": "did:galileo:brand:hermesparis",
+    "controller": "did:galileo:brand:maison-aurelle",
     "publicKeyHex": "04a1b2c3d4e5f60708091011121314151617181920212223242526272829303132"
   }]
 }
@@ -169,7 +173,7 @@ Per the Galileo crypto-agility specification ([crypto-agility.md](../crypto/cryp
   "verificationMethod": [{
     "id": "did:galileo:01:09506000134352:21:ABC123#key-3",
     "type": "JsonWebKey2020",
-    "controller": "did:galileo:brand:hermesparis",
+    "controller": "did:galileo:brand:maison-aurelle",
     "publicKeyJwk": {
       "kty": "EC",
       "crv": "secp256k1",
@@ -269,7 +273,7 @@ Each service endpoint follows the W3C service structure:
   }, {
     "id": "did:galileo:01:09506000134352:21:ABC123#brand",
     "type": "LinkedDomains",
-    "serviceEndpoint": "https://www.hermes.com/products/ABC123"
+    "serviceEndpoint": "https://www.maison-aurelle.example/products/ABC123"
   }]
 }
 ```
@@ -319,8 +323,8 @@ Service endpoints SHOULD return data according to their type:
     "product": {
       "gtin": "09506000134352",
       "serial": "ABC123",
-      "name": "Kelly Bag 25",
-      "brand": "Hermes Paris"
+      "name": "Aurelle 25",
+      "brand": "Maison Aurelle"
     },
     "sustainability": { ... },
     "materials": { ... },
@@ -366,19 +370,19 @@ A complete DID document for a luxury product:
     "https://galileoprotocol.io/ns/v1"
   ],
   "id": "did:galileo:01:09506000134352:21:ABC123",
-  "controller": "did:galileo:brand:hermesparis",
+  "controller": "did:galileo:brand:maison-aurelle",
   "alsoKnownAs": [
     "https://id.galileoprotocol.io/01/09506000134352/21/ABC123"
   ],
   "verificationMethod": [{
     "id": "did:galileo:01:09506000134352:21:ABC123#key-1",
     "type": "Ed25519VerificationKey2020",
-    "controller": "did:galileo:brand:hermesparis",
+    "controller": "did:galileo:brand:maison-aurelle",
     "publicKeyMultibase": "z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK"
   }, {
     "id": "did:galileo:01:09506000134352:21:ABC123#key-2",
     "type": "EcdsaSecp256k1VerificationKey2019",
-    "controller": "did:galileo:brand:hermesparis",
+    "controller": "did:galileo:brand:maison-aurelle",
     "publicKeyHex": "04a1b2c3d4e5f60708091011121314151617181920212223242526272829303132"
   }],
   "authentication": [
@@ -419,44 +423,44 @@ A complete DID document for a brand entity:
     "https://w3id.org/security/suites/ed25519-2020/v1",
     "https://galileoprotocol.io/ns/v1"
   ],
-  "id": "did:galileo:brand:hermesparis",
-  "controller": "did:galileo:brand:hermesparis",
+  "id": "did:galileo:brand:maison-aurelle",
+  "controller": "did:galileo:brand:maison-aurelle",
   "verificationMethod": [{
-    "id": "did:galileo:brand:hermesparis#key-1",
+    "id": "did:galileo:brand:maison-aurelle#key-1",
     "type": "Ed25519VerificationKey2020",
-    "controller": "did:galileo:brand:hermesparis",
+    "controller": "did:galileo:brand:maison-aurelle",
     "publicKeyMultibase": "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
   }, {
-    "id": "did:galileo:brand:hermesparis#key-2",
+    "id": "did:galileo:brand:maison-aurelle#key-2",
     "type": "EcdsaSecp256k1VerificationKey2019",
-    "controller": "did:galileo:brand:hermesparis",
+    "controller": "did:galileo:brand:maison-aurelle",
     "publicKeyHex": "04b2c3d4e5f607080910111213141516171819202122232425262728293031323334"
   }],
   "authentication": [
-    "did:galileo:brand:hermesparis#key-1"
+    "did:galileo:brand:maison-aurelle#key-1"
   ],
   "assertionMethod": [
-    "did:galileo:brand:hermesparis#key-1",
-    "did:galileo:brand:hermesparis#key-2"
+    "did:galileo:brand:maison-aurelle#key-1",
+    "did:galileo:brand:maison-aurelle#key-2"
   ],
   "capabilityDelegation": [
-    "did:galileo:brand:hermesparis#key-1"
+    "did:galileo:brand:maison-aurelle#key-1"
   ],
   "service": [{
-    "id": "did:galileo:brand:hermesparis#website",
+    "id": "did:galileo:brand:maison-aurelle#website",
     "type": "LinkedDomains",
-    "serviceEndpoint": "https://www.hermes.com"
+    "serviceEndpoint": "https://www.maison-aurelle.example"
   }, {
-    "id": "did:galileo:brand:hermesparis#products",
+    "id": "did:galileo:brand:maison-aurelle#products",
     "type": "ProductRegistry",
-    "serviceEndpoint": "https://api.galileoprotocol.io/brands/hermesparis/products"
+    "serviceEndpoint": "https://api.galileoprotocol.io/brands/maison-aurelle/products"
   }, {
-    "id": "did:galileo:brand:hermesparis#verify",
+    "id": "did:galileo:brand:maison-aurelle#verify",
     "type": "AuthenticityVerification",
-    "serviceEndpoint": "https://api.galileoprotocol.io/brands/hermesparis/verify"
+    "serviceEndpoint": "https://api.galileoprotocol.io/brands/maison-aurelle/verify"
   }],
   "galileo:entityType": "brand",
-  "galileo:legalName": "Hermes International SCA",
+  "galileo:legalName": "Maison Aurelle SA",
   "galileo:gs1CompanyPrefix": "9506000"
 }
 ```
@@ -475,7 +479,7 @@ A DID document for an individual artisan:
   "id": "did:galileo:artisan:pierresmith",
   "controller": [
     "did:galileo:artisan:pierresmith",
-    "did:galileo:brand:hermesparis"
+    "did:galileo:brand:maison-aurelle"
   ],
   "verificationMethod": [{
     "id": "did:galileo:artisan:pierresmith#key-1",
@@ -778,7 +782,7 @@ The complete resolution flow from DID to document:
 2. Resolver normalizes: did:galileo:01:09506000134352:21:ABC123
 
 3. Resolver computes: keccak256("did:galileo:01:09506000134352:21:ABC123")
-   Result: 0xba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+   Result: 0xca3e08f5dd2378f6897568a8f2de1ac111162485114f93cedf74cd11178e0c00
 
 4. Resolver queries: ProductRegistry.getRecord(didHash)
    Returns: { controller, contentHash, createdAt, updatedAt, active }

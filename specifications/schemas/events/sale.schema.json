@@ -269,8 +269,8 @@
       "bizStep": "cbv:BizStep-retail_selling",
       "disposition": "cbv:Disp-retail_sold",
       "readPoint": {
-        "id": "urn:epc:id:sgln:3014178.00100.0",
-        "galileo:facilityDID": "did:galileo:facility:hermes-faubourg"
+        "id": "urn:epc:id:sgln:9506000.00100.0",
+        "galileo:facilityDID": "did:galileo:facility:maison-aurelle-paris"
       },
       "epcList": [
         "https://id.gs1.org/01/09506000134352/21/HK2024A001"
@@ -278,17 +278,17 @@
       "bizTransactionList": [
         {
           "type": "cbv:BTT-po",
-          "bizTransaction": "urn:epc:id:gdti:3014178.00001.INV2024032001"
+          "bizTransaction": "urn:epc:id:gdti:9506000.00001.INV2024032001"
         },
         {
           "type": "cbv:BTT-inv",
-          "bizTransaction": "urn:epc:id:gdti:3014178.00001.REC2024032001"
+          "bizTransaction": "urn:epc:id:gdti:9506000.00001.REC2024032001"
         }
       ],
       "sourceList": [
         {
           "type": "cbv:SDT-owning_party",
-          "source": "did:galileo:brand:hermes"
+          "source": "did:galileo:brand:maison-aurelle"
         }
       ],
       "destinationList": [
@@ -301,18 +301,18 @@
         "startDate": "2024-03-20",
         "duration": "P2Y",
         "endDate": "2026-03-20",
-        "termsUrl": "https://www.hermes.com/warranty-terms",
+        "termsUrl": "https://www.maison-aurelle.example/warranty-terms",
         "warrantyType": "manufacturer",
         "warrantyNumber": "HW-2024-08472",
         "internationalCoverage": true
       },
       "galileo:purchaseChannel": "boutique",
       "galileo:retailLocation": {
-        "storeId": "FSG-001",
-        "storeName": "Hermes Faubourg Saint-Honore",
+        "storeId": "PAR-001",
+        "storeName": "Maison Aurelle Paris Boutique",
         "city": "Paris",
         "country": "FRA",
-        "retailerDID": "did:galileo:retailer:hermes-faubourg"
+        "retailerDID": "did:galileo:retailer:maison-aurelle-paris"
       },
       "galileo:salesAssociate": "did:galileo:associate:paris-8721",
       "galileo:giftPurchase": false,

@@ -47,7 +47,7 @@ The Galileo RBAC framework builds upon:
 - **OpenZeppelin AccessControl** (v5.x): Battle-tested on-chain RBAC implementation
 - **OpenZeppelin AccessControlEnumerable**: Role enumeration capabilities
 - **OpenZeppelin AccessControlDefaultAdminRules**: Secure admin role management
-- **ONCHAINID (ERC-734/735)**: Claim-based identity verification (already integrated in Phase 4)
+- **ONCHAINID (ERC-734/735)**: Claim-based identity verification (identity layer)
 
 ### 1.4 References
 
@@ -95,7 +95,7 @@ The Galileo ecosystem defines five core roles with distinct responsibilities and
 ```json
 {
   "role": "brand",
-  "brand_did": "did:galileo:brand:hermesparis",
+  "brand_did": "did:galileo:brand:maison-aurelle",
   "permissions": ["read:dpp", "write:dpp", "read:audit", "manage:tokens"]
 }
 ```
@@ -116,7 +116,7 @@ The Galileo ecosystem defines five core roles with distinct responsibilities and
 ```json
 {
   "role": "operator",
-  "brand_did": "did:galileo:brand:hermesparis",
+  "brand_did": "did:galileo:brand:maison-aurelle",
   "permissions": ["read:dpp", "write:events"]
 }
 ```
@@ -137,7 +137,7 @@ The Galileo ecosystem defines five core roles with distinct responsibilities and
 ```json
 {
   "role": "auditor",
-  "audit_scope": ["did:galileo:brand:hermesparis"],
+  "audit_scope": ["did:galileo:brand:maison-aurelle"],
   "permissions": ["read:dpp", "read:audit", "read:compliance"]
 }
 ```
@@ -177,7 +177,7 @@ The Galileo ecosystem defines five core roles with distinct responsibilities and
 - Issue service attestations
 
 **On-Chain Verification Required:**
-- **Claim Topic:** `galileoprotocol.io.service_center`
+- **Claim Topic:** `galileo.luxury.service_center`
 - **Topic ID:** `0x10830870ec631edcb6878ba73b73764c94401f5fd6d4b09e57afb7b1ac948ff2`
 - **Expiry:** 365 days (requires annual facility inspection renewal)
 
@@ -187,7 +187,7 @@ The Galileo ecosystem defines five core roles with distinct responsibilities and
   "role": "service_center",
   "identity_address": "0x1234...5678",
   "service_types": ["REPAIR", "RESTORATION"],
-  "brand_did": "did:galileo:brand:hermesparis"
+  "brand_did": "did:galileo:brand:maison-aurelle"
 }
 ```
 
@@ -371,7 +371,7 @@ Roles requiring on-chain verification are mapped to specific ONCHAINID claim top
 | Role | Claim Namespace | Topic ID | Computation |
 |------|-----------------|----------|-------------|
 | `brand_admin` | `galileo.kyb.verified` | `0x1dd5129846e72f7ee2dade96e3dcd50954f280b8f76579868e4721b5c8c69c56` | `keccak256("galileo.kyb.verified")` |
-| `service_center` | `galileoprotocol.io.service_center` | `0x10830870ec631edcb6878ba73b73764c94401f5fd6d4b09e57afb7b1ac948ff2` | `keccak256("galileoprotocol.io.service_center")` |
+| `service_center` | `galileo.luxury.service_center` | `0x10830870ec631edcb6878ba73b73764c94401f5fd6d4b09e57afb7b1ac948ff2` | `keccak256("galileo.luxury.service_center")` |
 
 ### 5.2 Topic ID Constants (Solidity)
 
@@ -382,7 +382,7 @@ bytes32 constant KYB_VERIFIED_TOPIC =
     // = 0x1dd5129846e72f7ee2dade96e3dcd50954f280b8f76579868e4721b5c8c69c56
 
 bytes32 constant SERVICE_CENTER_TOPIC =
-    keccak256("galileoprotocol.io.service_center");
+    keccak256("galileo.luxury.service_center");
     // = 0x10830870ec631edcb6878ba73b73764c94401f5fd6d4b09e57afb7b1ac948ff2
 ```
 
@@ -406,9 +406,10 @@ async function verifyRoleClaim(
   }
 
   // Verify via identity registry
-  const hasValidClaim = await identityRegistry.hasValidClaim(
+  // identityAddress is the wallet registered in the identity registry
+  const [hasValidClaim] = await identityRegistry.batchVerify(
     identityAddress,
-    requiredTopic
+    [requiredTopic]
   );
 
   if (!hasValidClaim) {

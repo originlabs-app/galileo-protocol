@@ -11,16 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-#### Governance (Phase 1)
+#### Governance
 - Apache 2.0 license with NOTICE and DCO 1.1 sign-off
-- CHARTER.md establishing 11-member TSC with anti-dominance rules
+- CHARTER.md (draft) providing for an 11-seat TSC with anti-dominance rules
 - CODE_OF_CONDUCT.md (Contributor Covenant 2.1)
 - CONTRIBUTING.md with RFC lifecycle (Draft → Proposed → Accepted)
 - VERSIONING.md with semver policy and 10-year deprecation sunset
 - TSC operational procedures (quorum, voting, escalation)
-- Membership tiers (Founding, Contributing, Associate)
+- Draft membership tiers (Founding Partner, Member, Observer)
 
-#### Architecture (Phase 2)
+#### Architecture
 - hybrid-architecture.md defining on-chain/off-chain data boundary
 - CRAB model (Create-Read-Append-Burn) for GDPR erasure
 - crypto-agility.md with ML-DSA-65/87 post-quantum migration path
@@ -28,8 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - did:galileo DID method specification (W3C DID Core v1.0)
 - DID document schema for products and entities
 
-#### Data Models (Phase 3)
-- DPP Core Schema (JSON-LD) with ESPR mandatory fields
+#### Data Models
+- DPP Core Schema (JSON-LD) designed to support ESPR
 - Product-specific schemas: textile, leather, watch
 - 6 EPCIS 2.0 lifecycle event schemas:
   - ObjectEvent: Creation, Commission, Decommission
@@ -39,7 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Molecular signature extensions (spectral fingerprint, terroir, leather)
 - Artisan attribution with pseudonymous DIDs
 
-#### Identity (Phase 4)
+#### Identity
 - IIdentityRegistry.sol extending ERC-3643
 - IIdentityRegistryStorage.sol with federated brand binding
 - ITrustedIssuersRegistry.sol with issuer categories and certifications
@@ -52,20 +52,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - W3C Verifiable Credentials 2.0 integration
 - BitstringStatusList for credential revocation
 
-#### Token & Compliance (Phase 5)
+#### Token & Compliance
 - IGalileoToken.sol extending ERC-3643
 - Single-supply pattern (1 token = 1 product)
 - IModularCompliance.sol with pluggable rules
 - 5 compliance modules:
   - IBrandAuthorizationModule (brand-verified transfers)
-  - ICPOModule (certified pre-owned)
+  - ICPOCertificationModule (certified pre-owned)
   - IServiceCenterModule (authorized service verification)
-  - ISanctionsModule (Chainalysis oracle integration)
+  - ISanctionsModule (sanctions oracle interface)
   - IJurisdictionModule (export controls, geo-restrictions)
 - 8-step transfer validation sequence
 - KYC/AML hooks specification
 
-#### Resolver (Phase 6)
+#### Resolver
 - GS1 Digital Link 1.6.0 URI specification
 - GS1-Conformant Resolver 1.2.0 protocol
 - 8-step resolution algorithm
@@ -74,7 +74,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Linkset response format (RFC 9264)
 - GTIN normalization and Modulo-10 validation
 
-#### Infrastructure (Phase 7)
+#### Infrastructure
 - RBAC framework with 5 roles and 2-tier verification
 - Hash-chain audit trail with daily Merkle anchoring
 - Data retention policies:
@@ -83,10 +83,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - GDPR deletion rights with CRAB model
 - Event sourcing pattern for hybrid sync
 
-#### Compliance Documentation (Phase 8)
-- GDPR compliance guide with CRAB erasure workflow
-- MiCA compliance guide (July 2026 CASP deadline)
-- ESPR readiness checklist (2027 textile DPP)
+#### Compliance Documentation
+- GDPR guide with CRAB erasure workflow
+- MiCA guide for crypto-asset service provider requirements
+- ESPR readiness checklist
 
 ### Changed
 
@@ -102,7 +102,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-#### Post-Audit (2026-05-05)
+#### Specification Consistency (2026-05-05)
 - Extended did:galileo entity-types (12 types including facility, technician, supplier, etc.)
 - Extended entity-name length from {1,64} to {1,80} for anonymized customer DIDs
 - Added explicit GS1→DID AI mapping table (identity vs operational AIs)
@@ -113,7 +113,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
-- No PII stored on-chain (GDPR compliance)
+- No PII stored on-chain by design, to support GDPR compliance
 - Post-quantum cryptography migration path defined
 - Asymmetric JWT algorithms only (RS256, ES256)
 - 1-hour maximum JWT lifetime
@@ -194,7 +194,7 @@ Complete Solidity implementation of all Galileo Protocol interfaces defined in v
 - CPO framework enhancements
 - Condition scoring standardization
 - Multi-chain support
-- Cross-consortium bridges (Aura, Arianee)
+- Bridges to other product passport networks
 
 ---
 

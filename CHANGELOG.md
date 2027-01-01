@@ -15,6 +15,10 @@ galileoprotocol.io.
   grouped in a single band
 - **Public verifier design** — Same typeface and background as the website, with the public test network
   stated at the top of the page
+- **Roadmap** — Rewritten around what runs today on the public test network and what comes next
+- **Specifications and documentation** — Examples use fictional brands, and planned features, draft documents and
+  unfilled committee seats are labelled as such
+- **Local setup** — The README steps start the API, dashboard and verifier from a fresh clone
 - **Website icon** — Browsers and search engines now receive the Galileo icon instead of the framework default
 
 ### Fixed
@@ -27,7 +31,18 @@ galileoprotocol.io.
 - **Repeated verification** — Checking the same link again always shows the current result, so a recall is visible at once
 - **Verified label** — The verifier says "Verified" only when the product's contract carries the same identifier,
   GTIN and serial number as the record, and is still in service. Otherwise it says "Not verified on blockchain"
+- **Verification events** — The public verification endpoint records an event only when the contract matches the product
+- **GTIN lookup** — A product is found with the 13-digit or the 14-digit form of its GTIN, whichever one was recorded
+- **Identity registry** — A claim is accepted only when it comes from the trusted issuer being checked. The registry
+  already deployed on Base Sepolia predates this fix and will be redeployed
 - **Offline scan page** — The scan page opens without a network and says that scanning needs a connection
+
+### Security
+- **Webhooks** — A brand receives only the events of its own products, and targets must be public HTTPS addresses
+- **Public verification endpoint** — Returns only the fields already shown on the public product page
+- **Rate limits** — Sign-in, registration and faucet limits apply per IP address and can no longer be raised with a cookie
+- **Account erasure** — The audit log no longer keeps the account identifier, IP address or email of a deleted account
+- **Dependencies** — Next.js, Fastify and the JWT library updated past their published security advisories
 
 ## [2026-10-22] — Website Navigation & Search
 
@@ -63,9 +78,9 @@ blockchain rollout state.
 - **Public-safe documentation pass** — Only public wallet addresses, contract addresses, and transaction hashes
   are documented; mnemonics, private keys, and local environment files remain excluded from Git
 
-## [2026-03-22] — Production Deployment Complete
+## [2026-03-22] — Public Test Network Deployment
 
-All four platform components are now live in production: API, Dashboard, Scanner, and Website.
+All four components are now online on the public test network: API, Dashboard, Scanner, and Website.
 
 ### Added
 - **Brand Dashboard live** — The B2B portal is deployed and open for brand onboarding
@@ -84,7 +99,6 @@ All four platform components are now live in production: API, Dashboard, Scanner
 ### Infrastructure
 - **Production database live** — Full product registry and brand management schema deployed and migrated on Railway
 - **End-to-end configuration verified** — Dashboard and Scanner correctly connected to the production API
-- **Git hygiene** — 61 stale branches and 60 worktrees pruned from repository
 
 ## [1.0.0] — 2026-03-20 — Foundation Release
 
@@ -110,7 +124,7 @@ The complete Galileo Protocol foundation: authentication, product lifecycle, blo
 - Bulk CSV import with per-row validation (up to 500 products per batch)
 - Batch minting of up to 100 DRAFT products in a single operation
 - Product recall workflow
-- ERC-3643 compliant ownership transfer with five-module compliance verification (jurisdiction, sanctions/OFAC, brand authorization, CPO status, service center)
+- Ownership transfer recorded after five checks (jurisdiction, blocklist, brand authorization, CPO contact, service center)
 
 **Blockchain & Standards**
 - GS1 Digital Link resolver returning JSON-LD Digital Product Passports

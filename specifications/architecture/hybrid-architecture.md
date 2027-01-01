@@ -3,7 +3,8 @@
 **Version:** 1.0.0
 **Status:** Draft
 **Last Updated:** 2026-01-30
-**Requirement:** FOUND-01 (Architecture Document)
+
+> **Note:** Hostnames under `galileoprotocol.io` used in examples are illustrative; only `www.galileoprotocol.io` is live (checked 2027-01-01).
 
 ---
 
@@ -11,11 +12,11 @@
 
 ### 1.1 Purpose
 
-This specification defines the foundational data boundaries that enable the Galileo Luxury Standard to operate on blockchain while maintaining full GDPR compliance. It establishes a strict separation between immutable on-chain records and erasable off-chain storage, ensuring that the right to erasure (GDPR Article 17) can always be honored.
+This specification defines the foundational data boundaries that enable the Galileo Luxury Standard to operate on blockchain while supporting GDPR compliance by design. It establishes a strict separation between immutable on-chain records and erasable off-chain storage, ensuring that the right to erasure (GDPR Article 17) can always be honored.
 
 ### 1.2 Regulatory Basis
 
-This architecture is designed to comply with **EDPB Guidelines 02/2025** on the processing of personal data through blockchain technologies. These guidelines represent the authoritative EU regulatory position on GDPR-blockchain compatibility.
+This architecture is designed to comply with **EDPB Guidelines 02/2025** on the processing of personal data through blockchain technologies. The EDPB adopted version 1.1 of these guidelines on 8 April 2025 for public consultation. They are guidance on how the GDPR applies to blockchain processing.
 
 Key regulatory requirements addressed:
 - GDPR Article 17: Right to erasure ("right to be forgotten")
@@ -37,13 +38,13 @@ This is not merely a recommendation; it is a mandatory design constraint for GDP
 
 ### 2.1 On-Chain Data (Immutable)
 
-The following data types MAY be stored on-chain because they cannot identify a natural person:
+The following data types MAY be stored on-chain because they do not directly identify a natural person:
 
 | Data Element | Description | Example | Rationale |
 |--------------|-------------|---------|-----------|
 | Product DID | Hash-based reference only | `did:galileo:01:09506000134352:21:ABC123` | Identifies product, not person |
 | Content Hash | SHA-256 of off-chain content | `0x7a3b5c...` | Integrity verification only |
-| Ownership Address | Blockchain wallet address | `0x1234...abcd` | Pseudonymous, not personal |
+| Ownership Address | Blockchain wallet address | `0x1234...abcd` | Pseudonymous; can be personal data when linkable to a person |
 | Compliance Boolean | Attestation result (pass/fail) | `true` / `false` | No personal details |
 | Timestamp | Block timestamp | `1738234800` | Event timing only |
 | Claim Topic ID | Numeric reference to claim type | `10001` (age verification) | Reference only, not content |
@@ -82,15 +83,15 @@ The following data types are **NEVER permitted on-chain**, regardless of encrypt
 
 **Critical Note on Encryption and Hashing:**
 
-> Encrypted or hashed personal data remains personal data under GDPR. The EDPB explicitly states: "Encrypted or hashed data remains personal data under GDPR." Encryption is a security measure, not an anonymization technique. If the data can be re-linked to a natural person (even theoretically), it is still personal data.
+> Encrypted or hashed personal data remains personal data under GDPR. EDPB Guidelines 02/2025 recall that encrypted personal data is still personal data, and that the GDPR still applies when a salted or keyed hash of personal data is stored on-chain. Encryption is a security measure, not an anonymization technique. If the data can be re-linked to a natural person (even theoretically), it is still personal data.
 
 ---
 
-## 3. EDPB Guidelines 02/2025 Compliance Checklist
+## 3. EDPB Guidelines 02/2025 Checklist
 
 ### 3.1 Implementation Checklist
 
-Use this checklist to verify GDPR compliance for any Galileo Luxury Standard implementation:
+Use this checklist to review an implementation of the Galileo Luxury Standard against the GDPR. It supports an assessment and does not replace one:
 
 **Data Storage:**
 - [ ] No personal data stored directly on blockchain
@@ -123,23 +124,15 @@ Use this checklist to verify GDPR compliance for any Galileo Luxury Standard imp
 
 ### 3.2 Key EDPB Statements
 
-The following direct quotes from EDPB Guidelines 02/2025 govern this architecture:
+The following points summarize EDPB Guidelines 02/2025 (version 1.1, adopted on 8 April 2025 for public consultation). They are paraphrases, not quotations:
 
-> "The EDPB recommends not storing personal data directly in a blockchain at all."
+- **Storage:** as a general rule, storing personal data on a blockchain should be avoided if this conflicts with data protection principles. Galileo applies a stricter rule: implementations MUST NOT store PII on-chain.
+- **Technical impossibility:** it cannot be invoked to justify non-compliance with GDPR requirements. If the architecture cannot comply, it must not store personal data.
+- **Encryption and hashing:** encrypted personal data is still personal data, and the GDPR still applies to hashed personal data. These are security measures, not anonymization.
+- **Impact assessment:** a DPIA is mandatory where the processing is likely to result in a high risk to the rights and freedoms of natural persons.
+- **Identifiers:** public keys and wallet addresses qualify as personal data when they can be used to identify an individual by means reasonably likely to be used.
 
-This is not optional guidance; implementations MUST follow this recommendation.
-
-> "Technical impossibility is not a justification for disregarding the rights of data subjects."
-
-Claims that blockchain immutability prevents GDPR compliance are invalid. If the architecture cannot comply, it must not store personal data.
-
-> "Encrypted or hashed data remains personal data under GDPR."
-
-Encryption and hashing are security measures, not anonymization. Encrypted PII on-chain is still personal data on-chain.
-
-> "A data protection impact assessment (DPIA) is required for blockchain processing of personal data."
-
-Any implementation processing personal data through blockchain technology requires a DPIA before deployment.
+Galileo requires a DPIA before any deployment that processes personal data through blockchain technology. A [template](../dpia/galileo-dpia.md) is available.
 
 ### 3.3 Controller/Processor Considerations
 
@@ -816,9 +809,8 @@ The Galileo Luxury Standard extends this pattern to product data:
 | **Status** | Draft |
 | **Created** | 2026-01-30 |
 | **Last Modified** | 2026-01-30 |
-| **Authors** | Galileo Luxury Standard TSC |
-| **Requirement** | FOUND-01 |
-| **Compliance** | EDPB Guidelines 02/2025, GDPR |
+| **Authors** | Galileo Protocol contributors |
+| **Reference frameworks** | EDPB Guidelines 02/2025, GDPR |
 
 ---
 

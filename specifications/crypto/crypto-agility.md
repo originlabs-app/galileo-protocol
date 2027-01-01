@@ -6,6 +6,8 @@
 **Status:** Draft
 **Last Updated:** 2026-01-30
 
+> **Implementation status:** The contracts in `contracts/src` use secp256k1 ECDSA only. `ICryptoRegistry`, hybrid signature envelopes, key rotation events and the ERC-4337 account in this document are specification proposals.
+
 ---
 
 ## 1. Overview
@@ -641,4 +643,4 @@ Plan for larger key and signature storage in off-chain systems:
 
 ---
 
-*This specification addresses FOUND-06: Crypto-agile specification for post-quantum readiness.*
+*This specification covers crypto-agility and post-quantum readiness.*

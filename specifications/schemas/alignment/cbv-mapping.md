@@ -6,6 +6,8 @@
 **EPCIS Version:** 2.0.0
 **CBV Version:** 2.0.0
 
+> **Note:** Hostnames under `galileoprotocol.io` used in examples are illustrative; only `www.galileoprotocol.io` is live (checked 2027-01-01).
+
 ## Overview
 
 This document provides the authoritative mapping between Galileo luxury product lifecycle stages and GS1 Core Business Vocabulary (CBV) 2.0 values. All Galileo EPCIS events MUST use CBV 2.0 vocabulary for bizStep and disposition values to ensure interoperability with global supply chain systems.
@@ -341,4 +343,3 @@ Systems implementing Galileo MUST pass:
 ---
 
 *This document is part of the Galileo Luxury Protocol specification.*
-*Requirement coverage: EVENT-07*

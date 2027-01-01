@@ -6,7 +6,7 @@
 |-----|-------|---------|
 | `apps/dashboard` | Next.js 16, React 19 | B2B portal for brand admins |
 | `apps/scanner` | Next.js 16, React 19 | Consumer-facing QR scanner PWA |
-| `apps/website` | Next.js | Documentation portal |
+| `website` | Next.js | Documentation portal |
 
 ## Dashboard
 
@@ -57,8 +57,8 @@ Playwright (`apps/dashboard/e2e/`). Run:
 pnpm --filter dashboard exec playwright test
 ```
 
-9 specs: auth, product lifecycle, dashboard home, product filters, upload, transfer compliance, audit
-export, batch import, SIWE + wallet auth.
+The specs cover authentication, SIWE and wallet login, product lifecycle, filters, sorting, upload, QR
+generation, batch import and mint, transfer compliance, audit export, webhooks, and dashboard pages.
 
 ## Scanner
 

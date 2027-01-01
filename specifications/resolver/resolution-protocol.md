@@ -6,6 +6,10 @@
 **Specification Series:** GSPEC-RESOLVER-002
 **GS1 Conformant Resolver Version:** 1.2.0 (January 2026)
 
+> **Note:** Hostnames under `galileoprotocol.io` used in examples are illustrative; only `www.galileoprotocol.io` is live (checked 2027-01-01).
+>
+> **Implementation status:** No product registry contract (`getRecord()`, `ProductUpdated`, `ProductDeactivated`) is part of `contracts/src`. Sections that query it describe a target design.
+
 ---
 
 ## Table of Contents
@@ -26,13 +30,13 @@
 
 ### 1.1 Purpose
 
-This specification defines the complete resolution protocol for the Galileo GS1-conformant resolver at `id.galileoprotocol.io`. The resolver bridges physical product identifiers (encoded in QR codes, NFC tags) to digital identities, enabling ESPR-mandated Digital Product Passport access with context-aware routing.
+This specification defines the complete resolution protocol for the Galileo GS1-conformant resolver at `id.galileoprotocol.io`. The resolver bridges physical product identifiers (encoded in QR codes, NFC tags) to digital identities, supporting access to Digital Product Passports with context-aware routing.
 
 The resolution protocol:
 - Connects physical products to their digital twins
 - Routes requests to appropriate data based on requester context
 - Integrates with on-chain DID registry and off-chain DPP storage
-- Supports ESPR tiered stakeholder access requirements
+- Is designed to support tiered stakeholder access as provided for by ESPR
 
 ### 1.2 Conformance
 
@@ -58,15 +62,15 @@ This specification covers:
 - Caching strategy
 - Integration with Galileo infrastructure
 
-### 1.4 ESPR Mandate
+### 1.4 Relation to ESPR
 
-The EU Ecodesign for Sustainable Products Regulation (ESPR) 2024/1781 requires:
+For product groups covered by a delegated act, the EU Ecodesign for Sustainable Products Regulation (ESPR) 2024/1781 (Articles 9 to 11) provides for:
 - Digital Product Passports accessible via data carriers
 - Machine-readable data in interoperable formats
 - Tiered access for different stakeholders
-- Accessibility throughout product lifecycle
+- Availability for the period set by the delegated act
 
-This resolution protocol fulfills these requirements by providing context-aware access to product data.
+This resolution protocol is designed to support these requirements by providing context-aware access to product data. It does not by itself establish compliance.
 
 ---
 
@@ -659,7 +663,7 @@ Cache-Control: public, max-age=300
   "linkset": [
     {
       "anchor": "https://id.galileoprotocol.io/01/09506000134352/21/ABC123",
-      "itemDescription": "Birkin 25 Togo Gold",
+      "itemDescription": "Aurelle 25 Togo Gold",
       "https://gs1.org/voc/defaultLink": [
         {
           "href": "https://resolver.galileoprotocol.io/dpp/09506000134352/ABC123",
@@ -959,7 +963,7 @@ interface ProductRegistryInterface {
 ```
 
 **Contract Address:** Configured via environment
-**Network:** Polygon (mainnet/amoy)
+**Network:** Base Sepolia (public testnet). No mainnet deployment.
 **Caching:** 5 minutes for read operations
 
 ### 9.2 Off-Chain DPP Storage
@@ -988,18 +992,20 @@ interface OffChainStoreInterface {
 For service center authorization:
 
 ```typescript
-interface ONChAINIDInterface {
-  // Check if identity has valid claim
-  hasValidClaim(
-    identity: address,
-    claimTopic: uint256
-  ): boolean;
+interface IdentityRegistryInterface {
+  // Check, per topic, that the wallet's identity holds a valid trusted claim
+  batchVerify(
+    userAddress: address,
+    claimTopics: uint256[]
+  ): boolean[];
 
-  // Get claim data
-  getClaim(
-    identity: address,
-    claimTopic: uint256
-  ): ClaimData;
+  // Get the ONCHAINID contract registered for a wallet
+  identity(userAddress: address): OnchainIdInterface;
+}
+
+interface OnchainIdInterface {
+  // Get claim data: claimId = keccak256(abi.encode(issuer, topic))
+  getClaim(claimId: bytes32): ClaimData;
 }
 ```
 
@@ -1068,7 +1074,7 @@ interface AuthServiceInterface {
 
 3. JWT validation succeeds
    - role: "brand"
-   - brand_did: "did:galileo:brand:hermesparis"
+   - brand_did: "did:galileo:brand:maison-aurelle"
 
 4. Verify brand_did matches product controller
 

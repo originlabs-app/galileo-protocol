@@ -5,6 +5,8 @@
 **Last Updated:** 2026-01-31
 **Specification Series:** GSPEC-IDENTITY-006
 
+> **Note:** Hostnames under `galileoprotocol.io` used in examples are illustrative; only `www.galileoprotocol.io` is live (checked 2027-01-01).
+
 ---
 
 ## Table of Contents
@@ -13,7 +15,7 @@
 2. [W3C VC 2.0 Alignment](#2-w3c-vc-20-alignment)
 3. [Galileo Credential Types](#3-galileo-credential-types)
 4. [On-Chain Hash Anchoring](#4-on-chain-hash-anchoring)
-5. [BitstringStatusList Integration](#5-bitstringststatuslist-integration)
+5. [BitstringStatusList Integration](#5-bitstringstatuslist-integration)
 6. [Off-Chain Storage](#6-off-chain-storage)
 7. [Proof Types](#7-proof-types)
 
@@ -23,7 +25,7 @@
 
 ### 1.1 Purpose
 
-Galileo uses W3C Verifiable Credentials Data Model 2.0 for off-chain claim storage. Only cryptographic hashes are stored on-chain (in ONCHAINID claim `data` field), preserving privacy while enabling verification. This architecture ensures GDPR compliance (no PII on blockchain) while maintaining the integrity guarantees of blockchain verification.
+Galileo uses W3C Verifiable Credentials Data Model 2.0 for off-chain claim storage. Only cryptographic hashes are stored on-chain (in ONCHAINID claim `data` field), preserving privacy while enabling verification. This architecture is designed to support GDPR compliance (no PII on blockchain) while maintaining the integrity guarantees of blockchain verification.
 
 ### 1.2 Architecture Principle
 
@@ -144,8 +146,8 @@ For compliance claims (KYC/KYB verification). These credentials have expiry date
   "id": "https://vc.galileoprotocol.io/credentials/kyc/2026/abc123",
   "type": ["VerifiableCredential", "GalileoKYCCredential"],
   "issuer": {
-    "id": "did:galileo:issuer:onfido",
-    "name": "Onfido KYC Services"
+    "id": "did:galileo:issuer:example-kyc-provider",
+    "name": "Example KYC Provider"
   },
   "validFrom": "2026-01-31T00:00:00Z",
   "validUntil": "2027-01-31T00:00:00Z",
@@ -167,7 +169,7 @@ For compliance claims (KYC/KYB verification). These credentials have expiry date
     "type": "DataIntegrityProof",
     "cryptosuite": "eddsa-rdfc-2022",
     "created": "2026-01-31T00:00:00Z",
-    "verificationMethod": "did:galileo:issuer:onfido#key-1",
+    "verificationMethod": "did:galileo:issuer:example-kyc-provider#key-1",
     "proofPurpose": "assertionMethod",
     "proofValue": "z3FXQjecWufY46yg7irDpXEeGpPJbzS4LCCjjJK6W..."
   }
@@ -206,15 +208,15 @@ For luxury-specific authorization claims (retailer certification, service center
   "id": "https://vc.galileoprotocol.io/credentials/luxury/2026/ret-456",
   "type": ["VerifiableCredential", "GalileoLuxuryCredential"],
   "issuer": {
-    "id": "did:galileo:brand:hermes",
-    "name": "Hermes International"
+    "id": "did:galileo:brand:maison-aurelle",
+    "name": "Maison Aurelle"
   },
   "validFrom": "2026-01-01T00:00:00Z",
   "validUntil": "2027-01-01T00:00:00Z",
   "credentialSubject": {
-    "id": "did:galileo:retailer:24sevres",
+    "id": "did:galileo:retailer:example-retail",
     "galileo:credentialType": "authorized_retailer",
-    "galileo:brandAuthorization": "did:galileo:brand:hermes",
+    "galileo:brandAuthorization": "did:galileo:brand:maison-aurelle",
     "galileo:territory": ["FR", "BE", "LU"],
     "galileo:categories": ["leather_goods", "ready_to_wear", "accessories"],
     "galileo:authorizedSince": "2018-03-15"
@@ -230,7 +232,7 @@ For luxury-specific authorization claims (retailer certification, service center
     "type": "DataIntegrityProof",
     "cryptosuite": "eddsa-rdfc-2022",
     "created": "2026-01-01T00:00:00Z",
-    "verificationMethod": "did:galileo:brand:hermes#key-1",
+    "verificationMethod": "did:galileo:brand:maison-aurelle#key-1",
     "proofPurpose": "assertionMethod",
     "proofValue": "z4jArnPwJx5v9Db8M5PzKs7nVJxPJVqW9dZLmr1..."
   }
@@ -248,15 +250,15 @@ For luxury-specific authorization claims (retailer certification, service center
   "id": "https://vc.galileoprotocol.io/credentials/luxury/2026/svc-789",
   "type": ["VerifiableCredential", "GalileoLuxuryCredential"],
   "issuer": {
-    "id": "did:galileo:brand:rolex",
-    "name": "Rolex SA"
+    "id": "did:galileo:brand:atelier-corvane",
+    "name": "Atelier Corvane"
   },
   "validFrom": "2026-01-01T00:00:00Z",
   "validUntil": "2027-01-01T00:00:00Z",
   "credentialSubject": {
-    "id": "did:galileo:retailer:watchbox-service",
+    "id": "did:galileo:retailer:example-watch-service",
     "galileo:credentialType": "service_center",
-    "galileo:brandAuthorization": "did:galileo:brand:rolex",
+    "galileo:brandAuthorization": "did:galileo:brand:atelier-corvane",
     "galileo:serviceTypes": ["routine_maintenance", "complete_service", "restoration"],
     "galileo:certifiedTechnicians": 12,
     "galileo:facilityInspectionDate": "2025-11-15"
@@ -272,7 +274,7 @@ For luxury-specific authorization claims (retailer certification, service center
     "type": "DataIntegrityProof",
     "cryptosuite": "eddsa-rdfc-2022",
     "created": "2026-01-01T00:00:00Z",
-    "verificationMethod": "did:galileo:brand:rolex#key-1",
+    "verificationMethod": "did:galileo:brand:atelier-corvane#key-1",
     "proofPurpose": "assertionMethod",
     "proofValue": "z58Kj2pLwE3vN9r7Hc1mXq4sFyGb6tUdA8wZ..."
   }
@@ -313,17 +315,17 @@ For permanent heritage claims (origin certification, authenticity verification).
   "id": "https://vc.galileoprotocol.io/credentials/heritage/2026/auth-xyz",
   "type": ["VerifiableCredential", "GalileoHeritageCredential"],
   "issuer": {
-    "id": "did:galileo:issuer:entrupy",
-    "name": "Entrupy Authentication"
+    "id": "did:galileo:issuer:example-authentication",
+    "name": "Example Authentication Provider"
   },
   "validFrom": "2026-01-31T00:00:00Z",
   "credentialSubject": {
-    "id": "did:galileo:01:03426795123456:21:ABC123",
+    "id": "did:galileo:01:09506000200019:21:ABC123",
     "galileo:credentialType": "authenticity_verified",
     "galileo:verificationDate": "2026-01-31",
     "galileo:methodology": "microscopic_analysis",
     "galileo:confidence": 0.9987,
-    "galileo:reportURI": "https://reports.entrupy.com/verify/abc123"
+    "galileo:reportURI": "https://reports.example-authentication.example/verify/abc123"
   },
   "credentialStatus": {
     "id": "https://status.galileoprotocol.io/credentials/3#67890",
@@ -336,7 +338,7 @@ For permanent heritage claims (origin certification, authenticity verification).
     "type": "DataIntegrityProof",
     "cryptosuite": "eddsa-rdfc-2022",
     "created": "2026-01-31T00:00:00Z",
-    "verificationMethod": "did:galileo:issuer:entrupy#key-1",
+    "verificationMethod": "did:galileo:issuer:example-authentication#key-1",
     "proofPurpose": "assertionMethod",
     "proofValue": "z7wRk3pMnQ8yX2cD5vL1sF6gH9jB4tA..."
   }
@@ -354,25 +356,25 @@ For permanent heritage claims (origin certification, authenticity verification).
   "id": "https://vc.galileoprotocol.io/credentials/heritage/2026/origin-def",
   "type": ["VerifiableCredential", "GalileoHeritageCredential"],
   "issuer": {
-    "id": "did:galileo:brand:hermes",
-    "name": "Hermes International"
+    "id": "did:galileo:brand:maison-aurelle",
+    "name": "Maison Aurelle"
   },
   "validFrom": "2026-01-15T00:00:00Z",
   "credentialSubject": {
-    "id": "did:galileo:01:03426795123456:21:DEF456",
+    "id": "did:galileo:01:09506000200019:21:DEF456",
     "galileo:credentialType": "origin_certified",
     "galileo:verificationDate": "2026-01-15",
     "galileo:methodology": "brand_attestation",
     "galileo:confidence": 1.0,
     "galileo:manufacturingLocation": {
-      "facility": "Atelier Hermes Pantin",
+      "facility": "Maison Aurelle Workshop",
       "country": "FR"
     },
     "galileo:materialsOrigin": [
       {
         "material": "Togo leather",
         "origin": "FR",
-        "supplier": "did:galileo:brand:tannerie-degermann"
+        "supplier": "did:galileo:supplier:example-tannery"
       }
     ]
   },
@@ -387,7 +389,7 @@ For permanent heritage claims (origin certification, authenticity verification).
     "type": "DataIntegrityProof",
     "cryptosuite": "eddsa-rdfc-2022",
     "created": "2026-01-15T00:00:00Z",
-    "verificationMethod": "did:galileo:brand:hermes#key-1",
+    "verificationMethod": "did:galileo:brand:maison-aurelle#key-1",
     "proofPurpose": "assertionMethod",
     "proofValue": "z9mNp4qR2sT7uW3xY6zA..."
   }
@@ -745,7 +747,7 @@ Access to off-chain VCs is controlled via the ONCHAINID consent mechanism:
    └─> Decode token -> verifier_did
 
 3. Gateway checks on-chain consent
-   └─> identity.hasConsent(verifier_address, claim_topic)
+   └─> identityRegistry.isVerifiedWithConsent(subject_wallet, claim_topic, verifier_registry)
 
 4. Access decision
    └─> If consent valid and not expired: Return VC (200)
@@ -851,7 +853,7 @@ During hybrid period, BOTH proofs must be valid. After 2030, PQC-only credential
 
 ## Appendix A: Context File Reference
 
-The Galileo JSON-LD context is published at:
+The Galileo JSON-LD context is identified by the following URL. Its source is `specifications/schemas/contexts/galileo.jsonld`:
 
 ```
 https://vocab.galileoprotocol.io/contexts/galileo.jsonld
@@ -861,7 +863,7 @@ This context defines all `galileo:` prefixed terms used in credentials.
 
 ## Appendix B: Schema Validation
 
-All Galileo VCs can be validated against:
+All Galileo VCs can be validated against the schema identified by:
 
 ```
 https://schemas.galileoprotocol.io/credentials/v1/galileo-vc.schema.json

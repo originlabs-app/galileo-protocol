@@ -1,5 +1,7 @@
 # Galileo JSON Schemas
 
+> **Note:** Hostnames under `galileoprotocol.io` used in `$id`, `@context` and examples are illustrative; only `www.galileoprotocol.io` is live (checked 2027-01-01).
+
 ## Schema Version Policy
 
 This directory uses two JSON Schema versions for specific reasons:

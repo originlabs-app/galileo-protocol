@@ -207,7 +207,7 @@ interface IGalileoToken is IToken {
      *      - Cross-brand consent checking
      *      - Linking to brand metadata
      *
-     *      Example: "did:galileo:brand:lvmh-louis-vuitton"
+     *      Example: "did:galileo:brand:maison-aurelle"
      *
      * @return The brand DID string
      */

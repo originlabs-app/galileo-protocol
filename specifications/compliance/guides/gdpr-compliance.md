@@ -5,6 +5,8 @@
 **Last Updated:** 2026-02-01
 **Specification ID:** GGUIDE-COMPLIANCE-001
 
+> **Note:** This guide is a draft and is not legal advice. Following it does not by itself establish GDPR compliance.
+
 ---
 
 ## Table of Contents
@@ -26,11 +28,11 @@
 
 ### 1.1 Purpose
 
-This guide enables Galileo adopters to implement GDPR-compliant data processing within the hybrid on-chain/off-chain architecture. It translates the technical specifications in `hybrid-architecture.md` into actionable implementation steps.
+This guide helps Galileo adopters design data processing that supports GDPR compliance within the hybrid on-chain/off-chain architecture. It translates the technical specifications in `hybrid-architecture.md` into actionable implementation steps.
 
 ### 1.2 Key Regulation
 
-**EDPB Guidelines 02/2025** on the processing of personal data through blockchain technologies represent the authoritative EU regulatory position on GDPR-blockchain compatibility. These guidelines were adopted April 8, 2025 and provide definitive guidance for blockchain-based systems.
+**EDPB Guidelines 02/2025** on the processing of personal data through blockchain technologies explain how the EDPB considers that the GDPR applies to blockchain systems. Version 1.1 was adopted on April 8, 2025 for public consultation. Adopters should check whether a later version has been adopted.
 
 ### 1.3 Core Pattern: CRAB Model
 
@@ -57,42 +59,38 @@ Any data that could potentially be linked to a natural person MUST be stored off
 
 ### 2.1 Key Regulatory Statements
 
-The following direct quotes from EDPB Guidelines 02/2025 govern Galileo implementations:
+The following points summarize EDPB Guidelines 02/2025. They are paraphrases, not quotations:
 
-**On Personal Data Storage:**
-> "The EDPB recommends not storing personal data directly in a blockchain at all."
-
-**On Technical Impossibility:**
-> "Technical impossibility is not a justification for disregarding the rights of data subjects."
-
-**On Encryption/Hashing:**
-> "Encrypted or hashed data remains personal data under GDPR."
-
-**On DPIA Requirement:**
-> "Since blockchain-based processing of personal data regularly entails high risks for data subjects, a comprehensive DPIA is imperative."
+- **Personal data storage:** as a general rule, storing personal data on a blockchain should be avoided if this conflicts with data protection principles.
+- **Technical impossibility:** it cannot be invoked to justify non-compliance with GDPR requirements.
+- **Encryption and hashing:** encrypted personal data is still personal data, and the GDPR still applies to hashed personal data.
+- **DPIA:** a DPIA is mandatory where the processing is likely to result in a high risk to the rights and freedoms of natural persons.
+- **Identifiers:** public keys qualify as personal data when they can be used to identify an individual by means reasonably likely to be used.
 
 ### 2.2 Regulatory Implications for Galileo
 
-| EDPB Requirement | Galileo Implementation |
+| Point | Galileo Approach |
 |------------------|------------------------|
-| No PII on blockchain | All personal data stored off-chain only |
+| Avoid personal data on the blockchain | All personal data stored off-chain only |
 | Erasure must be possible | CRAB model enables key destruction |
 | Encrypted PII is still PII | No encrypted PII on-chain either |
-| DPIA required | Template provided in this guide |
+| DPIA where high risk is likely | Template in `specifications/dpia/galileo-dpia.md`, to be completed by the controller |
 | Controller/processor roles defined | Per Section 3 of this guide |
 
 ### 2.3 Functional Erasure Standard
 
-EDPB Guidelines 02/2025 establish a three-part test for functional anonymization (erasure):
+Galileo assesses erasure against the three criteria used for anonymization by the Article 29 Working Party (Opinion 05/2014):
 
 1. **Singling out:** Cannot isolate a data subject
 2. **Linkability:** Cannot link records relating to the same subject
 3. **Inferability:** Cannot deduce information about a subject
 
-The CRAB model satisfies this test by:
+The CRAB model is designed to meet these criteria by:
 - Destroying encryption keys (content unreadable)
 - Orphaning on-chain hashes (no content to link)
-- Removing all off-chain records (no inference possible)
+- Removing all off-chain records (limits inference)
+
+Wallet addresses recorded on-chain are not erased. Each controller must assess whether they can still be linked to a person.
 
 ---
 
@@ -130,13 +128,13 @@ The CRAB model satisfies this test by:
 
 ### 4.1 On-Chain Data (Immutable - NO PII)
 
-The following data types MAY be stored on-chain because they cannot identify a natural person:
+The following data types MAY be stored on-chain because they do not directly identify a natural person:
 
 | Data Element | Example | Rationale |
 |--------------|---------|-----------|
 | Product DID | `did:galileo:01:09506000134352:21:ABC123` | Identifies product, not person |
 | Content Hash | `0x7a3b5c...` | Integrity verification only |
-| Ownership Address | `0x1234...abcd` | Pseudonymous wallet address |
+| Ownership Address | `0x1234...abcd` | Pseudonymous; can be personal data when linkable to a person |
 | Compliance Boolean | `true` / `false` | No personal details |
 | Timestamp | `1738234800` | Event timing only |
 | Claim Topic ID | `10001` | Reference only, not content |
@@ -485,7 +483,7 @@ For customer data that must be tracked:
 1. Encryption keys may be compromised in future
 2. Quantum computing may break current encryption
 3. GDPR Recital 26: "Personal data which have undergone pseudonymisation... should be considered to be information on an identifiable natural person"
-4. EDPB explicitly states encrypted data is still personal data
+4. EDPB Guidelines 02/2025 recall that encrypted personal data is still personal data
 
 **Correct approach:** Store ALL PII off-chain. Store only content-addressable hashes on-chain.
 
@@ -613,7 +611,7 @@ Data Protection Officer: dpo@[domain]
 | 11 | Retention obligation checks integrated | GDPR Art. 17(3)(b) | Retention check test | Decision matrix implementation | data-retention.md S4 |
 | 12 | Legal basis documented for each processing | GDPR Art. 6 | Documentation review | Processing register | - |
 | 13 | DPA executed with all processors | GDPR Art. 28 | Contract review | Signed DPAs | - |
-| 14 | DPIA completed for blockchain processing | EDPB 02/2025 | DPIA document | Completed DPIA | - |
+| 14 | DPIA completed for blockchain processing | GDPR Art. 35, EDPB 02/2025 | DPIA document | Completed DPIA | - |
 | 15 | DPO consulted (if applicable) | GDPR Art. 37-39 | Consultation record | DPO sign-off | - |
 
 **Checklist:**
@@ -651,7 +649,7 @@ Data Protection Officer: dpo@[domain]
 **Why it happens:** Misunderstanding of GDPR Recital 26 - encrypted data remains personal data
 
 **How to avoid:**
-- EDPB Guidelines 02/2025: "Encrypted or hashed data remains personal data under GDPR"
+- EDPB Guidelines 02/2025: encrypted personal data is still personal data, and the GDPR still applies to hashed personal data
 - Enforce off-chain storage for ALL PII, including encrypted versions
 - Use hybrid-architecture.md Section 2.3 "Explicitly Prohibited On-Chain" as definitive list
 
@@ -664,9 +662,9 @@ Data Protection Officer: dpo@[domain]
 **Why it happens:** Legacy blockchain mental model; not understanding CRAB model
 
 **How to avoid:**
-- EDPB explicitly states: "Technical impossibility is not a justification for disregarding the rights of data subjects"
+- EDPB Guidelines 02/2025: technical impossibility cannot be invoked to justify non-compliance with GDPR requirements
 - If erasure is impossible, the data should not have been stored there
-- CRAB model provides compliant solution via content orphaning + key destruction
+- CRAB model supports erasure via content orphaning + key destruction
 
 **Warning signs:** Arguments that "blockchain can't delete data so we can't comply"
 
@@ -733,7 +731,7 @@ Data Protection Officer: dpo@[domain]
 
 ### 10.3 External Resources
 
-- [EDPB Blockchain Guidelines Announcement](https://www.edpb.europa.eu/news/news/2025/edpb-adopts-guidelines-processing-personal-data-through-blockchains-and-ready_en)
+- [EDPB Blockchain Guidelines Announcement](https://www.edpb.europa.eu/news/edpb-adopts-guidelines-on-processing-personal-data-through-blockchains-and-is-ready-to_en)
 - [GDPR Official Text](https://eur-lex.europa.eu/eli/reg/2016/679/oj)
 - [5AMLD Official Text](https://eur-lex.europa.eu/eli/dir/2018/843/oj)
 
@@ -748,9 +746,9 @@ Data Protection Officer: dpo@[domain]
 | **Status** | Draft |
 | **Created** | 2026-02-01 |
 | **Last Modified** | 2026-02-01 |
-| **Authors** | Galileo Luxury Standard TSC |
+| **Authors** | Galileo Protocol contributors |
 | **Target Audience** | Implementers, Compliance Officers, DPOs |
-| **Compliance** | GDPR, EDPB Guidelines 02/2025, 5AMLD |
+| **Reference frameworks** | GDPR, EDPB Guidelines 02/2025, 5AMLD |
 
 ---
 

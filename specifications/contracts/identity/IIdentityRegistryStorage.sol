@@ -26,7 +26,7 @@ import {IIdentityRegistryStorage} from "@erc3643org/erc-3643/contracts/registry/
  *      ┌────────┴────────┐ ┌─────┴──────┐ ┌──────┴───────┐
  *      │ Brand A Registry │ │ Brand B    │ │ Brand C      │
  *      │ (did:galileo:    │ │ Registry   │ │ Registry     │
- *      │  brand:hermes)   │ │            │ │              │
+ *      │  brand:aurelle)  │ │            │ │              │
  *      └─────────────────┘ └────────────┘ └──────────────┘
  *      ```
  *
@@ -153,7 +153,7 @@ interface IGalileoIdentityRegistryStorage is IIdentityRegistryStorage {
      *      - Caller must have authorization
      *
      * @param _identityRegistry The brand's Identity Registry contract address
-     * @param _brandDID The brand's decentralized identifier (e.g., "did:galileo:brand:hermes")
+     * @param _brandDID The brand's decentralized identifier (e.g., "did:galileo:brand:maison-aurelle")
      *
      * @custom:emits BrandRegistryBound when successful
      *
@@ -161,7 +161,7 @@ interface IGalileoIdentityRegistryStorage is IIdentityRegistryStorage {
      *      // Brand binding their registry
      *      storage.bindBrandRegistry(
      *          0x1234...abcd,
-     *          "did:galileo:brand:hermes"
+     *          "did:galileo:brand:maison-aurelle"
      *      );
      */
     function bindBrandRegistry(

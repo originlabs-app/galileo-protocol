@@ -4,6 +4,8 @@
 **Effective Date:** Upon Ratification
 **Last Updated:** 2026-01-30
 
+> **Status:** This Charter is a draft and has not been ratified. The bodies it describes are not yet constituted: all eleven TSC seats are vacant, as listed in [tsc/MEMBERS.md](./tsc/MEMBERS.md).
+
 ---
 
 ## Preamble
@@ -23,7 +25,7 @@ The mission of the Galileo Luxury Standard is to establish an interoperable digi
 - Creates an immutable digital memory for objects spanning multiple decades
 - Enables provenance verification independent of proprietary platforms
 - Allows competing brands to collaborate without competitive sacrifice
-- Prepares the industry for ESPR Digital Product Passport requirements (2027)
+- Helps the industry prepare for ESPR Digital Product Passport requirements, which apply through delegated acts
 
 ### 1.2 Core Value
 

@@ -1,7 +1,12 @@
 # Base Ecosystem Integration
 
-Research findings for integrating Galileo Protocol with Base ecosystem tooling.
+Integration options for Galileo Protocol with Base ecosystem tooling.
 Last updated: 2026-03-21.
+
+> **Status:** This document describes options, not delivered features. The dashboard uses OnchainKit, wagmi
+> and Coinbase Smart Wallet. The Paymaster, The Graph, Spindl and contract verification in CI are not
+> integrated. Product names, pricing and packages of third parties can change; check their current
+> documentation before use.
 
 ---
 
@@ -31,16 +36,15 @@ React component library for Base-native UX — wallet connection, transaction fl
 - `<TokenChip>`, `<NFTCard>` — display token/NFT metadata
 
 **Integration targets:**
-- **Dashboard** (`apps/dashboard`): Replace current SIWE wallet connect UI with `<ConnectWallet>`. Wrap mint/transfer calls in `<Transaction>` for better operator UX.
+- **Dashboard** (`apps/dashboard`): Extend the current use of OnchainKit. Wrap mint/transfer calls in `<Transaction>` for better operator UX.
 - **Scanner** (`apps/scanner`): Use `<Identity>` to display owner wallet info on DPP verification page.
 
 **Install:**
 ```bash
-pnpm --filter dashboard add @coinbase/onchainkit
 pnpm --filter scanner add @coinbase/onchainkit
 ```
 
-**Docs:** https://onchainkit.xyz
+**Docs:** https://docs.base.org
 
 ---
 
@@ -72,7 +76,7 @@ ERC-4337 paymaster that sponsors gas fees for end users.
 
 **What it provides:**
 - Gasless transactions — Galileo pays gas, consumers pay nothing
-- Up to **$10K/month free** on Base Mainnet (Coinbase Developer Platform tier)
+- Sponsorship limits and pricing set by the provider
 - Configurable sponsorship policies (allowlist by contract, method selector, user)
 
 **Why it matters for Galileo:**
@@ -91,7 +95,7 @@ const paymasterClient = createPaymasterClient({
 });
 ```
 
-**Docs:** https://docs.base.org/docs/tools/paymaster
+**Docs:** https://docs.base.org
 
 ---
 
@@ -159,10 +163,8 @@ pnpm --filter scanner add @spindl-xyz/attribution
 ## Per-App Integration Plan
 
 ### `apps/dashboard`
-1. Install `@coinbase/onchainkit`
-2. Replace wallet connect UI with `<ConnectWallet>` (Smart Wallet as default provider)
-3. Wrap minting/transfer calls with `<Transaction>` component
-4. Add Spindl dashboard view (brand analytics)
+1. Wrap minting/transfer calls with `<Transaction>` component
+2. Add Spindl dashboard view (brand analytics)
 
 ### `apps/scanner`
 1. Install `@coinbase/onchainkit`
@@ -176,7 +178,7 @@ pnpm --filter scanner add @spindl-xyz/attribution
 2. Add `/products/:id/history` route backed by The Graph subgraph
 3. Expose Spindl event forwarding endpoint (optional server-side attribution)
 
-### `apps/website`
+### `website`
 1. Add "Built on Base" badge + OnchainKit showcase
 2. Link to BaseScan for contract transparency
 

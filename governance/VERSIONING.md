@@ -1,5 +1,7 @@
 # Versioning and Release Policy
 
+> **Note:** Hostnames under `galileoprotocol.io` used in examples are illustrative; only `www.galileoprotocol.io` is live (checked 2027-01-01).
+
 ## Overview
 
 This document defines the versioning, release, and deprecation policies for the Galileo Luxury Standard. These policies are designed for the unique requirements of the luxury goods industry, where products have multi-generational lifecycles and adopters require exceptional stability guarantees.
@@ -557,4 +559,4 @@ Key rules:
 
 *Document version: 1.0.0*
 *Last updated: 2026-01-30*
-*Maintainer: Galileo Luxury Standard TSC*
+*Maintainer: Galileo Protocol contributors, until the TSC is constituted*

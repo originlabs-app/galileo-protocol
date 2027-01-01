@@ -216,23 +216,23 @@
       "@type": "MolecularAuthentication",
       "@id": "urn:galileo:molecular:2024-HK2024A001-001",
       "signatureType": "DNA_TAGGANT",
-      "provider": "did:galileo:verifier:applied-dna-sciences",
-      "providerName": "Applied DNA Sciences",
+      "provider": "did:galileo:verifier:example-dna-lab",
+      "providerName": "Example DNA Laboratory",
       "signatureDate": "2024-03-15T10:30:00Z",
       "validUntil": "2034-03-15",
       "accreditation": {
         "standard": "ISO17025",
-        "accreditationBody": "A2LA",
-        "certificateNumber": "3256.01",
+        "accreditationBody": "Example Accreditation Body",
+        "certificateNumber": "EXAMPLE-0001",
         "validFrom": "2023-01-01",
         "validUntil": "2026-01-01"
       },
       "leatherProvenance": {
         "@type": "LeatherSignature",
         "tanneryCertified": true,
-        "tanneryId": "did:galileo:facility:tanneries-du-puy",
+        "tanneryId": "did:galileo:facility:example-tannery",
         "hideOrigin": "FRA",
-        "dnaMarkerRef": "ADS-LX-2024-78234",
+        "dnaMarkerRef": "DNA-LX-2024-78234",
         "verificationMethod": "PCR_AMPLIFICATION"
       },
       "confidenceScore": 0.99

@@ -23,7 +23,7 @@
 
 ### Input Validation
 - Zod schema validation on all endpoints
-- Bounds enforced: name ≤255, serial ≤100, description ≤2000, brandName ≤255
+- Bounds enforced: name ≤255, serial ≤20, description ≤2000, brandName ≤255
 - Category enum validation (8 values, strict match)
 - GTIN check digit validation (GS1 mod-10 algorithm)
 

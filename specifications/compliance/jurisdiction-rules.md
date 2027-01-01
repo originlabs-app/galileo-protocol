@@ -5,6 +5,10 @@
 **Version:** 1.0.0
 **Last Updated:** 2026-01-31
 
+> **Implementation status:** `JurisdictionModule` in `contracts/src` applies one mode and one country list per module instance, to the country of the receiver. It uses only the address and country of the receiver, so the brand, category and product rules of section 4, the effective dates, the priority order of section 7 and the exceptions of section 7.3 are specification proposals. Country groups are hardcoded in the contract, and their countries are copied into the list when a group is activated. Changes are made by the contract owner.
+>
+> **Note:** Country lists in this document are examples. They are not legal advice and must be checked against the official lists before use.
+
 ## 1. Overview
 
 ### 1.1 Purpose
@@ -58,14 +62,14 @@ Galileo uses ISO 3166-1 numeric codes (uint16) for country identification, as sp
 
 ### 2.2 Sanctioned Countries (Reference List)
 
-Current OFAC comprehensive sanctions (as of specification date):
+Illustrative list. Sanctions regimes change, and the official sources listed in section 5.1 prevail:
 
 | Country | ISO Code | Sanctions Regime |
 |---------|----------|-----------------|
-| North Korea | 408 | OFAC Comprehensive |
-| Iran | 364 | OFAC Comprehensive |
-| Cuba | 192 | OFAC Comprehensive |
-| Syria | 760 | OFAC Comprehensive |
+| North Korea | 408 | OFAC |
+| Iran | 364 | OFAC |
+| Cuba | 192 | OFAC |
+| Syria | 760 | OFAC, listed in the contract group (verify current status) |
 | Russia | 643 | OFAC/EU Partial (evolving) |
 | Belarus | 112 | EU Sanctions |
 | Myanmar | 104 | OFAC Targeted |
@@ -158,7 +162,7 @@ Brands can define product-specific or category-specific territory restrictions:
 
 ```json
 {
-  "brandDID": "did:galileo:brand:hermes",
+  "brandDID": "did:galileo:brand:maison-aurelle",
   "territoryRules": [
     {
       "id": "TR-001",
@@ -169,7 +173,7 @@ Brands can define product-specific or category-specific territory restrictions:
       },
       "restriction": {
         "mode": "ALLOW",
-        "countries": [250, 276, 380, 826, 756, 040, 056],
+        "countries": [250, 276, 380, 826, 756, 40, 56],
         "countryGroups": ["EU_MEMBERS"]
       },
       "effectiveDate": "2026-03-01",
@@ -278,7 +282,7 @@ The Galileo ecosystem defines standard country groups for convenience:
 
 ### 6.2 Group Resolution
 
-Groups are resolved at check time to their constituent countries:
+In `JurisdictionModule`, activating a group with `addCountryGroup()` copies its countries into the active list. The group identifiers are:
 
 ```solidity
 // Library for group resolution
@@ -374,13 +378,13 @@ Transfer requested (from, to, amount)
           v
 [2. Get receiver country code]
     └── identityRegistry.investorCountry(to)
-    └── If country == 0 -> BLOCKED: "Country not specified"
+    └── If country == 0 -> BLOCKED in ALLOW mode, continue in RESTRICT mode
           |
           v
 [3. Check active jurisdiction mode]
     └── jurisdictionModule.jurisdictionMode()
           |
-          |--- ALLOW mode ---+
+          |--- RESTRICT ------ ALLOW
           |                  |
           v                  v
 [Check if country in      [Check if country in
@@ -393,11 +397,6 @@ Transfer requested (from, to, amount)
           +--------+---------+
                    |
                    v
-[4. Check country groups (if applicable)]
-    └── For each active group, check membership
-    └── If any group blocks -> BLOCKED
-          |
-          v
 ALLOWED: Jurisdiction check passed
 ```
 
@@ -417,17 +416,9 @@ For transfers where sender and receiver are in different countries:
 
 ### 9.1 Jurisdiction-Specific Events
 
-```solidity
-/// @notice Emitted when jurisdiction check is performed
-/// @param receiver The address being checked
-/// @param country The ISO 3166-1 country code
-/// @param allowed Whether the transfer was allowed
-event JurisdictionCheckPerformed(
-    address indexed receiver,
-    uint16 indexed country,
-    bool allowed
-);
+`IJurisdictionModule` declares the following events. `moduleCheck()` is a `view` function, so a check emits no event, and `TransferBlockedJurisdiction` is declared but not emitted by `JurisdictionModule`.
 
+```solidity
 /// @notice Emitted when transfer is blocked due to jurisdiction
 /// @param from The sender address
 /// @param to The receiver address
@@ -438,20 +429,24 @@ event TransferBlockedJurisdiction(
     uint16 indexed country
 );
 
+/// @notice Emitted when a single country is added to, or removed from, the list
+event CountryAdded(uint16 indexed country);
+event CountryRemoved(uint16 indexed country);
+
 /// @notice Emitted when countries are added to the list
 /// @param countries Array of country codes added
-/// @param mode Current jurisdiction mode
+/// @param count Number of countries added
 event CountriesAdded(
     uint16[] countries,
-    JurisdictionMode mode
+    uint256 count
 );
 
 /// @notice Emitted when countries are removed from the list
 /// @param countries Array of country codes removed
-/// @param mode Current jurisdiction mode
+/// @param count Number of countries removed
 event CountriesRemoved(
     uint16[] countries,
-    JurisdictionMode mode
+    uint256 count
 );
 
 /// @notice Emitted when jurisdiction mode changes
@@ -482,6 +477,8 @@ All jurisdiction events MUST be retained for:
 
 ### 10.1 Update Authorization
 
+The authorizations below describe the target governance process. No TSC seat is filled at this time ([TSC members](../../governance/tsc/MEMBERS.md)), and the contract itself only checks that the caller is its owner.
+
 | Update Type | Authorization Required |
 |-------------|----------------------|
 | Add sanctioned country | TSC approval (quorum vote) |
@@ -509,8 +506,8 @@ v                       v
  assessment]            |
          |               |
          v               v
-[Quorum vote       [Standard admin
- (6/11 TSC)]        transaction]
+[TSC vote          [Standard admin
+ (quorum 8/11)]     transaction]
          |               |
          +-------+-------+
                  |
@@ -543,16 +540,16 @@ For urgent sanctions changes (e.g., new OFAC designation):
 ### 11.1 Gas Optimization
 
 - Country lists stored as `mapping(uint16 => bool)` for O(1) lookup
-- Country groups resolved lazily at check time
+- Country groups copied into the list on activation
 - Batch country updates for efficiency
 - View functions for off-chain pre-checking
 
 ### 11.2 Upgradability
 
 - Country lists are mutable (sanctions change)
-- Country groups are mutable (membership changes)
-- Core logic follows proxy pattern for bug fixes
-- State migration support for major upgrades
+- Country group membership is hardcoded; changing it requires a new module
+- `JurisdictionModule` is not upgradeable; a fix requires deploying a new module and replacing the old one
+- The country list must be configured again on the new module
 
 ### 11.3 Multi-Chain Considerations
 

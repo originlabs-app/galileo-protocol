@@ -5,6 +5,10 @@
 **Last Updated:** 2026-01-31
 **Specification Series:** GSPEC-RESOLVER-003
 
+> **Note:** Hostnames under `galileoprotocol.io` used in examples are illustrative; only `www.galileoprotocol.io` is live (checked 2027-01-01).
+>
+> **Implementation status:** The product registry (`registry.getRecord()`) used below is not part of `contracts/src`. Claim checks map to `GalileoIdentityRegistry.batchVerify(wallet, topics)`, which takes the wallet address registered for the identity.
+
 ---
 
 ## Table of Contents
@@ -15,7 +19,7 @@
 4. [Link Type Access Matrix](#4-link-type-access-matrix)
 5. [Response Filtering](#5-response-filtering)
 6. [Language Preference](#6-language-preference)
-7. [ESPR Compliance](#7-espr-compliance)
+7. [ESPR Alignment](#7-espr-alignment)
 8. [Conflict Resolution](#8-conflict-resolution)
 
 ---
@@ -31,13 +35,11 @@ This specification defines the context-aware routing rules for the Galileo resol
 - **Regulators** receive ESPR compliance views
 - **Service Centers** obtain technical and repair information
 
-### 1.2 ESPR Requirement
+### 1.2 ESPR Context
 
-EU ESPR 2024/1781 mandates tiered stakeholder access:
+Regulation (EU) 2024/1781 (ESPR), Article 11(b), provides that customers, economic operators, repairers, recyclers, market surveillance and customs authorities, and other relevant actors have free of charge and easy access to the digital product passport, based on the access rights set out in the applicable delegated act.
 
-> "The digital product passport shall be accessible to economic operators, market surveillance authorities, customs authorities, consumers, and other relevant actors..."
-
-This specification implements tiered access through role-based link type filtering.
+This specification supports tiered access through role-based link type filtering. The roles and views below are Galileo design choices, to be reviewed against each delegated act.
 
 ### 1.3 References
 
@@ -142,7 +144,7 @@ function isBrandAuthorized(claims: JWTClaims, productDID: string): boolean {
 
 **Visible Data:**
 - All consumer-visible data
-- ESPR mandatory fields (complete DPP)
+- Compliance fields (complete DPP)
 - Material composition with percentages
 - Carbon footprint calculations
 - Repairability index details
@@ -190,17 +192,20 @@ async function isServiceCenterAuthorized(
   productDID: string
 ): Promise<boolean> {
   // 1. Check ONCHAINID has SERVICE_CENTER claim
-  const identity = claims.sub;  // User's ONCHAINID address
-  const hasServiceClaim = await identityRegistry.hasValidClaim(
-    identity,
-    SERVICE_CENTER_TOPIC
+  const wallet = claims.identity_address;  // Wallet registered in the identity registry
+  const [hasServiceClaim] = await identityRegistry.batchVerify(
+    wallet,
+    [SERVICE_CENTER_TOPIC]
   );
 
   if (!hasServiceClaim) return false;
 
   // 2. Optionally check if authorized for this brand
   const productBrand = await getProductBrand(productDID);
-  const claim = await identityRegistry.getClaim(identity, SERVICE_CENTER_TOPIC);
+  const identity = await identityRegistry.identity(wallet);
+  const claim = await identity.getClaim(
+    keccak256(abi.encode(issuerAddress, SERVICE_CENTER_TOPIC))
+  );
   const claimData = decodeClaimData(claim);
 
   return claimData.brandDID === productBrand || claimData.brandDID === "*";
@@ -489,7 +494,7 @@ async function detectContext(
 | `galileo:serviceInfo` | `https://vocab.galileoprotocol.io/serviceInfo` | Service center access data |
 | `galileo:technicalSpec` | `https://vocab.galileoprotocol.io/technicalSpec` | Technical specifications |
 | `galileo:repairHistory` | `https://vocab.galileoprotocol.io/repairHistory` | Repair and service history |
-| `galileo:complianceDPP` | `https://vocab.galileoprotocol.io/complianceDPP` | ESPR mandatory fields only |
+| `galileo:complianceDPP` | `https://vocab.galileoprotocol.io/complianceDPP` | Compliance fields of the DPP only |
 | `galileo:espr` | `https://vocab.galileoprotocol.io/espr` | ESPR compliance bundle |
 
 ### 4.3 Role-to-Link-Types Mapping
@@ -820,11 +825,11 @@ If no matching language found:
 
 ---
 
-## 7. ESPR Compliance
+## 7. ESPR Alignment
 
 ### 7.1 Consumer View Requirements
 
-ESPR requires consumers to access:
+The Galileo consumer view gives access to:
 - Product identification
 - Manufacturing information
 - Material composition (summary)
@@ -840,7 +845,7 @@ ESPR requires consumers to access:
 
 ### 7.2 Regulator View Requirements
 
-Market surveillance authorities need:
+The Galileo regulator view gives access to:
 - All consumer information
 - Detailed material composition with percentages
 - Carbon footprint calculation methodology
@@ -850,7 +855,7 @@ Market surveillance authorities need:
 - Full audit trail
 
 **Mapped Link Types:**
-- `galileo:complianceDPP` - ESPR mandatory fields
+- `galileo:complianceDPP` - Compliance fields of the DPP
 - `galileo:espr` - Complete compliance bundle
 - `galileo:auditTrail` - Event history
 - `gs1:regulatoryInfo` - Regulatory declarations
@@ -858,17 +863,19 @@ Market surveillance authorities need:
 
 ### 7.3 Access Level Summary
 
+ESPR Article 11(b) lists the actors below. The data each of them may access is set by the applicable delegated act (Article 9(2)(f)); the last column describes the Galileo default.
+
 | Stakeholder | ESPR Reference | Galileo Role | Data Access |
 |-------------|----------------|--------------|-------------|
-| Consumer | Article 8(2)(a) | consumer | Public DPP view |
-| Economic operator | Article 8(2)(b) | brand | Full DPP access |
-| Market surveillance | Article 8(2)(c) | regulator | Compliance + audit |
-| Customs | Article 8(2)(d) | regulator | Authenticity + origin |
-| Repair services | Article 8(2)(e) | service_center | Technical + parts |
+| Consumer | Article 11(b) | consumer | Public DPP view |
+| Economic operator | Article 11(b) | brand | Full DPP access |
+| Market surveillance | Article 11(b) | regulator | Compliance + audit |
+| Customs | Article 11(b) | regulator | Authenticity + origin |
+| Repair services | Article 11(b) | service_center | Technical + parts |
 
-### 7.4 Mandatory ESPR Fields
+### 7.4 Fields of the Consumer View
 
-The following fields are always included in consumer view:
+The Galileo consumer view includes the following fields. This list is a Galileo design choice, not a list set by ESPR:
 
 ```json
 {
@@ -939,8 +946,8 @@ Response: {
 **Rule:** Brand role requires matching brand_did to product controller.
 
 ```
-Scenario: JWT has role="brand", brand_did="did:galileo:brand:chanel"
-          Product controlled by "did:galileo:brand:hermes"
+Scenario: JWT has role="brand", brand_did="did:galileo:brand:atelier-corvane"
+          Product controlled by "did:galileo:brand:maison-aurelle"
 
 Result: 403 Forbidden
 Response: { "error": "forbidden", "reason": "brand_did_mismatch" }
@@ -994,7 +1001,7 @@ Response:
 Request:
   GET /01/09506000134352/21/ABC123?linkType=galileo:auditTrail
   Authorization: Bearer eyJ...
-  (JWT: role="brand", brand_did="did:galileo:brand:hermesparis")
+  (JWT: role="brand", brand_did="did:galileo:brand:maison-aurelle")
 
 Detection:
   1. JWT valid, role="brand" -> Priority 1 match

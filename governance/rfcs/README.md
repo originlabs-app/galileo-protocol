@@ -2,6 +2,8 @@
 
 This document describes the Request for Comments (RFC) process for proposing changes to the Galileo Protocol specification.
 
+> **Status:** The TSC is not yet constituted, and all its seats are vacant ([tsc/MEMBERS.md](../tsc/MEMBERS.md)). RFCs can be submitted and discussed. The steps below that require a TSC champion or decision apply once the TSC is in place.
+
 ## What is an RFC?
 
 An RFC (Request for Comments) is a formal proposal for specification changes. RFCs ensure that significant changes are thoroughly documented, reviewed by the community, and approved through a transparent process.

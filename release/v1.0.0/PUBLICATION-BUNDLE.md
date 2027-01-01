@@ -2,7 +2,7 @@
 
 **Prepared:** 2026-05-05
 **License:** Apache 2.0
-**Status:** Ready for Publication
+**Status:** Draft specifications, published without TSC ratification (all TSC seats are vacant)
 
 ---
 
@@ -18,6 +18,8 @@
 ---
 
 ## Specification Index
+
+The **Standards** column lists the standards or regulations each document is designed against. It does not state certified conformance.
 
 ### Architecture Layer
 
@@ -51,10 +53,10 @@
 
 | Schema | Path | Standards |
 |--------|------|-----------|
-| DPP Core | `specifications/schemas/dpp/dpp-core.schema.json` | JSON-LD, ESPR |
-| DPP Textile | `specifications/schemas/dpp/dpp-textile.schema.json` | ESPR 2027 |
-| DPP Leather | `specifications/schemas/dpp/dpp-leather.schema.json` | ESPR 2027 |
-| DPP Watch | `specifications/schemas/dpp/dpp-watch.schema.json` | ESPR 2027 |
+| DPP Core | `specifications/schemas/dpp/dpp-core.schema.json` | JSON-LD, ESPR (designed to support) |
+| DPP Textile | `specifications/schemas/dpp/dpp-textile.schema.json` | ESPR (designed to support) |
+| DPP Leather | `specifications/schemas/dpp/dpp-leather.schema.json` | ESPR (designed to support) |
+| DPP Watch | `specifications/schemas/dpp/dpp-watch.schema.json` | ESPR (designed to support) |
 
 ### Event Schemas
 
@@ -74,7 +76,7 @@
 |---------------|------|-----------|
 | Digital Link URI | `specifications/resolver/digital-link-uri.md` | GS1 DL 1.6.0 |
 | Resolution Protocol | `specifications/resolver/resolution-protocol.md` | GS1 Resolver 1.2.0 |
-| Context Routing | `specifications/resolver/context-routing.md` | ESPR tiered access |
+| Context Routing | `specifications/resolver/context-routing.md` | ESPR tiered access (designed to support) |
 | Access Control | `specifications/resolver/access-control.md` | RFC 7519 JWT |
 | Linkset Schema | `specifications/resolver/linkset-schema.json` | RFC 9264 |
 
@@ -148,28 +150,31 @@
 
 ### Regulations
 
-| Regulation | Identifier | Deadline |
+| Regulation | Identifier | Application |
 |------------|------------|----------|
-| GDPR | 2016/679 | Active |
-| MiCA | 2023/1114 | July 2026 |
-| ESPR | 2024/1781 | 2027 (textiles) |
-| 5AMLD | 2018/843 | Active |
+| GDPR | 2016/679 | Applies |
+| MiCA | 2023/1114 | Applies since 30 December 2024; transitional periods ended by 1 July 2026 |
+| ESPR | 2024/1781 | In force since 18 July 2024; product obligations apply through delegated acts |
+| 5AMLD | 2018/843 | Applies through national law |
 
 ---
 
 ## Publication Checklist
 
-- [x] All specifications complete
+- [x] Draft specifications included
 - [x] License files in place
-- [x] Governance documents ready
-- [x] TSC Review Pack prepared
-- [x] Changelog finalized
+- [x] Draft governance documents included
+- [x] TSC review pack template prepared
+- [x] Changelog included
 - [x] Specification index created
+- [x] GitHub repository public
+- [x] Website online at `www.galileoprotocol.io`
+- [ ] Charter ratified
+- [ ] TSC constituted (0 of 11 seats filled)
 - [ ] TSC ratification vote
-- [ ] GitHub repository public
-- [ ] Documentation site deployed
-- [ ] Announcement published
+- [ ] Independent security audit
+- [ ] Independent conformance assessment
 
 ---
 
-*Galileo Luxury Standard v1.0.0 — Ready for Publication*
+*Galileo Luxury Standard v1.0.0, Draft specifications*

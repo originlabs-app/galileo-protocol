@@ -5,6 +5,8 @@
 **Last Updated:** 2026-01-31
 **Specification Series:** GSPEC-INFRA-002
 
+> **Implementation status:** The Merkle anchoring contract (`anchorMerkleRoot()`, `getAnchor()`, `AuditAnchor`) is a specification proposal and is not part of `contracts/src`.
+
 ---
 
 ## Table of Contents
@@ -423,7 +425,7 @@ interface MerkleAnchorRef {
   "severity": "INFO",
   "actor": {
     "type": "user",
-    "identifier": "did:galileo:brand:hermesparis",
+    "identifier": "did:galileo:brand:maison-aurelle",
     "role": "brand_admin",
     "ipAddress": "sha256:192.168.1.100",
     "tokenId": "jti-abc123"
@@ -434,7 +436,7 @@ interface MerkleAnchorRef {
     "identifier": "OPERATOR_ROLE",
     "attributes": {
       "grantee": "0x1234567890abcdef",
-      "brandScope": "did:galileo:brand:hermesparis"
+      "brandScope": "did:galileo:brand:maison-aurelle"
     }
   },
   "outcome": "success",

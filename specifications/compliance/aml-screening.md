@@ -5,6 +5,8 @@
 **Status:** Draft
 **Last Updated:** 2026-01-31
 
+> **Implementation status:** `SanctionsModule` in `contracts/src` covers the on-chain layer: oracle lookup, blocklist, strict mode and grace period. Its `moduleCheck()` is a `view` function, so it emits no event per screening. The per-screening events in section 8.1, the freeze helper in section 5.4, and the off-chain and batch layers are specification proposals.
+
 ---
 
 ## 1. Overview
@@ -775,7 +777,7 @@ class EllipticClient {
 
 ## References
 
-- **Chainalysis Oracle**: https://go.chainalysis.com/chainalysis-oracle-docs.html
+- **Chainalysis Oracle**: Chainalysis on-chain sanctions oracle documentation
 - **TRM Labs API**: https://docs.trmlabs.com/
 - **OFAC SDN List**: https://sanctionssearch.ofac.treas.gov/
 - **EU Consolidated List**: https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions
@@ -784,4 +786,3 @@ class EllipticClient {
 ---
 
 *Specification: GSPEC-COMPLIANCE-003*
-*Phase: 05-token-compliance*

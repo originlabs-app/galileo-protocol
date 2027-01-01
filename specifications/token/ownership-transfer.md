@@ -17,11 +17,13 @@ This specification defines the complete ownership transfer flows for luxury good
 - Administrative transfers (recovery, forced)
 - Batch operations
 
+**Implementation note:** The calls, reason codes, events and errors below follow the contracts in `contracts/src`. Checks described as off-chain, and the off-chain records named in section 13.3, are not enforced by those contracts.
+
 ### 1.2 Single-Supply Token Pattern
 
 Each `IGalileoToken` deployment represents ONE physical luxury product:
 
-- `totalSupply() = 1` (always)
+- `totalSupply() = 1` until the token is burned or decommissioned
 - `balanceOf(owner) = 1` for current owner
 - Transfer of entire balance = ownership change
 - One owner at any time (no fractional ownership)
@@ -48,27 +50,27 @@ transfer(to, amount) called on IGalileoToken
            v
 [1. Check token pause status]
     └── token.paused() == true?
-    └── REVERT: TokenPaused
+    └── REVERT: "Pausable: paused"
            |
            v
-[2. Check sender freeze status]
-    └── token.isFrozen(from) == true?
-    └── REVERT: SenderFrozen(from)
+[2. Check sender and receiver freeze status]
+    └── token.isFrozen(from) || token.isFrozen(to)?
+    └── REVERT: "wallet is frozen"
            |
            v
-[3. Check receiver freeze status]
-    └── token.isFrozen(to) == true?
-    └── REVERT: ReceiverFrozen(to)
+[3. Check decommission status]
+    └── token.isDecommissioned() == true?
+    └── REVERT: "Token decommissioned"
            |
            v
-[4. Check sender partial freeze]
-    └── amount > (balanceOf(from) - frozenTokens(from))?
-    └── REVERT: InsufficientUnfrozenBalance
+[4. Check unfrozen balance]
+    └── amount > (balanceOf(from) - getFrozenTokens(from))?
+    └── REVERT: "Insufficient Balance"
            |
            v
 [5. Identity Registry verification]
     └── identityRegistry.isVerified(to) == false?
-    └── REVERT: ReceiverNotVerified(to)
+    └── REVERT: "Transfer not possible"
 
     Verification checks:
     - Address registered in Identity Registry
@@ -79,14 +81,11 @@ transfer(to, amount) called on IGalileoToken
            v
 [6. Compliance check (all modules)]
     └── compliance.canTransfer(from, to, amount) == false?
-    └── REVERT: TransferNotCompliant
+    └── REVERT: "Transfer not possible"
 
-    Module checks (in order):
-    - Jurisdiction restrictions
-    - Balance limits
-    - Time locks
-    - Role requirements
+    Modules available in contracts/src:
     - Sanctions screening
+    - Jurisdiction restrictions
     - Brand authorization
     - CPO certification
     - Service center authorization
@@ -107,7 +106,7 @@ TRANSFER COMPLETE
 
 ### 2.2 Compliance Module Evaluation Order
 
-Modules are evaluated in priority order for efficiency (fail-fast):
+Modules are evaluated in the order in which they are configured on the compliance contract, and evaluation stops at the first rejection. Recommended order:
 
 | Priority | Module Type | Rationale |
 |----------|-------------|-----------|
@@ -134,7 +133,7 @@ Brand Wallet ──[IGalileoToken.transfer()]──> Retailer Wallet
 
 | Requirement | Verification |
 |-------------|--------------|
-| Brand is token issuer | `msg.sender == tokenIssuer` |
+| Brand holds the token | `balanceOf(brand) == 1` |
 | Retailer registered | `identityRegistry.isVerified(retailer) == true` |
 | Retailer has claim | `batchVerify(retailer, [AUTHORIZED_RETAILER]) == [true]` |
 | Retailer country allowed | `jurisdictionModule.isCountryAllowed(retailerCountry)` |
@@ -151,12 +150,12 @@ Brand Wallet ──[IGalileoToken.transfer()]──> Retailer Wallet
 // Standard ERC-20
 emit Transfer(brandWallet, retailerWallet, 1);
 
-// If using extended transfer
+// Only when transferWithReason() is used
 emit TransferWithReason(
     brandWallet,
     retailerWallet,
     1,
-    keccak256("PRIMARY_SALE"),
+    keccak256("SALE"),
     "B2B distribution to authorized retailer"
 );
 ```
@@ -201,12 +200,9 @@ emit TransferWithReason(
     retailerWallet,
     consumerWallet,
     1,
-    keccak256("PRIMARY_SALE"),
+    keccak256("SALE"),
     "First retail sale to consumer"
 );
-
-// Optional: Lifecycle event
-emit FirstSaleRecorded(productDID, consumerWallet, block.timestamp);
 ```
 
 **Post-Conditions:**
@@ -214,7 +210,7 @@ emit FirstSaleRecorded(productDID, consumerWallet, block.timestamp);
 - Token balance: Retailer = 0, Consumer = 1
 - Warranty period starts (if applicable)
 - Product state: Owned by consumer
-- First sale timestamp recorded
+- First sale timestamp recorded off-chain
 
 ## 4. Secondary Sale (Resale) Flow
 
@@ -250,7 +246,7 @@ emit TransferWithReason(
     sellerWallet,
     buyerWallet,
     1,
-    keccak256("SECONDARY_SALE"),
+    keccak256("SALE"),
     "Peer-to-peer resale"
 );
 ```
@@ -305,8 +301,10 @@ emit CPOCertified(
 );
 
 // On transfer after certification
-emit CPOTransferred(tokenAddress, sellerWallet, buyerWallet);
+emit CPOTransferred(tokenAddress, sellerWallet, buyerWallet, true);
 ```
+
+`CPOTransferred` is declared in `TokenEvents.sol`. The reference `GalileoToken` does not emit it: certification stays attached to the token, and indexers derive the event from `Transfer` while `isCPOCertified()` is true.
 
 ### 4.3 Auction House Sale
 
@@ -343,7 +341,7 @@ emit TransferWithReason(
     consignorWallet,
     auctionHouseWallet,
     1,
-    keccak256("AUCTION_CONSIGNMENT"),
+    keccak256("AUCTION"),
     "Consigned for auction lot #12345"
 );
 
@@ -352,12 +350,9 @@ emit TransferWithReason(
     auctionHouseWallet,
     winnerWallet,
     1,
-    keccak256("AUCTION_SALE"),
+    keccak256("AUCTION"),
     "Auction settlement lot #12345"
 );
-
-// Custom auction event
-emit AuctionSaleCompleted(productDID, lotNumber, hammerPrice, winnerWallet);
 ```
 
 ## 5. MRO (Maintenance, Repair, Overhaul) Transfer
@@ -378,9 +373,9 @@ Owner Wallet ──[IGalileoToken.transfer()]──> Service Center Wallet
 | Owner has KYC | `batchVerify(owner, [KYC_BASIC]) == [true]` |
 | Service center registered | `identityRegistry.isVerified(serviceCenter) == true` |
 | Service center has claim | `batchVerify(serviceCenter, [SERVICE_CENTER]) == [true]` |
-| Service center authorized for type | `serviceModule.isAuthorizedForService(serviceCenter, serviceType)` |
+| Service center authorized for type | `serviceModule.isAuthorizedForServiceType(serviceCenter, serviceType)` |
 
-**Service Types:**
+**Service Types** (constants `SERVICE_TYPE_REPAIR()`, `SERVICE_TYPE_RESTORATION()`, and so on in `IServiceCenterModule`):
 
 | Type | Description | Authorization |
 |------|-------------|---------------|
@@ -399,16 +394,8 @@ emit TransferWithReason(
     ownerWallet,
     serviceCenterWallet,
     1,
-    keccak256("MRO_TRANSFER"),
+    keccak256("SERVICE_TRANSFER"),
     "Service request: movement overhaul"
-);
-
-emit MROTransferInitiated(
-    productDID,
-    ownerWallet,
-    serviceCenterWallet,
-    serviceType,
-    estimatedCompletionDate
 );
 ```
 
@@ -445,25 +432,16 @@ emit TransferWithReason(
     serviceCenterWallet,
     ownerWallet,
     1,
-    keccak256("MRO_RETURN"),
+    keccak256("SERVICE_TRANSFER"),
     "Service completed: movement overhaul"
 );
-
-emit MROTransferCompleted(
-    productDID,
-    serviceCenterWallet,
-    ownerWallet,
-    serviceRecordHash
-);
-
-emit ServiceRecordAttached(productDID, serviceRecordURI);
 ```
 
 **Post-Conditions:**
 
 - Token balance: Service Center = 0, Owner = 1
 - Service record: Linked to product DPP
-- Provenance: Service event recorded
+- Provenance: Service event recorded off-chain (see `repair.schema.json`)
 
 ## 6. Gift Transfer
 
@@ -528,60 +506,57 @@ Step 2: Off-chain identity verification
          |
          v
 Step 3: Agent initiates recovery
-    - Agent MUST have AgentRole
+    - Agent MUST have AGENT_ROLE
     - Production: Multi-sig (2-of-3 minimum)
          |
          v
 Step 4: Token transferred from lostWallet to newWallet
          |
          v
-Step 5: Identity registry updated (if needed)
+Step 5: Identity registry updated
+    - newWallet registered with the same identity and country
+    - lostWallet entry deleted
 ```
 
 **Preconditions:**
 
 | Requirement | Verification |
 |-------------|--------------|
-| Caller has AgentRole | `token.isAgent(caller) == true` |
+| Caller has AGENT_ROLE | `token.isAgent(caller) == true` |
 | Multi-sig for production | 2-of-3 agent signatures minimum |
 | Identity proof verified | Off-chain verification complete |
-| Owner identity matches | `identity(lostWallet) == ownerIdentity` |
-| New wallet not already used | `balanceOf(newWallet) == 0` |
+| Owner identity matches | `identity(lostWallet) == ownerIdentity` (checked by the agent, off-chain) |
+| New wallet controlled by the identity | `ownerIdentity.keyHasPurpose(keccak256(abi.encode(newWallet)), 1) == true` |
+| Lost wallet holds the token | `balanceOf(lostWallet) != 0` |
+| New wallet verified and compliant | Same checks as a forced transfer (section 8) |
 
 **Event Emissions:**
 
 ```solidity
-emit RecoveryInitiated(
-    lostWallet,
-    newWallet,
-    ownerIdentity,
-    initiatingAgent,
-    block.timestamp
-);
-
 emit Transfer(lostWallet, newWallet, 1);
 
 emit RecoverySuccess(
     lostWallet,
     newWallet,
-    ownerIdentity,
-    recoveryDocumentHash
+    ownerIdentity
 );
 ```
+
+`recoveryAddress()` does not emit `TransferWithReason`. The evidence supporting the recovery is kept off-chain by the agent.
 
 **Post-Conditions:**
 
 - Token balance: Lost Wallet = 0, New Wallet = 1
-- Identity registry: Updated if new wallet registered
+- Identity registry: New wallet registered, lost wallet entry deleted
 - Provenance chain: Recovery event documented
-- Lost wallet: Optionally frozen to prevent future use
+- Freeze status: Full or partial freeze on the lost wallet is carried over to the new wallet
 
 ## 8. Forced Transfer (Compliance/Legal)
 
 **Scenario:** Regulatory or legal authority requires token transfer.
 
 ```
-Agent calls: token.forcedTransfer(from, to, amount, legalDocumentHash)
+Agent calls: token.forcedTransfer(from, to, amount)
 ```
 
 **Use Cases:**
@@ -597,36 +572,28 @@ Agent calls: token.forcedTransfer(from, to, amount, legalDocumentHash)
 
 | Requirement | Verification |
 |-------------|--------------|
-| Caller has AgentRole | `token.isAgent(caller) == true` |
-| Forced transfer permission | Agent has `FORCED_TRANSFER` permission |
-| Legal documentation | Document hash in transaction data |
-| Compliance module allows | Forced transfer module enabled |
+| Caller has AGENT_ROLE | `token.isAgent(caller) == true` |
+| Receiver not frozen | `token.isFrozen(to) == false` |
+| Receiver verified | `identityRegistry.isVerified(to) == true` |
+| Compliance modules allow | `compliance.canTransfer(from, to, amount) == true` |
+| Legal documentation | Recorded off-chain by the agent before the call |
 
 **Event Emissions:**
 
 ```solidity
-// ERC-3643 standard event
-emit ForcedTransfer(
-    fromWallet,
-    toWallet,
-    1,
-    initiatingAgent
-);
+emit Transfer(fromWallet, toWallet, 1);
 
-emit TransferWithReason(
-    fromWallet,
-    toWallet,
-    1,
-    keccak256("FORCED_LEGAL"),
-    "Court order #2026-CV-12345"
-);
+// Only when part of the balance was frozen
+emit TokensUnfrozen(fromWallet, 1);
 ```
+
+`forcedTransfer()` takes no reason code and does not emit `TransferWithReason`. The legal basis (for example "Court order #2026-CV-12345") is kept in the off-chain audit trail, linked by transaction hash.
 
 **Post-Conditions:**
 
-- Token transferred regardless of normal compliance checks
-- Full audit trail preserved
-- Legal documentation linked
+- Token transferred without the sender's signature, and even if the token is paused or the sender is frozen
+- Receiver identity and compliance module checks still applied
+- Off-chain record links the transaction to the legal documentation
 - Off-chain notification to affected parties
 
 ## 9. Inheritance Transfer
@@ -653,8 +620,8 @@ Step 3: Heir identity registered (if not already)
          |
          v
 Step 4: Agent initiates transfer
-    - Using forcedTransfer or recoveryAddress
-    - With legal documentation hash
+    - Using forcedTransfer(deceasedWallet, heirWallet, 1)
+    - Legal documentation kept off-chain
          |
          v
 Step 5: Token transferred to heir
@@ -664,7 +631,7 @@ Step 5: Token transferred to heir
 
 | Requirement | Verification |
 |-------------|--------------|
-| Caller has AgentRole | `token.isAgent(caller) == true` |
+| Caller has AGENT_ROLE | `token.isAgent(caller) == true` |
 | Estate documents verified | Off-chain legal verification |
 | Heir registered | `identityRegistry.isVerified(heir) == true` |
 | Heir has KYC | `batchVerify(heir, [KYC_BASIC]) == [true]` |
@@ -672,8 +639,14 @@ Step 5: Token transferred to heir
 **Event Emissions:**
 
 ```solidity
-emit TransferWithReason(
-    deceasedWallet,
+// Agent-initiated transfer
+emit Transfer(deceasedWallet, heirWallet, 1);
+```
+
+If the executor lawfully controls the holder wallet, the transfer can instead be made with a reason code:
+
+```solidity
+token.transferWithReason(
     heirWallet,
     1,
     keccak256("INHERITANCE"),
@@ -720,17 +693,19 @@ For products with exotic materials:
 
 - Off-chain CITES permit verification required
 - Permit hash may be included in transfer data
-- Additional claims may be required (CITES_COMPLIANT)
+- A dedicated claim topic may be added through the RFC process (none is defined in v1.0)
 
 ## 11. Batch Transfer
 
-**Scenario:** High-volume operations (brand distribution, collection sales).
+**Scenario:** High-volume operations on a token contract with a supply above 1.
+
+Because each `GalileoToken` has a supply of 1, a batch on one contract can carry only one effective transfer. Moving several products means one call per token contract, or a multicall wrapper.
 
 ```solidity
 // Single transaction for multiple transfers
 token.batchTransfer(
-    [retailer1, retailer2, retailer3],
-    [1, 1, 1]
+    [retailer1],
+    [1]
 );
 ```
 
@@ -747,7 +722,7 @@ token.batchTransfer(
 
 ```solidity
 // Pre-check all transfers before execution
-(bool[] memory results) = compliance.canTransferBatch(
+bool[] memory results = compliance.canTransferBatch(
     senders,
     receivers,
     amounts
@@ -761,7 +736,7 @@ for (uint i = 0; i < results.length; i++) {
 
 **Gas Considerations:**
 
-- Maximum batch size limited (implementation-defined, suggest 100)
+- Maximum batch size for compliance pre-checks: `compliance.maxBatchSize()`
 - More efficient than individual transfers
 - Pre-flight checks recommended before submission
 
@@ -824,8 +799,10 @@ emit CPOCertified(
 |---------|-----------|
 | Damage discovered | Original certifier |
 | Authenticity concerns | Brand agent |
-| Certifier fraud | TSC enforcement |
-| Customer request | With valid reason |
+| Certifier fraud | Brand agent |
+| Customer request | Original certifier or brand agent |
+
+`revokeCPO(reason)` can be called by the original certifier or by an account holding `AGENT_ROLE`.
 
 **Revocation Event:**
 
@@ -842,20 +819,25 @@ emit CPORevoked(
 
 ### 13.1 Standard Reason Codes
 
-| Code (keccak256) | Hex | Description |
-|------------------|-----|-------------|
-| `PRIMARY_SALE` | 0x01 | B2B distribution or first consumer sale |
-| `SECONDARY_SALE` | 0x02 | Peer-to-peer resale |
-| `AUCTION_SALE` | 0x03 | Auction house settlement |
-| `MRO_TRANSFER` | 0x04 | Transfer to service center |
-| `MRO_RETURN` | 0x05 | Return from service center |
-| `GIFT` | 0x06 | Gift transfer |
-| `INHERITANCE` | 0x07 | Estate/inheritance transfer |
-| `FORCED_LEGAL` | 0x08 | Court-ordered or regulatory transfer |
-| `RECOVERY` | 0x09 | Lost wallet recovery |
-| `DECOMMISSION` | 0x0A | Transfer to decommission address |
-| `AUCTION_CONSIGNMENT` | 0x0B | Consignment to auction house |
-| `LOAN` | 0x0C | Temporary loan (museum, exhibition) |
+`transferWithReason()` accepts only the following codes, each passed as the keccak256 hash of its name. Any other value reverts with `InvalidReasonCode`.
+
+| Code | `reasonCode` value | Typical use |
+|------|--------------------|-------------|
+| `SALE` | `keccak256("SALE")` | B2B distribution, first consumer sale, resale |
+| `GIFT` | `keccak256("GIFT")` | Gift between individuals |
+| `INHERITANCE` | `keccak256("INHERITANCE")` | Estate transfer |
+| `WARRANTY_CLAIM` | `keccak256("WARRANTY_CLAIM")` | Return for warranty service |
+| `SERVICE_TRANSFER` | `keccak256("SERVICE_TRANSFER")` | Transfer to or return from a service center |
+| `AUCTION` | `keccak256("AUCTION")` | Auction consignment or settlement |
+| `LOAN` | `keccak256("LOAN")` | Temporary loan (museum, exhibition) |
+
+Operations without a reason code:
+
+| Operation | Function | Events |
+|-----------|----------|--------|
+| Lost wallet recovery | `recoveryAddress()` | `Transfer`, `RecoverySuccess` |
+| Court-ordered or regulatory transfer | `forcedTransfer()` | `Transfer` |
+| Decommission | `decommission(holder, reason)` | `Transfer` to the zero address |
 
 ### 13.2 Reason Code Usage
 
@@ -864,27 +846,32 @@ emit CPORevoked(
 token.transferWithReason(
     recipient,
     1,
-    keccak256("SECONDARY_SALE"),
-    "Private sale via Vestiaire Collective #ORD-12345"
+    keccak256("SALE"),
+    "Private sale via Example Resale #ORD-12345"
 );
 ```
+
+### 13.3 Off-Chain Records
+
+The reason code describes the category of a transfer. Finer detail (first sale or resale, consignment or settlement, service order, hammer price, legal reference) belongs in `reasonDescription` or in off-chain EPCIS events (`specifications/schemas/events/`). The contracts do not emit dedicated events for these cases. `reasonDescription` is public and permanent: it MUST NOT contain personal data.
 
 ## 14. Error Handling
 
 ### 14.1 Standard Errors
 
+The reference token reverts with the following messages and custom errors:
+
 | Error | Condition | Resolution |
 |-------|-----------|------------|
-| `TokenPaused` | Token globally paused | Wait for unpause or contact issuer |
-| `SenderFrozen` | Sender address frozen | Contact issuer for resolution |
-| `ReceiverFrozen` | Receiver address frozen | Receiver must resolve freeze |
-| `InsufficientUnfrozenBalance` | Partial freeze blocks amount | Wait for unfreeze |
-| `ReceiverNotVerified` | Receiver not in Identity Registry | Receiver must register identity |
-| `TransferNotCompliant` | Compliance module rejected | Check specific module failure |
-| `CPORequired` | CPO certification missing | Obtain CPO certification first |
-| `JurisdictionBlocked` | Receiver country restricted | Cannot transfer to this country |
-| `SanctionedAddress` | Party on sanctions list | Transfer prohibited |
-| `NotAuthorizedCertifier` | Caller cannot certify CPO | Use authorized certifier |
+| `"Pausable: paused"` | Token globally paused | Wait for unpause or contact issuer |
+| `"wallet is frozen"` | Sender or receiver address frozen | Contact issuer for resolution |
+| `"Token decommissioned"` | Token has been decommissioned | None: the product has left circulation |
+| `"Insufficient Balance"` | Balance, net of frozen tokens, is too low | Check balance and partial freeze |
+| `"Transfer not possible"` | Receiver not verified, or a compliance module rejected | Check `isVerified(to)` and `canTransferWithReason()` |
+| `InvalidReasonCode(reasonCode)` | Reason code not listed in section 13.1 | Use a supported code |
+| `NotAuthorizedCertifier(caller)` | Caller cannot certify or revoke CPO | Use authorized certifier |
+| `AlreadyCPOCertified(token, certifier)` | Token already certified | Revoke first |
+| `NotCPOCertified(token)` | Certification data read or revoked while absent | Obtain CPO certification first |
 
 ### 14.2 Error Resolution Flow
 
@@ -894,11 +881,12 @@ Transfer fails with error
          v
 [Parse error type]
          |
-         +-- TokenPaused --> Wait or contact issuer
-         +-- AddressFrozen --> Contact issuer
-         +-- ReceiverNotVerified --> Register receiver identity
-         +-- TransferNotCompliant --> Check compliance.canTransferWithReason()
-         +-- JurisdictionBlocked --> Cannot proceed (regulatory)
+         +-- "Pausable: paused" --> Wait or contact issuer
+         +-- "wallet is frozen" --> Contact issuer
+         +-- "Transfer not possible"
+         |        +-- isVerified(to) == false --> Register receiver identity and claims
+         |        +-- isVerified(to) == true  --> Check compliance.canTransferWithReason()
+         +-- InvalidReasonCode --> Use a code from section 13.1
 ```
 
 ### 14.3 Detailed Failure Information
@@ -909,15 +897,15 @@ Transfer fails with error
     compliance.canTransferWithReason(from, to, amount);
 
 if (!allowed) {
-    // reason: "Receiver country 643 is in restricted list"
-    // failingModule: address of IJurisdictionModule
+    // reason: "<module name>: transfer not compliant"
+    // failingModule: address of that module
 }
 ```
 
 ## 15. Related Specifications
 
 - `IGalileoToken.sol` - Token interface with CPO and reason code support
-- `IGalileoIdentityRegistry.sol` - Identity verification
+- `IIdentityRegistry.sol` - Identity verification (`IGalileoIdentityRegistry`)
 - `IGalileoCompliance.sol` - Modular compliance with canTransfer
 - `IJurisdictionModule.sol` - Country-based restrictions
 - `ICPOCertificationModule.sol` - CPO requirement enforcement

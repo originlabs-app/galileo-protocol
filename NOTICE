@@ -7,3 +7,17 @@ luxury product traceability and provenance.
 
 Licensed under the Apache License, Version 2.0.
 See the LICENSE file for the full license text.
+
+Third-party components
+
+The contracts/lib directory contains third-party source code, each under its
+own license, included in its directory:
+
+- OpenZeppelin Contracts: MIT
+- T-REX (ERC-3643 reference implementation): GPL-3.0
+- ONCHAINID: GPL-3.0
+- Forge Standard Library: MIT or Apache-2.0
+
+Several files in contracts/src import ONCHAINID interfaces. The GPL-3.0 terms
+of those interfaces apply when the contracts are compiled and distributed
+with them.

@@ -182,8 +182,8 @@
       "bizStep": "cbv:BizStep-commissioning",
       "disposition": "cbv:Disp-active",
       "readPoint": {
-        "id": "urn:epc:id:sgln:3014178.00001.0",
-        "galileo:facilityDID": "did:galileo:facility:hermes-pantin"
+        "id": "urn:epc:id:sgln:9506000.00001.0",
+        "galileo:facilityDID": "did:galileo:facility:maison-aurelle-workshop"
       },
       "epcList": [
         "https://id.gs1.org/01/09506000134352/21/HK2024A001"
@@ -193,7 +193,7 @@
         "galileo:artisanId": "did:galileo:artisan:maitre-h-7821",
         "galileo:qualityGrade": "A+",
         "galileo:productDID": "did:galileo:01:09506000134352:21:HK2024A001",
-        "galileo:productionFacility": "did:galileo:facility:hermes-pantin",
+        "galileo:productionFacility": "did:galileo:facility:maison-aurelle-workshop",
         "galileo:craftTechniques": ["sellier-stitch", "hand-burnishing", "edge-painting"],
         "galileo:productionDuration": "PT18H",
         "galileo:handmadePercentage": 95,
@@ -201,7 +201,7 @@
           {
             "material": "Togo Leather",
             "lotId": "TOGO-FRA-2024-0112",
-            "supplierDID": "did:galileo:supplier:tannerie-du-puy",
+            "supplierDID": "did:galileo:supplier:example-tannery",
             "origin": "FRA"
           }
         ]

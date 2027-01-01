@@ -232,8 +232,8 @@
       "bizStep": "cbv:BizStep-decommissioning",
       "disposition": "cbv:Disp-destroyed",
       "readPoint": {
-        "id": "urn:epc:id:sgln:3014178.00010.0",
-        "galileo:facilityDID": "did:galileo:facility:hermes-recycling-center"
+        "id": "urn:epc:id:sgln:9506000.00010.0",
+        "galileo:facilityDID": "did:galileo:facility:maison-aurelle-recycling-center"
       },
       "epcList": [
         "https://id.gs1.org/01/09506000134352/21/HK2024A001"
@@ -258,7 +258,7 @@
           }
         ],
         "galileo:destructionCertificate": "HDEST-2034-0042",
-        "galileo:destructionWitness": "did:galileo:verifier:hermes-quality",
+        "galileo:destructionWitness": "did:galileo:verifier:maison-aurelle-quality",
         "galileo:productAge": "P10Y3M",
         "galileo:totalOwners": 3,
         "galileo:totalRepairs": 2
@@ -280,10 +280,10 @@
       "bizStep": "cbv:BizStep-decommissioning",
       "disposition": "cbv:Disp-stolen",
       "readPoint": {
-        "id": "urn:epc:id:sgln:3014178.00020.0"
+        "id": "urn:epc:id:sgln:9506000.00020.0"
       },
       "epcList": [
-        "https://id.gs1.org/01/09506000134999/21/KE2024B042"
+        "https://id.gs1.org/01/09506000200040/21/KE2024B042"
       ],
       "ilmd": {
         "galileo:decommissionReason": "theft",
@@ -300,7 +300,7 @@
           "date": "2025-09-14"
         }
       },
-      "galileo:productDID": "did:galileo:01:09506000134999:21:KE2024B042",
+      "galileo:productDID": "did:galileo:01:09506000200040:21:KE2024B042",
       "galileo:didDeactivated": true
     }
   ]
