@@ -28,7 +28,9 @@ export default function ScanPage() {
   );
 
   // Keep ref in sync so the effect closure always calls the latest version
-  handleResultRef.current = handleResult;
+  useEffect(() => {
+    handleResultRef.current = handleResult;
+  }, [handleResult]);
 
   const handleClose = useCallback(() => {
     stopCamera();

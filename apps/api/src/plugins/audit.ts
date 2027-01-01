@@ -4,12 +4,22 @@ import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 /** HTTP methods that are considered mutations and should be audited */
 const MUTATION_METHODS = new Set(["POST", "PATCH", "PUT", "DELETE"]);
 
+declare module "fastify" {
+  interface FastifyContextConfig {
+    /** Audit the action without the actor, IP or body (account erasure) */
+    auditAnonymously?: boolean;
+  }
+}
+
 /** Fields to strip from request body before logging (PII/secrets) */
 const SENSITIVE_FIELDS = new Set([
   "password",
   "passwordHash",
   "refreshToken",
   "email",
+  // Signed wallet messages carry the account e-mail or the wallet address
+  "message",
+  "signature",
 ]);
 
 /** Sanitize request body: remove sensitive fields, truncate large values */
@@ -64,7 +74,8 @@ export default fp(async (fastify: FastifyInstance) => {
       // Skip health checks and other non-business routes
       if (request.url === "/health") return;
 
-      const actor = request.user?.sub ?? null;
+      const anonymous = request.routeOptions.config.auditAnonymously === true;
+      const actor = anonymous ? null : (request.user?.sub ?? null);
       const action = `${request.method} ${request.routeOptions?.url ?? request.url}`;
       const resource = extractResource(request.url);
       const resourceId = extractResourceId(request.url);
@@ -78,10 +89,10 @@ export default fp(async (fastify: FastifyInstance) => {
             resourceId,
             metadata: {
               statusCode: reply.statusCode,
-              body: sanitizeBody(request.body),
+              ...(anonymous ? {} : { body: sanitizeBody(request.body) }),
               requestId: request.id,
             },
-            ip: request.ip,
+            ip: anonymous ? null : request.ip,
           },
         });
       } catch {

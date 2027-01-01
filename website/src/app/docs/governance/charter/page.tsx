@@ -12,11 +12,17 @@ export default function GovernanceCharterPage() {
       <h1>Governance Charter</h1>
 
       <p className="text-xl text-[var(--platinum)] leading-relaxed">
-        This charter establishes the governance framework for the Galileo Luxury
+        This draft charter sets out the governance framework for the Galileo Luxury
         Standard, an open industrial specification for digital product identity
         and traceability in the luxury goods sector. The governance structure
         ensures neutrality, prevents single-organization control, and enables
         competing luxury brands to collaborate on a shared standard.
+      </p>
+
+      <p>
+        <strong>Status: draft, not ratified.</strong> This page describes a
+        proposed structure. No Governing Board or Technical Steering Committee
+        seat is filled yet, and no term has started.
       </p>
 
       <h2>1. Mission and Scope</h2>
@@ -36,8 +42,8 @@ export default function GovernanceCharterPage() {
           Allows competing brands to collaborate without competitive sacrifice
         </li>
         <li>
-          Prepares the industry for ESPR Digital Product Passport requirements
-          (2027)
+          Prepares the industry for the Digital Product Passports introduced by
+          the ESPR
         </li>
       </ul>
 
@@ -45,7 +51,7 @@ export default function GovernanceCharterPage() {
       <blockquote>
         <p>
           <em>
-            &quot;Proteger le patrimoine des marques et le savoir-faire
+            &quot;Protéger le patrimoine des marques et le savoir-faire
             humain&quot;
           </em>{" "}
           &mdash; Protect brand heritage and human craftsmanship through a
@@ -112,8 +118,8 @@ export default function GovernanceCharterPage() {
 
       <h3>2.3 Founding Partners</h3>
       <p>
-        Enrollment window closed at Charter ratification. Founding Partners hold
-        transitional TSC seats that sunset after three (3) years.
+        Enrollment closes when the Charter is ratified. Founding Partners will
+        hold transitional TSC seats that sunset after three (3) years.
       </p>
       <ul>
         <li>Transitional representation on TSC (see Section 4)</li>

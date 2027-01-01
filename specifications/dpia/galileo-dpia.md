@@ -1,10 +1,14 @@
-# Data Protection Impact Assessment (DPIA) — Galileo Protocol
+# Data Protection Impact Assessment (DPIA) Template: Galileo Protocol
 
-> Status: SCAFFOLD — requires DPO review before mainnet deployment.
+> **Template, not a completed assessment.** No DPIA has been completed for Galileo Protocol on the basis of this document. It lists processing activities and technical measures found in this repository, and indicates the sections that a controller must complete.
 >
-> Prepared following EDPB Guidelines 02/2025 and GDPR Articles 35-36.
->
-> Sections marked `[TODO: DPO review required]` need legal/compliance input.
+> The structure follows GDPR Articles 35 and 36. EDPB Guidelines 02/2025 on the processing of personal data through blockchain technologies (version 1.1, adopted on 8 April 2025 for public consultation) provide additional guidance for blockchain use.
+
+**How to use this template:**
+
+- Text marked _To be completed_ must be supplied by the controller, with the advice of its data protection officer where one is designated.
+- Risk levels are given for illustration. Each controller must assess likelihood, severity and residual risk for its own deployment.
+- The description of technical measures refers to the code in this repository. It must be checked against the version and configuration actually deployed.
 
 ---
 
@@ -16,50 +20,49 @@ Galileo Protocol is a digital product passport (DPP) platform for the luxury goo
 
 ### 1.2 Scope of Processing
 
-| Data Category | Personal Data Elements | Data Subjects | Retention |
+| Data Category | Personal Data Elements | Data Subjects | Retention in the Reference Code |
 |---------------|----------------------|---------------|-----------|
-| Account data | Email address, bcrypt-hashed password | Brand administrators, operators, viewers | Until account deletion (GDPR Art. 17) |
-| Wallet data | Ethereum wallet address (pseudonymous) | Users who link a wallet | Until account deletion or wallet unlink |
-| Session data | JWT access/refresh tokens (httpOnly cookies) | Authenticated users | Access: 15 min. Refresh: 7 days. |
-| Audit trail | Actor (userId string), IP address, action, resource | All authenticated users performing mutations | Indefinite (forensic/compliance requirement) |
-| Product events | performedBy (userId, nullable) | Users who create/update/mint/transfer/verify products | Indefinite (product lifecycle) |
-| Analytics | Page views, anonymized usage (Vercel Analytics) | All visitors (dashboard + scanner) | Per Vercel data retention policy |
+| Account data | Email address, bcrypt-hashed password | Brand administrators, operators, viewers | Until account deletion |
+| Wallet data | Ethereum wallet address (pseudonymous) | Users who link a wallet, recipients of product transfers | Account wallet: until account deletion. Transfer recipient: kept with the product record and on-chain |
+| Session data | JWT access and refresh tokens (httpOnly cookies) | Authenticated users | Access: 15 minutes. Refresh: 7 days |
+| Audit trail | Actor (user ID), IP address, action, resource | Users performing mutations | No automatic deletion |
+| Product events | performedBy (user ID, nullable) | Users who create, update, mint, transfer or verify products | No automatic deletion |
+| Error tracking | Error context, if Sentry is enabled | Users whose request triggers an error | Set by the Sentry configuration |
 
 ### 1.3 Context of Processing
 
-- **Controller**: [TODO: DPO review required — legal entity name and contact details]
-- **Processor(s)**: See Section 6 (Subprocessors)
-- **Purpose**: Product authenticity verification, supply chain traceability, anti-counterfeiting for luxury goods
-- **Legal basis**: [TODO: DPO review required]
-  - Account data: Contractual necessity (Art. 6(1)(b)) for platform access
-  - Audit trail: Legitimate interest (Art. 6(1)(f)) for security and fraud prevention
-  - Analytics: Legitimate interest (Art. 6(1)(f)) for service improvement
-  - Wallet linking: Consent (Art. 6(1)(a)) — user-initiated action
+- **Controller**: _To be completed: legal entity name and contact details._
+- **Processor(s)**: see Section 6.
+- **Purpose**: product authenticity verification, supply chain traceability, anti-counterfeiting for luxury goods.
+- **Legal basis**: _To be completed for each processing activity._ The following bases can serve as a starting point:
+  - Account data: contractual necessity (Art. 6(1)(b))
+  - Audit trail: legitimate interest (Art. 6(1)(f)), subject to a balancing test
+  - Wallet linking: consent (Art. 6(1)(a)) or contractual necessity (Art. 6(1)(b))
 
 ### 1.4 Data Flows
 
 ```
 User (browser)
   |
-  |-- HTTPS --> Dashboard (Next.js on Vercel)
+  |-- HTTPS --> Dashboard (Next.js)
   |               |-- API calls --> API (Fastify)
   |                                   |-- Read/Write --> PostgreSQL
   |                                   |-- Upload --> R2/S3 (product images)
-  |                                   |-- Mint/Transfer --> Base Sepolia blockchain (NO personal data)
+  |                                   |-- Mint/Transfer --> Base Sepolia test network
   |
-  |-- HTTPS --> Scanner PWA (Next.js on Vercel)
+  |-- HTTPS --> Scanner PWA (Next.js)
                   |-- Verify --> API (Fastify)
 ```
 
 ### 1.5 On-Chain Data (Blockchain)
 
-**Critical design decision**: Zero personal data is stored on-chain. The blockchain contains only:
-- Decentralized Identifiers (DIDs) — synthetic identifiers, not linked to natural persons
-- GTIN (product barcode) — product identifier, not personal data
-- Serial numbers — product-level, not personal data
-- Token metadata (txHash, tokenAddress, chainId)
+**Design rule**: direct identifiers such as names, email addresses and postal addresses are never written on-chain. The blockchain contains:
+- Decentralized Identifiers (DIDs), GTINs and serial numbers, which identify products
+- Token metadata and compliance configuration
+- Wallet addresses of token holders and transaction signers
+- Identity registry entries, which link a wallet address to an identity contract and a country code
 
-Wallet addresses appear on-chain as transaction signers. While pseudonymous, the EDPB considers them potentially personal data if linkable to a natural person (see Risk R3 below).
+Wallet addresses and identity registry entries can be personal data when they can be linked to a natural person (see Risk R3). On-chain data cannot be erased.
 
 ---
 
@@ -67,35 +70,32 @@ Wallet addresses appear on-chain as transaction signers. While pseudonymous, the
 
 ### 2.1 Purpose Limitation
 
-Each data element serves a specific, documented purpose:
-
-| Data Element | Purpose | Alternatives Considered |
+| Data Element | Purpose | Points to Assess |
 |-------------|---------|------------------------|
-| Email | Account identification, password recovery | Wallet-only auth (implemented via SIWE, but email remains for traditional users) |
-| Password hash | Authentication | Passkeys/FIDO2 (planned, not yet implemented) |
-| Wallet address | On-chain product ownership, SIWE login | Could be optional — currently optional, user-initiated |
-| IP address (audit) | Fraud detection, abuse prevention | Could anonymize after 30 days [TODO: DPO review required] |
-| performedBy (events) | Product lifecycle attribution | Already nullable for anonymous verification |
+| Email | Account identification | Wallet-only sign-in (SIWE) is also available |
+| Password hash | Authentication | Passkeys are not implemented |
+| Wallet address | On-chain product ownership, SIWE login | Linking a wallet to an account is optional |
+| IP address (audit) | Fraud detection, abuse prevention | _To be completed: retention or anonymization period._ |
+| performedBy (events) | Product lifecycle attribution | Nullable, to allow anonymous verification |
 
 ### 2.2 Data Minimization
 
-Measures already implemented:
-- **Password**: Only bcrypt hash stored (cost factor 10), never plaintext
-- **Refresh token**: SHA-256 hashed in database, never stored raw
-- **JWT claims**: Contain only `sub` (userId), `role`, `brandId`, `iat`, `exp` — no PII
-- **Product events**: `performedBy` is nullable (anonymous verify is allowed)
-- **AuditLog**: Actor is a string (userId), not a full user object. No FK relation — survives user deletion
-- **On-chain**: Zero personal data — DIDs, GTINs, serials only
+Measures present in the reference code:
+- **Password**: only a bcrypt hash is stored (cost factor 12)
+- **Refresh token**: stored as a SHA-256 hash, never in clear text
+- **Product events**: `performedBy` is nullable
+- **Audit log**: the actor is stored as a user ID, without a relation to the user record
+- **On-chain**: no direct identifiers, see Section 1.5
 
 ### 2.3 Storage Limitation
 
-| Data | Current Retention | Recommendation |
+| Data | Retention in the Reference Code | Retention Decided by the Controller |
 |------|------------------|----------------|
-| User accounts | Until deletion request | Adequate |
-| Refresh tokens | 7 days (auto-expire) | Adequate |
-| Audit logs | Indefinite | [TODO: DPO review required — consider 2-year retention policy] |
-| Product events | Indefinite (product lifecycle) | Adequate — product traceability requirement |
-| On-chain data | Permanent (blockchain) | Acceptable — no personal data on-chain |
+| User accounts | Until deletion request | _To be completed_ |
+| Refresh tokens | 7 days | _To be completed_ |
+| Audit logs | No automatic deletion; user ID and IP address removed on account erasure | _To be completed_ |
+| Product events | No automatic deletion | _To be completed_ |
+| On-chain data | Permanent | _To be completed: justification for wallet addresses and registry entries._ |
 
 ---
 
@@ -103,145 +103,131 @@ Measures already implemented:
 
 ### Risk Matrix
 
-| ID | Risk | Likelihood | Severity | Level | Mitigation |
+Likelihood, severity and level are illustrative values to be reviewed by the controller.
+
+| ID | Risk | Likelihood | Severity | Level | Related Measures |
 |----|------|-----------|----------|-------|------------|
-| R1 | Unauthorized access to user accounts | Medium | High | High | See M1-M4 |
-| R2 | PII leakage through logs or error messages | Low | Medium | Medium | See M5-M6 |
-| R3 | Wallet address linkability to real identity | Medium | Medium | Medium | See M7 |
-| R4 | Data breach of PostgreSQL database | Low | High | Medium | See M8-M9 |
-| R5 | Cross-brand data exposure through filtering | Low | High | Medium | See M10 |
-| R6 | GDPR erasure incomplete (data remnants) | Low | Medium | Low | See M11-M12 |
-| R7 | Insider threat (ADMIN role abuse) | Low | High | Medium | See M13 |
-| R8 | Session hijacking via cookie theft | Low | High | Medium | See M14-M15 |
+| R1 | Unauthorized access to user accounts | Medium | High | High | M1-M4 |
+| R2 | Personal data leakage through logs or error messages | Low | Medium | Medium | M5-M6, M16 |
+| R3 | Linkability of a wallet address to a real identity | Medium | Medium | Medium | M7 |
+| R4 | Data breach of the PostgreSQL database | Low | High | Medium | M8-M9 |
+| R5 | Cross-brand data exposure through filtering | Low | High | Medium | M10 |
+| R6 | Incomplete erasure (data remnants) | Medium | Medium | Medium | M11-M12 |
+| R7 | Insider threat (ADMIN role abuse) | Low | High | Medium | M13 |
+| R8 | Session hijacking via cookie theft | Low | High | Medium | M14-M15 |
 
 ### R1: Unauthorized Account Access
-- **Scenario**: Brute-force login, credential stuffing, stolen credentials
-- **Impact**: Access to product management, brand data
+- **Scenario**: brute-force login, credential stuffing, stolen credentials
+- **Impact**: access to product management and brand data
 
-### R2: PII Leakage in Logs
-- **Scenario**: Email, password, or tokens logged by mistake
-- **Impact**: PII exposure to log aggregation systems
+### R2: Personal Data Leakage in Logs
+- **Scenario**: email, password or tokens logged by mistake
+- **Impact**: exposure of personal data to log aggregation systems
 
 ### R3: Wallet Address Linkability
-- **Scenario**: Wallet address linked to real identity through exchange KYC, ENS, or social media
-- **Impact**: Pseudonymous on-chain activity becomes attributable
-- [TODO: DPO review required — EDPB position on wallet addresses as personal data]
+- **Scenario**: wallet address linked to a real identity through exchange KYC, ENS, social media or the identity registry
+- **Impact**: pseudonymous on-chain activity becomes attributable
+- _To be completed: assessment of wallet addresses and registry entries as personal data in the intended deployment._
 
 ### R4: Database Breach
 - **Scenario**: SQL injection, misconfigured access, compromised credentials
-- **Impact**: Exposure of emails, hashed passwords, wallet addresses
+- **Impact**: exposure of emails, hashed passwords and wallet addresses
 
 ### R5: Cross-Brand Data Exposure
-- **Scenario**: BRAND_ADMIN accesses another brand's products through API manipulation
-- **Impact**: Competitive intelligence leak, trust violation
+- **Scenario**: a BRAND_ADMIN accesses another brand's products through API manipulation
+- **Impact**: disclosure of commercial information
 
-### R6: Incomplete GDPR Erasure
-- **Scenario**: DELETE /auth/me/data misses some data
-- **Impact**: GDPR Art. 17 violation, regulatory fine
+### R6: Incomplete Erasure
+- **Scenario**: personal data remains after `DELETE /auth/me/data`, in particular logs, backups and on-chain data
+- **Impact**: erasure request not fully honoured (GDPR Art. 17)
 
 ### R7: Insider Threat
-- **Scenario**: ADMIN user exports or modifies data beyond legitimate need
-- **Impact**: Data misuse, brand trust violation
+- **Scenario**: an ADMIN user exports or modifies data beyond legitimate need
+- **Impact**: data misuse
 
 ### R8: Session Hijacking
-- **Scenario**: XSS attack steals authentication cookies
-- **Impact**: Full account takeover
+- **Scenario**: theft of authentication cookies
+- **Impact**: account takeover
 
 ---
 
 ## 4. Measures to Address Risks
 
-### M1: Rate Limiting (mitigates R1)
-- `@fastify/rate-limit` on all endpoints
-- Login endpoint has stricter limits to prevent brute-force
+The measures below are present in the reference code. Their effectiveness must be verified for each deployment.
+
+### M1: Rate Limiting (R1)
+- Global rate limit per client IP, with stricter limits on login, registration and token routes
 - Implementation: `apps/api/src/plugins/rate-limit.ts`
 
-### M2: Password Security (mitigates R1)
-- bcrypt with cost factor 10
-- Timing-safe comparison with DUMMY_HASH for non-existent users (prevents user enumeration)
-- Implementation: `apps/api/src/utils/password.ts`
+### M2: Password Security (R1)
+- bcrypt with cost factor 12: `apps/api/src/utils/password.ts`
+- Hash comparison also performed for unknown accounts, to limit user enumeration: `apps/api/src/routes/auth/login.ts`
 
-### M3: RBAC Authorization (mitigates R1, R5, R7)
-- Role-based access control: ADMIN, BRAND_ADMIN, OPERATOR, VIEWER
-- `requireRole()` middleware on all protected routes
-- Brand-scoped queries: non-ADMIN users only see their brand's data
+### M3: Role-Based Authorization (R1, R5, R7)
+- Roles: ADMIN, BRAND_ADMIN, OPERATOR, VIEWER
 - Implementation: `apps/api/src/middleware/rbac.ts`
 
-### M4: CSRF Protection (mitigates R1, R8)
-- `X-Galileo-Client` header required on all mutating requests (POST, PATCH, PUT, DELETE)
+### M4: CSRF Protection (R1, R8)
+- `X-Galileo-Client` header checked on mutating requests
 - Implementation: `apps/api/src/middleware/csrf.ts`
 
-### M5: PII Redaction in Logs (mitigates R2)
-- Custom Pino serializers whitelist safe request/response fields only
-- `redact` paths for body.password, body.email, headers.authorization, headers.cookie
-- Implementation: `apps/api/src/main.ts` (Pino logger config)
+### M5: Redaction in Logs (R2)
+- Serializers limit the logged request fields to method, URL, hostname and IP address
+- Redaction paths for credentials, cookies, password and email
+- Implementation: `apps/api/src/server.ts`
 
-### M6: Audit Body Sanitization (mitigates R2)
-- SENSITIVE_FIELDS set (password, email, refreshToken, passwordHash) redacted in audit logs
+### M6: Audit Body Sanitization (R2)
+- `password`, `passwordHash`, `refreshToken`, `email`, `message` and `signature` are redacted in audit metadata
 - Implementation: `apps/api/src/plugins/audit.ts`
 
-### M7: Zero PII On-Chain (mitigates R3)
-- No personal data written to blockchain — only DIDs, GTINs, serial numbers
-- Wallet addresses appear as transaction signers (pseudonymous, user-initiated)
-- [TODO: DPO review required — consider documenting wallet address as optional]
+### M7: No Direct Identifiers On-Chain (R3)
+- See Section 1.5
+- _To be completed: information given to users before a wallet address is used on-chain._
 
-### M8: Input Validation (mitigates R4)
-- Zod `.strict()` on all request body schemas (rejects unknown fields)
-- Prevents prototype pollution (`__proto__`, `constructor`)
-- SQL injection prevented by Prisma parameterized queries
-- Implementation: All route files use Zod schemas
+### M8: Input Validation (R4)
+- Request bodies validated with Zod schemas
+- Database access through Prisma parameterized queries
 
-### M9: Security Headers (mitigates R4, R8)
-- `@fastify/helmet` with strict CSP
-- `X-Content-Type-Options: nosniff`
-- `X-Frame-Options: DENY`
-- `Referrer-Policy: strict-origin-when-cross-origin`
+### M9: Security Headers (R4, R8)
+- Content Security Policy, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and HSTS in production
 - Implementation: `apps/api/src/plugins/security-headers.ts`
 
-### M10: Brand Scoping (mitigates R5)
-- All product queries AND with brand scoping (R31 pattern)
-- BRAND_ADMIN can only access own brand's products
-- Batch operations fail with 403 if any cross-brand item detected (R43)
+### M10: Brand Scoping (R5)
+- Product access limited to the brand of the authenticated user, except for ADMIN
 - Implementation: `apps/api/src/routes/products/`
 
-### M11: GDPR Data Export — Art. 15 (mitigates R6)
-- `GET /auth/me/data` returns all personal data: user, brand, products, events
-- Explicit field selection (R26) — new columns excluded by default
-- Implementation: `apps/api/src/routes/auth/` (me/data endpoint)
+### M11: Data Export, GDPR Article 15 (R6)
+- `GET /auth/me/data` returns the account, brand, products, webhooks, audit entries and events linked to the user (audit entries and events limited to the 1,000 most recent)
+- Implementation: `apps/api/src/routes/auth/data-export.ts`
 
-### M12: GDPR Erasure — Art. 17 (mitigates R6)
-- `DELETE /auth/me/data` deletes user record
-- ProductEvent.performedBy set to null (anonymization)
-- AuditLog actor string preserved for forensics (no FK, standalone — R32)
-- Transaction-then-clear-cookies pattern (R25)
-- Implementation: `apps/api/src/routes/auth/` (me/data endpoint)
+### M12: Data Erasure, GDPR Article 17 (R6)
+- `DELETE /auth/me/data` deletes the user record and sets `performedBy` to null in product events
+- In the user's audit entries, the user ID and the IP address are set to null. Metadata is emptied for authentication actions and for any entry that quotes the account email
+- The erasure request itself is logged without actor, IP address or request body
+- Request logs and backups are outside the scope of this route
+- _To be completed: retention of request logs and backups, and how erasure is applied to them._
+- Implementation: `apps/api/src/routes/auth/data-erasure.ts`
 
-### M13: Audit Trail (mitigates R7)
-- All successful mutations logged (POST, PATCH, PUT, DELETE returning 2xx)
-- AuditLog records: actor, action, resource, resourceId, metadata, IP, timestamp
+### M13: Audit Trail (R7)
+- Successful mutations are logged with actor, action, resource, metadata, IP address and timestamp
 - Export endpoint: `GET /audit-log/export` (CSV or JSON)
-- Audit hook failure caught silently — never breaks the request (R29)
+- A failure to write an audit entry does not block the request
 - Implementation: `apps/api/src/plugins/audit.ts`
 
-### M14: Cookie Security (mitigates R8)
-- httpOnly cookies (not accessible via JavaScript)
-- `__Host-galileo_at` (access token): Secure, Path=/, no Domain
-- `__Secure-galileo_rt` (refresh token): Secure, Path=/auth/refresh
-- Cookie signing with COOKIE_SECRET
-- SameSite=Lax (CSRF protection)
+### M14: Cookie Security (R8)
+- httpOnly cookies, `SameSite=Lax`, and `Secure` in production
+- `__Host-` prefix for the access cookie and `__Secure-` prefix for the refresh cookie in production
 - Implementation: `apps/api/src/utils/cookies.ts`
 
-### M15: Token Security (mitigates R8)
-- Short-lived access tokens (15 min)
-- Refresh token rotation (one-time use, hashed in DB)
-- Atomic rotation: old token invalidated before new one issued
-- Implementation: `apps/api/src/routes/auth/`, `apps/api/src/utils/token-hash.ts`
+### M15: Token Security (R8)
+- Access tokens valid for 15 minutes, refresh tokens for 7 days
+- Refresh token rotation, with the current token hashed in the database
+- Implementation: `apps/api/src/routes/auth/refresh.ts`, `apps/api/src/utils/token-hash.ts`
 
-### M16: Error Tracking (mitigates R2)
-- Sentry plugin with decorate-null pattern (no-op without SENTRY_DSN)
-- Error events may contain request context — Sentry scrubs PII by default
+### M16: Error Tracking (R2)
+- Sentry is disabled unless `SENTRY_DSN` is set
+- _To be completed: review of the Sentry data scrubbing configuration._
 - Implementation: `apps/api/src/plugins/sentry.ts`
-- [TODO: DPO review required — verify Sentry PII scrubbing config]
 
 ---
 
@@ -249,34 +235,35 @@ Measures already implemented:
 
 ### 5.1 Data Subjects
 
-- Users can export their data at any time (Art. 15)
-- Users can delete their account and data at any time (Art. 17)
-- Wallet linking is optional and user-initiated
-- [TODO: DPO review required — privacy notice/policy to be drafted and published]
+- Export and erasure endpoints are available to authenticated users (see M11 and M12)
+- Linking a wallet to an account is optional
+- _To be completed: privacy notice, and the views of data subjects or their representatives where appropriate (Art. 35(9))._
 
 ### 5.2 Data Protection Officer
 
-- [TODO: DPO review required — DPO designation and contact information]
-- [TODO: DPO review required — DPO consultation on this DPIA]
+- _To be completed: designation and contact details, if a DPO is required or appointed._
+- _To be completed: advice of the DPO on this assessment (Art. 35(2))._
 
 ### 5.3 Supervisory Authority
 
-- [TODO: DPO review required — lead supervisory authority determination based on main establishment]
-- Prior consultation (Art. 36) required if residual risks remain high after mitigation
+- _To be completed: competent or lead supervisory authority._
+- Prior consultation is required if the residual risk remains high after mitigation (Art. 36).
 
 ---
 
-## 6. Subprocessors
+## 6. Processors and Infrastructure
 
-| Subprocessor | Service | Data Processed | Location | Adequacy |
+The services below are supported by the reference code. The list must be replaced by the providers actually used.
+
+| Service | Role | Data Processed | Location | Transfer Mechanism |
 |-------------|---------|---------------|----------|----------|
-| PostgreSQL provider | Database hosting | All application data | [TODO: DPO review required] | [TODO: DPO review required] |
-| Vercel | Dashboard + Scanner hosting, analytics | Page views, IP (anonymized) | Global (Edge) | [TODO: DPO review required — SCCs or adequacy decision] |
-| Cloudflare R2 / AWS S3 | Product image storage | Product images (no PII) | [TODO: DPO review required] | [TODO: DPO review required] |
-| Sentry | Error tracking | Error context (scrubbed PII) | US (Sentry Inc.) | [TODO: DPO review required — SCCs] |
-| Base network (Coinbase) | Blockchain | No personal data | Global (decentralized) | N/A — no personal data on-chain |
+| PostgreSQL hosting provider | Database hosting | All application data | _To be completed_ | _To be completed_ |
+| Front-end hosting provider | Dashboard and scanner hosting | IP address, technical logs | _To be completed_ | _To be completed_ |
+| Object storage (Cloudflare R2, AWS S3 or compatible) | Product image storage | Product images | _To be completed_ | _To be completed_ |
+| Sentry (optional) | Error tracking | Error context | _To be completed_ | _To be completed_ |
+| Base network | Public blockchain | Wallet addresses, product identifiers, registry entries | Distributed across nodes worldwide | _To be completed_ |
 
-[TODO: DPO review required — Data Processing Agreements (DPAs) with all subprocessors]
+_To be completed: data processing agreements (Art. 28) with each processor._
 
 ---
 
@@ -284,77 +271,59 @@ Measures already implemented:
 
 ### 7.1 Review Schedule
 
-- **Quarterly**: Review audit logs for anomalous access patterns
-- **Semi-annually**: Review this DPIA for accuracy against current architecture
-- **On change**: Update DPIA when adding new data processing activities, subprocessors, or significant feature changes
-- **On incident**: Update risk assessment after any data breach or security incident
+_To be completed by the controller._ A review is recommended at least in the following cases:
+- New data processing activity, processor or significant feature
+- Data breach or security incident
+- Change of legal basis or of data location
 
 ### 7.2 Metrics to Monitor
 
 | Metric | Source | Threshold |
 |--------|--------|-----------|
-| Failed login attempts | Audit log | [TODO: DPO review required — alert threshold] |
-| GDPR erasure requests | Audit log | Track volume and completion time |
-| Cross-brand access attempts (403s) | API logs | Any occurrence triggers review |
-| Data export requests | Audit log | Track volume |
+| Rejected login attempts | API logs | _To be completed_ |
+| Erasure requests | Audit log | _To be completed_ |
+| Cross-brand access attempts (403 responses) | API logs | _To be completed_ |
+| Data export requests | API logs | _To be completed_ |
 
-### 7.3 Change Triggers Requiring DPIA Update
+### 7.3 Changes Requiring an Update
 
-- New personal data categories collected
-- New subprocessor added
-- Change in legal basis for processing
-- New data sharing arrangement
-- Cross-border transfer to new jurisdiction
-- Database migration adding personal data columns (marked with lock icon in sprint)
-- MFA/passkey implementation (new biometric data processing)
+- New categories of personal data
+- New processor or data sharing arrangement
+- Transfer to a new jurisdiction
+- Database change adding personal data columns
+- New authentication method, such as passkeys
+- Move from a test network to a production network
 
 ---
 
 ## 8. Conclusion and Residual Risk
 
-### 8.1 Summary
+### 8.1 Residual Risks
 
-The Galileo Protocol implements privacy-by-design principles with strong technical measures:
-- Zero personal data on blockchain
-- Comprehensive RBAC and brand scoping
-- GDPR Art. 15 (export) and Art. 17 (erasure) endpoints
-- PII redaction in logs and audit trails
-- httpOnly cookies with security prefixes
-- Input validation preventing injection attacks
-
-### 8.2 Residual Risks
-
-| Risk | Residual Level | Reason |
+| Risk | Residual Level | Justification |
 |------|---------------|--------|
-| R1 (Unauthorized access) | Low | Rate limiting + bcrypt + CSRF + cookie security |
-| R2 (PII in logs) | Low | Custom serializers + redaction + audit sanitization |
-| R3 (Wallet linkability) | Medium | Pseudonymous by design, but external linkability possible |
-| R4 (DB breach) | Low | Parameterized queries + input validation + hashed credentials |
-| R5 (Cross-brand exposure) | Low | Brand scoping on all queries + batch 403 fail-fast |
-| R6 (Incomplete erasure) | Low | Transaction-based deletion + explicit field selection |
-| R7 (Insider threat) | Low | Audit trail + role-based access |
-| R8 (Session hijacking) | Low | httpOnly + __Host- prefix + short-lived tokens + rotation |
+| R1 to R8 | _To be completed_ | _To be completed_ |
 
-### 8.3 Recommendation
+### 8.2 Decision
 
-[TODO: DPO review required — final recommendation on whether processing can proceed, and whether prior consultation with the supervisory authority is needed under Art. 36]
+_To be completed: decision on whether the processing can proceed, name and role of the decision maker, date, and whether prior consultation under Article 36 is needed._
 
 ---
 
 ## Appendix A: Legal References
 
-- GDPR Articles 35-36 (DPIA requirements)
-- EDPB Guidelines 02/2025 on DPIAs
+- GDPR Articles 35 and 36 (DPIA and prior consultation)
 - GDPR Article 6 (Lawfulness of processing)
 - GDPR Article 15 (Right of access)
 - GDPR Article 17 (Right to erasure)
 - GDPR Article 25 (Data protection by design and by default)
 - GDPR Article 28 (Processor obligations)
-- GDPR Article 44-49 (International transfers)
+- GDPR Articles 44-49 (International transfers)
+- EDPB Guidelines 02/2025 on the processing of personal data through blockchain technologies
 
 ## Appendix B: Document History
 
-| Version | Date | Author | Changes |
-|---------|------|--------|---------|
-| 0.1 | 2026-03-10 | Automated scaffold | Initial scaffold based on current architecture |
-| | | | [TODO: DPO review required — version after DPO review] |
+| Version | Date | Changes |
+|---------|------|---------|
+| 0.1 | 2026-03-10 | Initial template |
+| _To be completed_ | _To be completed_ | Assessment completed by the controller |

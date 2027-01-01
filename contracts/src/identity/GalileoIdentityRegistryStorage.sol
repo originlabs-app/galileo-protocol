@@ -24,7 +24,7 @@ import {IGalileoIdentityRegistryStorage} from "../interfaces/identity/IIdentityR
  *
  *      Specification: GSPEC-IDENTITY-004
  *
- * @custom:security-contact security@galileoprotocol.io
+ * @custom:security-contact https://github.com/originlabs-app/galileo-protocol/security/advisories/new
  */
 contract GalileoIdentityRegistryStorage is IGalileoIdentityRegistryStorage, AccessControlEnumerable {
     // ============ Roles ============

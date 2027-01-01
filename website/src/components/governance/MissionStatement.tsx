@@ -53,7 +53,7 @@ export function MissionStatement() {
               {/* Subtle glow behind text */}
               <div className="absolute inset-0 bg-[var(--cyan-primary)] opacity-[0.03] blur-3xl" />
               <p className="relative font-serif italic text-2xl md:text-3xl lg:text-4xl text-[var(--platinum)] leading-relaxed mb-8">
-                &ldquo;Proteger le patrimoine des marques et le savoir-faire humain&rdquo;
+                &ldquo;Protéger le patrimoine des marques et le savoir-faire humain&rdquo;
               </p>
               <footer className="relative text-[var(--silver)] text-sm uppercase tracking-[0.2em]">
                 The Galileo Mission

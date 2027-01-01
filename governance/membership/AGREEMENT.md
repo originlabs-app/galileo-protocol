@@ -62,7 +62,7 @@ Hereinafter referred to as "The Member"
 
 [ ] **Observer** - Free tier with specification access and participation rights
 [ ] **Member** - Paid tier with governance voting rights
-[ ] ~~Founding Partner~~ - *Enrollment window closed*
+[ ] **Founding Partner** - *Available only before Charter ratification*
 
 ### 2.2 Revenue Band (Member tier only)
 
@@ -537,7 +537,7 @@ By signing below, the Member's authorized representative certifies:
 
 ## Appendices
 
-### Appendix A: Current Dues Schedule
+### Appendix A: Dues Schedule
 
 Reference: [MEMBERSHIP_LEVELS.md](./MEMBERSHIP_LEVELS.md) Section 5
 
@@ -547,7 +547,7 @@ Reference: [MEMBERSHIP_LEVELS.md](./MEMBERSHIP_LEVELS.md) Section 5
 | Mid-Market | EUR 10M - 100M | EUR [Y] |
 | Enterprise | > EUR 100M | EUR [Z] |
 
-*Amounts set by Governing Board. Current rates available at [URL TBD].*
+*Amounts to be set by the Governing Board. No dues schedule has been adopted.*
 
 ### Appendix B: Trademark Usage Guidelines
 
@@ -593,7 +593,7 @@ Key provisions:
 
 > **REMINDER: This document requires legal review before execution.**
 >
-> Contact legal@galileoprotocol.io for the current approved version.
+> No approved version exists at this stage. Questions: legal@galileoprotocol.io
 
 ---
 

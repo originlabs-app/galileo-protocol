@@ -1249,7 +1249,7 @@ CANONICALIZATION RULES
   "timestamp": "2026-01-31T12:00:00.000Z",
   "eventType": "CREATED",
   "payload": {
-    "name": "Birkin 25",
+    "name": "Aurelle 25",
     "materials": ["leather", "gold"]
   },
   "productDID": "did:galileo:01:09506000134352:21:ABC123"
@@ -1258,7 +1258,7 @@ CANONICALIZATION RULES
 
 **Canonical (Output):**
 ```json
-{"eventType":"CREATED","payload":{"materials":["leather","gold"],"name":"Birkin 25"},"productDID":"did:galileo:01:09506000134352:21:ABC123","timestamp":"2026-01-31T12:00:00.000Z"}
+{"eventType":"CREATED","payload":{"materials":["leather","gold"],"name":"Aurelle 25"},"productDID":"did:galileo:01:09506000134352:21:ABC123","timestamp":"2026-01-31T12:00:00.000Z"}
 ```
 
 **Changes Made:**
@@ -1444,7 +1444,7 @@ interface SyncLogEntry {
 | **Status** | Draft |
 | **Created** | 2026-01-31 |
 | **Last Modified** | 2026-01-31 |
-| **Authors** | Galileo Luxury Standard TSC |
+| **Authors** | Galileo Protocol contributors |
 | **Extends** | hybrid-architecture.md Section 5 |
 | **Related** | GSPEC-INFRA-003 (Data Retention) |
 

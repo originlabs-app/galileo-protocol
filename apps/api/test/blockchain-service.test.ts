@@ -50,7 +50,7 @@ vi.mock("viem/chains", () => ({
 
 // Import services AFTER mocks are registered
 import { mintProduct } from "../src/services/blockchain/mint.js";
-import { verifyOnChain } from "../src/services/blockchain/verify.js";
+import { matchesOnChainRecord, verifyOnChain } from "../src/services/blockchain/verify.js";
 import {
   getWalletClient,
   isBlockchainWriteConfigured,
@@ -344,6 +344,57 @@ describe("verifyOnChain", () => {
     expect(calledFunctions).toContain("serialNumber");
     expect(calledFunctions).toContain("productCategory");
     expect(calledFunctions).toContain("isDecommissioned");
+  });
+});
+
+// ── Tests: matchesOnChainRecord ───────────────────────────────────────────────
+
+describe("matchesOnChainRecord", () => {
+  const product = {
+    did: "did:galileo:01:04006381333931:21:SN-001",
+    gtin: "4006381333931",
+    serialNumber: "SN-001",
+  };
+  const onChain = {
+    found: true,
+    productDID: product.did,
+    gtin: "4006381333931",
+    serialNumber: "SN-001",
+    productCategory: "Watches",
+    isDecommissioned: false,
+  };
+
+  it("accepts a contract that carries the same identity", () => {
+    expect(matchesOnChainRecord(product, onChain)).toBe(true);
+  });
+
+  it("treats the 13 and 14-digit forms of a GTIN as the same product", () => {
+    expect(
+      matchesOnChainRecord(product, { ...onChain, gtin: "04006381333931" }),
+    ).toBe(true);
+    expect(
+      matchesOnChainRecord({ ...product, gtin: "04006381333931" }, onChain),
+    ).toBe(true);
+  });
+
+  it.each([
+    ["another DID", { productDID: "did:galileo:01:04006381333931:21:SN-002" }],
+    ["another GTIN", { gtin: "0012345678905" }],
+    ["another serial number", { serialNumber: "SN-002" }],
+    ["a serial number in another case", { serialNumber: "sn-001" }],
+    ["a decommissioned product", { isDecommissioned: true }],
+    ["an unknown service state", { isDecommissioned: undefined }],
+    ["an empty GTIN", { gtin: "" }],
+    ["a missing GTIN", { gtin: undefined }],
+  ])("rejects %s", (_label, change) => {
+    expect(matchesOnChainRecord(product, { ...onChain, ...change })).toBe(
+      false,
+    );
+  });
+
+  it("rejects a contract that could not be read", () => {
+    expect(matchesOnChainRecord(product, { found: false })).toBe(false);
+    expect(matchesOnChainRecord(product, null)).toBe(false);
   });
 });
 

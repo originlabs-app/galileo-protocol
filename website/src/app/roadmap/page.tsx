@@ -137,7 +137,7 @@ function parsePhaseBlock(
 }
 
 function parseRoadmap(raw: string): ParsedRoadmap {
-  const lines = raw.split('\n');
+  const lines = raw.replace(/`/g, '').split('\n');
   const result: ParsedRoadmap = {
     vision: '',
     visionQuote: null,
@@ -166,7 +166,7 @@ function parseRoadmap(raw: string): ParsedRoadmap {
         }
         i++;
       }
-      result.vision = vLines.filter(Boolean).slice(0, 2).join(' ');
+      result.vision = vLines.find(Boolean) ?? '';
       continue;
     }
 
@@ -453,7 +453,7 @@ function PhaseCard({ phase }: { phase: Phase }) {
                         className="mt-1.5 shrink-0 w-1 h-1 rounded-full"
                         style={{ background: ITEM_DOT[item.status] }}
                       />
-                      {item.text}
+                      <span className="min-w-0 wrap-anywhere">{item.text}</span>
                     </li>
                   ))}
                 </ul>
@@ -571,7 +571,7 @@ export default function RoadmapPage() {
                   className="text-sm tracking-[0.15em] uppercase font-medium"
                   style={{ color: '#00FF88' }}
                 >
-                  Current Status — v1.1 Base Sepolia Evidence
+                  Current Status — Public Test Network
                 </h2>
               </div>
 

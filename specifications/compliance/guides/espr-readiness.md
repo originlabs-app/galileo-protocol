@@ -5,13 +5,17 @@
 **Last Updated:** 2026-02-01
 **Specification ID:** GGUIDE-COMPLIANCE-003
 
+> **Note:** This guide is a draft and is not legal advice. Galileo schemas are designed to support ESPR; they are not certified, and conformity of a product can only be assessed against the delegated act that covers it.
+
+> **Note:** Hostnames under `galileoprotocol.io` used in examples are illustrative; only `www.galileoprotocol.io` is live (checked 2027-01-01).
+
 ---
 
 ## Table of Contents
 
 1. [Overview](#1-overview)
 2. [DPP Timeline for Luxury Goods](#2-dpp-timeline-for-luxury-goods)
-3. [Mandatory DPP Fields Checklist](#3-mandatory-dpp-fields-checklist)
+3. [Required DPP Fields Checklist](#3-required-dpp-fields-checklist)
 4. [Data Carrier Requirements](#4-data-carrier-requirements)
 5. [GS1 Integration](#5-gs1-integration)
 6. [Access Control and Context Routing](#6-access-control-and-context-routing)
@@ -27,23 +31,22 @@
 
 ### 1.1 Purpose
 
-This guide prepares Galileo adopters for ESPR (Ecodesign for Sustainable Products Regulation) 2024/1781 mandatory compliance, focusing on Digital Product Passport (DPP) implementation for luxury goods.
+This guide helps Galileo adopters prepare for ESPR (Ecodesign for Sustainable Products Regulation, Regulation (EU) 2024/1781), focusing on Digital Product Passport (DPP) implementation for luxury goods.
 
 ### 1.2 Key Regulation
 
 **ESPR 2024/1781** establishes the framework for ecodesign requirements and Digital Product Passports in the EU. The DPP provides comprehensive product information accessible via data carriers (QR codes, NFC tags).
 
-### 1.3 Key Deadline: 2027 for Textiles
+### 1.3 When Obligations Apply
 
-> **2027:** Digital Product Passport mandatory for textile products (including apparel, leather goods)
+ESPR is a framework regulation. It entered into force on 18 July 2024 and does not by itself require a Digital Product Passport for any product. The obligation arises from the delegated act adopted for each product group (ESPR Articles 4 and 9), and a delegated act applies no earlier than 18 months after its entry into force, except in duly justified cases (Article 4(4)).
 
-Luxury brands selling textiles, leather goods, and apparel in the EU MUST implement DPP by 2027.
+The ESPR working plan 2025-2030 gives 2027 as the indicative year for the **adoption** of the textiles/apparel delegated act. 2027 is therefore not the date from which a passport is mandatory for textiles.
 
-### 1.4 Galileo DPP Compliance Status
+### 1.4 Galileo DPP Status
 
-**Assessment:** The Galileo `dpp-core.schema.json` is **ESPR 2024/1781 COMPLIANT** for mandatory fields.
+The Galileo `dpp-core.schema.json` is **designed to support** ESPR. It has not been certified, and no delegated act for textiles, footwear, leather goods, watches or jewelry was identified when this section was last checked (2027-01-01). The fields below are required by the Galileo schema. The data a product must carry under ESPR will be set by the applicable delegated act, drawing on Annex III of the regulation:
 
-All required fields are present:
 - Material composition
 - Carbon footprint
 - Country of origin
@@ -55,62 +58,64 @@ All required fields are present:
 
 ## 2. DPP Timeline for Luxury Goods
 
-### 2.1 Phased Implementation
+### 2.1 Indicative Calendar
 
-| Year | Phase | Scope | Galileo Readiness |
-|------|-------|-------|-------------------|
-| **2027** | Minimal DPP | Textiles/apparel | READY - dpp-core.schema.json |
-| **2027** | Minimal DPP | Footwear | READY - dpp-core.schema.json |
-| **2028-2029** | Category-specific | Leather goods (pending delegated act) | READY - schema extensible |
-| **2030** | Advanced DPP | Extended categories | READY - product schemas |
-| **2033** | Full Circular DPP | All products | Pending delegated acts |
+The [ESPR and Energy Labelling working plan 2025-2030](https://green-forum.ec.europa.eu/news/2025-2030-working-plan-2025-07-11_en) (COM(2025) 187, 16 April 2025) lists the following indicative years for the adoption of delegated acts:
 
-### 2.2 Delegated Acts Status
+| Product group | Indicative adoption | Galileo schema |
+|---------------|---------------------|----------------|
+| **Textiles/apparel** | 2027 | dpp-core, dpp-textile |
+| **Furniture** | 2028 | None |
+| **Tyres** | 2027 | None |
+| **Mattresses** | 2029 | None |
+| **Iron and steel** | 2026 | None |
+| **Aluminium** | 2027 | None |
 
-ESPR implementation depends on product-specific delegated acts from the European Commission:
+These are planning dates for adoption, not dates of application.
 
-| Product Category | Delegated Act Status | Expected Date | Notes |
-|------------------|---------------------|---------------|-------|
-| **Textiles** | Adopted | 2026 | First priority |
-| **Footwear** | Adopted | 2026 | With textiles |
-| **Iron and steel** | Adopted | 2026 | Industrial focus |
-| **Leather goods** | Pending | 2027-2028 | Monitor Commission |
-| **Watches/jewelry** | Pending | 2028+ | Luxury-specific requirements TBD |
-| **Electronics** | Pending | 2027 | Battery regulation link |
+### 2.2 Product Groups Relevant to Luxury Goods
+
+| Product group | Position in the working plan | Notes |
+|---------------|------------------------------|-------|
+| **Textiles/apparel** | Priority group, indicative adoption 2027 | Application no earlier than 18 months after entry into force, except in duly justified cases |
+| **Footwear** | Not a priority group; a study is planned by the end of 2027 | No delegated act scheduled |
+| **Leather goods** | Not listed | Monitor future working plans |
+| **Watches and jewelry** | Not listed | Monitor future working plans |
+
+Battery passports are governed separately by Regulation (EU) 2023/1542 and apply from 18 February 2027 to the battery categories it lists.
 
 ### 2.3 Transition Provisions
 
 | Provision | Description |
 |-----------|-------------|
-| Existing stock | Products on market before deadline may be sold without DPP |
-| Phase-in | 6-12 month grace period typical for new requirements |
-| SME extensions | Small businesses may get additional time |
+| Application date | Set by each delegated act, no earlier than 18 months after its entry into force, except in duly justified cases (Article 4(4)) |
+| Existing stock and phase-in | Determined by the applicable delegated act |
 
-**Recommendation:** Implement DPP early for competitive advantage and consumer trust.
+**Recommendation:** Prepare product data early and review it against the delegated act once it is adopted.
 
 ---
 
-## 3. Mandatory DPP Fields Checklist
+## 3. Required DPP Fields Checklist
 
-### 3.1 ESPR 2024/1781 Mandatory Fields
+### 3.1 Fields Required by the Galileo Schema
 
-The following fields are required per ESPR Article 9(1):
+The following fields are required by `dpp-core.schema.json`. They are a Galileo design choice intended to support ESPR. ESPR Article 9 and Annex III define the categories of data a delegated act may require; they do not impose this list on every product:
 
-| ESPR Requirement | dpp-core.schema.json Field | Schema Path | Validation | Status |
+| Data element | dpp-core.schema.json Field | Schema Path | Validation | Status |
 |------------------|---------------------------|-------------|------------|--------|
-| Unique identifier | `@id` + `identifier` | `$.@id`, `$.identifier.value` | DID pattern + GTIN-14 | COMPLIANT |
-| Product name | `name` | `$.name` | String, required | COMPLIANT |
-| Brand/manufacturer | `brand`, `manufacturer` | `$.brand`, `$.manufacturer` | Organization object | COMPLIANT |
-| Country of origin | `countryOfOrigin` | `$.countryOfOrigin` | ISO 3166-1 alpha-3 | COMPLIANT |
-| Production date | `productionDate` | `$.productionDate` | ISO 8601 date | COMPLIANT |
-| Material composition | `materialComposition[]` | `$.materialComposition[*]` | Array, sum = 100% | COMPLIANT |
-| Carbon footprint | `carbonFootprint` | `$.carbonFootprint` | ISO 14067 format | COMPLIANT |
-| Repair instructions | `repairInstructions` | `$.repairInstructions` | URL or object | COMPLIANT |
-| Compliance declaration | `complianceDeclaration` | `$.complianceDeclaration` | Boolean + cert | COMPLIANT |
+| Unique identifier | `@id` + `identifier` | `$.@id`, `$.identifier.value` | DID pattern + GTIN-14 | Required by schema |
+| Product name | `name` | `$.name` | String, required | Required by schema |
+| Brand/manufacturer | `brand`, `manufacturer` | `$.brand`, `$.manufacturer` | Organization object | Required by schema |
+| Country of origin | `countryOfOrigin` | `$.countryOfOrigin` | ISO 3166-1 alpha-3 | Required by schema |
+| Production date | `productionDate` | `$.productionDate` | ISO 8601 date | Required by schema |
+| Material composition | `materialComposition[]` | `$.materialComposition[*]` | Array, sum = 100% | Required by schema |
+| Carbon footprint | `carbonFootprint` | `$.carbonFootprint` | ISO 14067 format | Required by schema |
+| Repair instructions | `repairInstructions` | `$.repairInstructions` | URL or object | Required by schema |
+| Compliance declaration | `complianceDeclaration` | `$.complianceDeclaration` | Boolean + cert | Required by schema |
 
 ### 3.2 Material Composition Requirements
 
-Per ESPR Article 9(1)(c), material composition must include:
+In the Galileo schema, material composition includes:
 
 | Field | Requirement | Schema Validation |
 |-------|-------------|-------------------|
@@ -152,7 +157,7 @@ Per ESPR Article 9(1)(c), material composition must include:
 
 ### 3.3 Carbon Footprint Requirements
 
-Per ESPR Article 9(1)(d), carbon footprint must follow ISO 14067:
+In the Galileo schema, a carbon footprint declares its methodology (ISO 14067 recommended):
 
 | Field | Requirement | Schema Validation |
 |-------|-------------|-------------------|
@@ -188,7 +193,7 @@ Per ESPR Article 9(1)(d), carbon footprint must follow ISO 14067:
 
 ### 3.4 Repair Instructions Requirements
 
-Per ESPR Article 9(1)(e):
+In the Galileo schema, repair instructions include:
 
 | Field | Requirement | Schema Validation |
 |-------|-------------|-------------------|
@@ -203,13 +208,13 @@ Per ESPR Article 9(1)(e):
 {
   "repairInstructions": {
     "@type": "RepairGuide",
-    "guideUrl": "https://www.hermes.com/care/leather",
+    "guideUrl": "https://www.maison-aurelle.example/care/leather",
     "availableLanguages": ["en", "fr", "zh", "ja", "de", "it", "es"],
     "repairabilityIndex": 9.5,
     "spareParts": {
       "available": true,
       "availabilityPeriod": "P10Y",
-      "catalogUrl": "https://www.hermes.com/spares"
+      "catalogUrl": "https://www.maison-aurelle.example/spares"
     },
     "estimatedLifespan": "P25Y"
   }
@@ -222,7 +227,7 @@ Per ESPR Article 9(1)(e):
 
 ### 4.1 Overview
 
-ESPR requires DPP information to be accessible via data carriers physically attached to or accompanying the product. Supported carriers:
+ESPR Article 10 requires the passport to be connected through a data carrier to a persistent unique product identifier, with the carrier present on the product, its packaging or accompanying documentation as specified in the delegated act. The delegated act also specifies which data carriers may be used. Galileo documents the following carriers:
 
 | Carrier Type | Standard | Use Case |
 |--------------|----------|----------|
@@ -299,6 +304,8 @@ All products MUST have a GS1 Global Trade Item Number (GTIN):
 
 **Normalization:** All GTINs MUST be normalized to 14 digits with leading zeros.
 
+**Implementation note:** The reference validator in `packages/shared` accepts GTIN-13 and GTIN-14 only. GTIN-8 and GTIN-12 values must be padded to 14 digits before they are submitted.
+
 **Reference:** `specifications/resolver/digital-link-uri.md` Section 4
 
 ### 5.2 GS1 Digital Link URI Structure
@@ -346,11 +353,11 @@ https://id.galileoprotocol.io/{AI}/{Value}/{AI2}/{Value2}
 
 ### 6.1 Tiered Access per ESPR
 
-ESPR requires different access levels for different audiences:
+ESPR Article 9(2)(f) leaves access rights to each delegated act, and Article 11(b) lists the actors who receive free and easy access according to those rights. Galileo defines the following levels:
 
 | Audience | Access Level | Data Visible |
 |----------|--------------|--------------|
-| **Consumer** | Public | Basic DPP (24 EU languages) |
+| **Consumer** | Public | Basic DPP, in the languages of the markets served |
 | **Brand** | Authenticated | Full DPP + analytics |
 | **Regulator** | Authenticated | Compliance evidence + audit |
 | **Service Center** | Authenticated | Repair data + technical specs |
@@ -375,17 +382,17 @@ Request Priority (highest to lowest):
 | Context | linkType | Response |
 |---------|----------|----------|
 | Consumer (default) | `gs1:pip` | Public DPP, care instructions, sustainability |
-| Regulator | `galileo:complianceDPP` | ESPR mandatory fields, certificates |
+| Regulator | `galileo:complianceDPP` | Compliance fields, certificates |
 | Service Center | `galileo:serviceInfo` | Repair guides, technical specs |
 | Brand | `galileo:internalDPP` | Full DPP, customer data (if permitted) |
 
 ### 6.4 Language Support
 
-ESPR requires public DPP data available in 24 EU languages:
+ESPR Article 7(8) requires information to be provided in a language easily understood by customers, as determined by the Member State where the product is made available. Coverage therefore depends on the markets served:
 
 | Requirement | Implementation |
 |-------------|----------------|
-| All EU languages | `availableLanguages` in repairInstructions |
+| Languages of the markets served | `availableLanguages` in repairInstructions |
 | Language selection | `?lang=fr` query parameter |
 | Fallback | English if requested language unavailable |
 | Translation | Brand responsibility for accuracy |
@@ -396,25 +403,24 @@ ESPR requires public DPP data available in 24 EU languages:
 
 ### 7.1 Overview
 
-ESPR establishes an EU product registry. CASPs and manufacturers MUST notify:
+ESPR Article 13 provides for a digital product passport registry set up by the Commission. The economic operator placing the product on the market uploads the required unique identifiers to it. The registry obligation applies to products covered by a delegated act, and the registry also stores battery identifiers under Regulation (EU) 2023/1542; it does not concern crypto-asset service providers as such.
 
-| Notification Type | When Required | Data |
-|-------------------|---------------|------|
-| Product registration | Before placing on market | DPP reference, GTIN, brand |
-| Compliance update | On material changes | Updated DPP reference |
-| Withdrawal | Product removed from market | Reason, date |
+| Event | When relevant | Data |
+|-------|---------------|------|
+| Registration | Before placing on market, for products covered by a delegated act | Unique identifiers required by Article 13 and the delegated act |
+| Update or withdrawal | As specified by the implementing rules | As specified by the implementing rules |
 
 ### 7.2 Timeline
 
-| Milestone | Expected Date | Action |
-|-----------|---------------|--------|
-| Registry specification | 2026 | Commission publishes API spec |
-| Registry pilot | Q1 2027 | Early adopter testing |
-| Registry mandatory | July 2027 | All textiles must register |
+| Milestone | Date | Source |
+|-----------|------|--------|
+| Commission obligation to set up the registry | By 19 July 2026 | ESPR Article 13(1) |
+| Implementing rules for the registry | Adopted 16 July 2026, published 17 July 2026 | Implementing Regulation (EU) 2026/1778 |
+| Registration of a given product group | Date of application of its delegated act | Applicable delegated act |
 
 ### 7.3 Integration Preparation
 
-Galileo will support EU Registry integration:
+Galileo does not integrate with the EU registry. The following sketch illustrates a possible integration:
 
 ```typescript
 // Future integration pattern
@@ -430,11 +436,11 @@ interface EURegistryNotification {
 async function notifyEURegistry(
   notification: EURegistryNotification
 ): Promise<RegistrationConfirmation> {
-  // Implementation pending EU Registry API specification
+  // Not implemented
 }
 ```
 
-**Recommendation:** Monitor Commission publications for registry specifications.
+**Recommendation:** Review the implementing rules and the applicable delegated act before building an integration.
 
 ---
 
@@ -458,7 +464,7 @@ interface ValidationResult {
   valid: boolean;
   errors?: ValidationError[];
   missingMandatory?: string[];
-  espr2024Compliant: boolean;
+  schemaChecksPassed: boolean;
 }
 
 interface ValidationError {
@@ -467,12 +473,12 @@ interface ValidationError {
   keyword: string;
 }
 
-function validateDPPForESPR(dpp: unknown): ValidationResult {
+function validateGalileoDPP(dpp: unknown): ValidationResult {
   const valid = validateDPP(dpp);
 
   const result: ValidationResult = {
     valid,
-    espr2024Compliant: false
+    schemaChecksPassed: false
   };
 
   if (!valid) {
@@ -482,7 +488,7 @@ function validateDPPForESPR(dpp: unknown): ValidationResult {
       keyword: e.keyword
     }));
 
-    // Check specifically for ESPR mandatory fields
+    // Report the fields required by the Galileo schema
     const mandatoryFields = [
       'materialComposition',
       'carbonFootprint',
@@ -500,7 +506,7 @@ function validateDPPForESPR(dpp: unknown): ValidationResult {
       return error !== undefined;
     });
   } else {
-    // Additional ESPR-specific validations
+    // Additional checks beyond JSON Schema
     const dppObj = dpp as Record<string, unknown>;
 
     // Validate material composition sums to 100%
@@ -515,7 +521,7 @@ function validateDPPForESPR(dpp: unknown): ValidationResult {
         keyword: 'materialCompositionSum'
       }];
     } else {
-      result.espr2024Compliant = true;
+      result.schemaChecksPassed = true;
     }
   }
 
@@ -523,8 +529,8 @@ function validateDPPForESPR(dpp: unknown): ValidationResult {
 }
 
 // Usage
-const result = validateDPPForESPR(myDPP);
-if (!result.espr2024Compliant) {
+const result = validateGalileoDPP(myDPP);
+if (!result.schemaChecksPassed) {
   console.log('Missing mandatory fields:', result.missingMandatory);
   console.log('Validation errors:', result.errors);
 }
@@ -615,8 +621,8 @@ function validateGTIN(gtin: string): { valid: boolean; error?: string } {
 
 | # | Requirement | Regulation | Verification | Galileo Reference |
 |---|-------------|------------|--------------|-------------------|
-| 1 | GTIN-14 assigned to all products | ESPR Art. 9 | GS1 registration | digital-link-uri.md S4 |
-| 2 | Serial numbers unique per item | ESPR Art. 9 | Database check | dpp-core.schema.json |
+| 1 | GTIN-14 assigned to all products | Galileo, GS1 | GS1 registration | digital-link-uri.md S4 |
+| 2 | Serial numbers unique per item | Galileo | Database check | dpp-core.schema.json |
 | 3 | DID generated per product instance | Galileo | DID resolution test | DID-METHOD.md |
 | 4 | GS1 Digital Link URI valid | GS1 1.6.0 | URI validation | digital-link-uri.md S8 |
 
@@ -630,12 +636,12 @@ function validateGTIN(gtin: string): { valid: boolean; error?: string } {
 
 | # | Requirement | Regulation | Verification | Galileo Reference |
 |---|-------------|------------|--------------|-------------------|
-| 5 | DPP schema validated | ESPR Art. 9 | ajv validation | dpp-core.schema.json |
-| 6 | Material composition percentages sum to 100% | ESPR Art. 9(1)(c) | Sum validation | Section 8.2 |
-| 7 | Carbon footprint calculated per ISO 14067 | ESPR Art. 9(1)(d) | Methodology check | dpp-core.schema.json |
-| 8 | Repair instructions documented | ESPR Art. 9(1)(e) | URL accessible | dpp-core.schema.json |
-| 9 | Repairability index 1-10 | ESPR Art. 9(1)(e) | Range validation | dpp-core.schema.json |
-| 10 | Compliance declaration present | ESPR Art. 9(1)(f) | Boolean + date | dpp-core.schema.json |
+| 5 | DPP schema validated | Galileo | ajv validation | dpp-core.schema.json |
+| 6 | Material composition percentages sum to 100% | Galileo schema | Sum validation | Section 8.2 |
+| 7 | Carbon footprint calculated per ISO 14067 | Galileo schema | Methodology check | dpp-core.schema.json |
+| 8 | Repair instructions documented | Galileo schema | URL accessible | dpp-core.schema.json |
+| 9 | Repairability index 1-10 | Galileo schema | Range validation | dpp-core.schema.json |
+| 10 | Compliance declaration present | Galileo schema | Boolean + date | dpp-core.schema.json |
 
 **Checklist:**
 - [ ] 5. DPP documents validate against dpp-core.schema.json
@@ -649,7 +655,7 @@ function validateGTIN(gtin: string): { valid: boolean; error?: string } {
 
 | # | Requirement | Regulation | Verification | Galileo Reference |
 |---|-------------|------------|--------------|-------------------|
-| 11 | QR codes generated per GS1 spec | ESPR Art. 10 | QR scan test | digital-link-uri.md S9 |
+| 11 | QR codes generated per GS1 spec | GS1, ESPR Art. 10 | QR scan test | digital-link-uri.md S9 |
 | 12 | QR minimum size 10mm | ISO 18004 | Physical measurement | Section 4.2 |
 | 13 | Error correction Level M+ | ISO 18004 | QR generation config | Section 4.2 |
 | 14 | NFC chips programmed (if applicable) | ISO 14443/15693 | NFC scan test | Section 4.3 |
@@ -668,16 +674,16 @@ function validateGTIN(gtin: string): { valid: boolean; error?: string } {
 |---|-------------|------------|--------------|-------------------|
 | 16 | Resolver endpoint configured | ESPR Art. 10 | HTTP 200 test | resolution-protocol.md |
 | 17 | Content negotiation works | GS1 1.6.0 | Accept header test | resolution-protocol.md S5 |
-| 18 | Multi-language support | ESPR Art. 9 | Language param test | Section 6.4 |
+| 18 | Multi-language support | ESPR Art. 7(8) | Language param test | Section 6.4 |
 | 19 | Context routing operational | Galileo | Role-based access test | resolution-protocol.md S6 |
-| 20 | Public data in 24 EU languages | ESPR Art. 9 | Translation coverage | Section 6.4 |
+| 20 | Public data in the languages of the markets served | ESPR Art. 7(8) | Translation coverage | Section 6.4 |
 
 **Checklist:**
 - [ ] 16. Resolver endpoint returns DPP for valid URIs
 - [ ] 17. Content negotiation returns JSON-LD for appropriate Accept header
 - [ ] 18. `?lang=` parameter returns localized content
 - [ ] 19. Context routing returns appropriate data per role
-- [ ] 20. Translations available for all required EU languages
+- [ ] 20. Translations available for the languages of the markets served
 
 ### 9.5 Product-Specific Schemas
 
@@ -686,7 +692,7 @@ function validateGTIN(gtin: string): { valid: boolean; error?: string } {
 | Textiles | dpp-textile.schema.json | Available | Extends dpp-core |
 | Leather goods | dpp-leather.schema.json | Available | Extends dpp-core |
 | Watches | dpp-watch.schema.json | Available | Extends dpp-core |
-| Jewelry | dpp-jewelry.schema.json | Available | Extends dpp-core |
+| Jewelry | None | Not available | Use dpp-core |
 
 **Checklist:**
 - [ ] Category-appropriate schema selected
@@ -701,10 +707,10 @@ function validateGTIN(gtin: string): { valid: boolean; error?: string } {
 
 **What goes wrong:** Creating one DPP per product model instead of per item
 
-**Why it happens:** Misunderstanding ESPR's individual product tracking requirement
+**Why it happens:** ESPR lets each delegated act set the passport at model, batch or item level (Article 9(2)(d)); Galileo always works at item level
 
 **How to avoid:**
-- DPP is per product INSTANCE, not per model
+- In Galileo, a DPP is per product INSTANCE, not per model
 - Schema uses `did:galileo:01:{GTIN}:21:{serial}` format
 - Each physical item gets unique DPP with unique serial number
 
@@ -756,7 +762,7 @@ function validateGTIN(gtin: string): { valid: boolean; error?: string } {
 **Why it happens:** Not planning for EU market requirements
 
 **How to avoid:**
-- ESPR requires 24 EU language availability for public data
+- Identify the languages required in each Member State where the product is sold
 - Use `availableLanguages` field in repairInstructions
 - Implement `?lang=` query parameter in resolver
 
@@ -770,7 +776,8 @@ function validateGTIN(gtin: string): { valid: boolean; error?: string } {
 
 | Regulation | Citation | Key Articles |
 |------------|----------|--------------|
-| **ESPR** | [Regulation (EU) 2024/1781](https://eur-lex.europa.eu/eli/reg/2024/1781/oj/eng) | Art. 9 (DPP), Art. 10 (Data carriers) |
+| **ESPR** | [Regulation (EU) 2024/1781](https://eur-lex.europa.eu/eli/reg/2024/1781/oj/eng) | Art. 4(4) (application dates), Art. 9 (DPP), Art. 10 (data carrier), Art. 11 (access), Art. 13 (registry), Annex III (data) |
+| **ESPR registry rules** | Implementing Regulation (EU) 2026/1778 | Registry arrangements |
 | **GS1 Digital Link** | [GS1 Standard 1.6.0](https://ref.gs1.org/standards/digital-link/) | Full specification |
 | **ISO 14067** | ISO 14067:2018 | Carbon footprint methodology |
 | **ISO 18004** | ISO/IEC 18004:2015 | QR Code specification |
@@ -786,10 +793,10 @@ function validateGTIN(gtin: string): { valid: boolean; error?: string } {
 
 ### 11.3 External Resources
 
-- [European Commission ESPR Page](https://environment.ec.europa.eu/topics/circular-economy/ecodesign-sustainable-products-regulation_en)
-- [GS1 Digital Link Implementation Guideline](https://www.gs1.org/standards/gs1-digital-link/guideline)
+- [European Commission ESPR Page](https://green-forum.ec.europa.eu/implementing-ecodesign-sustainable-products-regulation_en)
+- [GS1 Digital Link](https://www.gs1.org/standards/gs1-digital-link)
 - [DPP Implementation Guide - Fluxy](https://fluxy.one/post/digital-product-passport-dpp-eu-guide-2025-2030)
-- [European Parliament Textile DPP Study](https://www.europarl.europa.eu/RegData/etudes/STUD/2024/757808/EPRS_STU(2024)757808_EN.pdf)
+- European Parliament study "Digital product passport for the textile sector", EPRS_STU(2024)757808
 
 ---
 
@@ -802,9 +809,9 @@ function validateGTIN(gtin: string): { valid: boolean; error?: string } {
 | **Status** | Draft |
 | **Created** | 2026-02-01 |
 | **Last Modified** | 2026-02-01 |
-| **Authors** | Galileo Luxury Standard TSC |
+| **Authors** | Galileo Protocol contributors |
 | **Target Audience** | Implementers, Product Managers, Sustainability Officers |
-| **Compliance** | ESPR 2024/1781, GS1 Digital Link 1.6.0 |
+| **Reference frameworks** | ESPR 2024/1781, GS1 Digital Link 1.6.0 |
 
 ---
 

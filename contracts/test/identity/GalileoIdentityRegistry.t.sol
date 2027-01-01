@@ -910,4 +910,43 @@ contract GalileoIdentityRegistryTest is Test {
             "Self-issued consent claim must be rejected"
         );
     }
+
+    function test_hasConsent_ignoresSuspendedIssuer() public {
+        _setupVerifiedUser();
+        address consentIssuer = makeAddr("consentIssuer");
+        _setupConsentClaim(address(id1), id1, brandA, consentIssuer);
+        uint256[] memory topics = new uint256[](1);
+        topics[0] = TOPIC_KYC;
+
+        _mockIssuerSuspended(consentIssuer, false);
+        assertTrue(reg.isVerifiedWithConsent(user1, TOPIC_KYC, brandA));
+        assertTrue(reg.batchVerifyWithConsent(user1, topics, brandA)[0]);
+
+        _mockIssuerSuspended(consentIssuer, true);
+        assertFalse(
+            reg.isVerifiedWithConsent(user1, TOPIC_KYC, brandA),
+            "Consent from a suspended issuer must be ignored"
+        );
+        assertFalse(reg.batchVerifyWithConsent(user1, topics, brandA)[0]);
+    }
+
+    // ─────────────────────────────────────────────────
+    // Claim issuer must be the trusted issuer that was looked up
+    // ─────────────────────────────────────────────────
+
+    /// The identity contract is chosen by its holder: it can answer the trusted issuer's claim ID
+    /// with another issuer that approves everything.
+    function test_isVerified_falseWhenIdentityReturnsAnotherIssuer() public {
+        _setupVerifiedUser();
+        assertTrue(reg.isVerified(user1));
+
+        address ownIssuer = makeAddr("ownIssuer"); // not in TIR
+        bytes32 claimId = keccak256(abi.encode(issuer1, TOPIC_KYC));
+        bytes memory sig = abi.encodePacked("own-sig");
+        bytes memory data = abi.encodePacked("own-data");
+        _mockGetClaim(address(id1), claimId, TOPIC_KYC, ownIssuer, sig, data);
+        _mockClaimValid(ownIssuer, id1, TOPIC_KYC, sig, data, true);
+
+        assertFalse(reg.isVerified(user1), "Claim from an untrusted issuer must be rejected");
+    }
 }

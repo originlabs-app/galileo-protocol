@@ -103,7 +103,7 @@ export default async function registerRoute(fastify: FastifyInstance) {
 
       if (brandName) {
         fastify.log.info(
-          { email, requestedBrandName: brandName },
+          { requestedBrandName: brandName },
           "Ignoring brandName during pilot registration",
         );
       }
@@ -130,6 +130,13 @@ export default async function registerRoute(fastify: FastifyInstance) {
 
       // Set httpOnly cookies
       setAuthCookies(reply, tokens.accessToken, tokens.refreshToken);
+
+      // Attribute the audit entry, so that account erasure can reach it
+      request.user = {
+        sub: user.id,
+        role: user.role,
+        brandId: user.brandId,
+      };
 
       // Log without PII
       fastify.log.info({ userId: user.id }, "User registered");

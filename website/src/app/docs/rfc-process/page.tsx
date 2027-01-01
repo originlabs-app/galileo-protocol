@@ -18,6 +18,12 @@ export default function RFCProcessPage() {
         transparent process.
       </p>
 
+      <p>
+        <strong>Current state:</strong> the Technical Steering Committee (TSC) is
+        a proposed structure and no seat is filled yet. Until it is formed, the
+        project maintainers carry out the steps that this page assigns to it.
+      </p>
+
       <h2>When is an RFC Required?</h2>
       <p>An RFC is required for:</p>
       <ul>

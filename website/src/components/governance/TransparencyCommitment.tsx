@@ -69,7 +69,7 @@ export function TransparencyCommitment() {
         >
           <h2 className="text-[var(--platinum)] mb-4">Transparency Commitment</h2>
           <p className="text-[var(--silver)] max-w-2xl mx-auto">
-            Balancing open governance with the need for confidential deliberation.
+            What the draft charter requires of the TSC once it is formed.
           </p>
         </div>
 

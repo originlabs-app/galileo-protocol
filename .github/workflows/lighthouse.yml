@@ -35,6 +35,16 @@ jobs:
       - name: Test report validation
         run: node --test scripts/check-lighthouse-reports.test.mjs
 
+      # Chrome's first launch on a new runner competes with its own setup: the
+      # first page measured waits for the processor, whichever page it is. Load
+      # one page first. Its report is kept in the artifact, under warm-up/.
+      - name: Start Chrome once before measuring
+        run: |
+          npx --yes @lhci/cli@0.15.1 collect --numberOfRuns=1 --url=http://localhost:3000/ \
+            --start-server-command="npm --prefix website run start -- --hostname 127.0.0.1" \
+            --start-server-ready-pattern="Ready in"
+          mv .lighthouseci warm-up
+
       - name: Collect three measurements per route
         run: npx --yes @lhci/cli@0.15.1 collect --config=website/lighthouserc.json
 
@@ -57,6 +67,7 @@ jobs:
         if: always()
         run: |
           mkdir -p .lighthouseci
+          if [ -d warm-up ]; then mv warm-up .lighthouseci/; fi
           git rev-parse HEAD > .lighthouseci/tested-commit.txt
 
       - name: Upload Lighthouse reports

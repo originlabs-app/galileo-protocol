@@ -337,7 +337,7 @@
         },
         "lockType": {
           "type": "string",
-          "examples": ["kelly-lock", "birkin-lock", "S-lock", "CC-lock", "interlocking-G"]
+          "examples": ["turn-lock", "push-lock", "padlock", "flap-lock", "magnetic-lock"]
         },
         "keysIncluded": {
           "type": "boolean"
@@ -582,15 +582,15 @@
         "value": "09506000134352"
       },
       "serialNumber": "BK2024A001",
-      "name": "Birkin 25 Togo Gold",
+      "name": "Aurelle 25 Togo Gold",
       "brand": {
         "@type": "Brand",
-        "@id": "did:galileo:brand:hermes",
-        "name": "Hermes"
+        "@id": "did:galileo:brand:maison-aurelle",
+        "name": "Maison Aurelle"
       },
       "manufacturer": {
         "@type": "Organization",
-        "name": "Hermes Sellier"
+        "name": "Maison Aurelle Leather Workshops"
       },
       "productionDate": "2024-03-15",
       "countryOfOrigin": "FRA",
@@ -608,7 +608,7 @@
       },
       "tanneryOrigin": {
         "@type": "TanneryOrigin",
-        "tanneryName": "Tanneries du Puy",
+        "tanneryName": "Example Tannery",
         "country": "FRA",
         "certifications": ["LWG Gold"]
       },
@@ -626,7 +626,7 @@
         "platingThickness": "18k 3 micron",
         "finish": "polished",
         "nickelFree": true,
-        "lockType": "birkin-lock",
+        "lockType": "turn-lock",
         "keysIncluded": true,
         "keyCount": 2
       },
@@ -679,13 +679,13 @@
       },
       "repairInstructions": {
         "@type": "RepairGuide",
-        "guideUrl": "https://www.hermes.com/care/leather",
+        "guideUrl": "https://www.maison-aurelle.example/care/leather",
         "availableLanguages": ["en", "fr", "zh", "ja"],
         "repairabilityIndex": 9.5
       },
       "complianceDeclaration": {
         "@type": "ComplianceDeclaration",
-        "regulation": "ESPR 2024/1781",
+        "regulation": "REACH 1907/2006",
         "compliant": true,
         "declarationDate": "2024-03-15"
       },
@@ -694,7 +694,7 @@
         "artisanDID": "did:galileo:artisan:maitre-a-7842",
         "artisanPseudonym": "Maitre A",
         "craft": "leather work",
-        "workshopLocation": "Pantin",
+        "workshopLocation": "Lyon",
         "masteryLevel": "master"
       }
     }

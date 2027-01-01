@@ -35,7 +35,7 @@ import {IComplianceModule} from "../IComplianceModule.sol";
  *
  * Reference: GalileoClaimTopics.AUTHORIZED_RETAILER
  * Specification: GSPEC-COMPLIANCE-008
- * @custom:security-contact security@galileoprotocol.io
+ * @custom:security-contact https://github.com/originlabs-app/galileo-protocol/security/advisories/new
  */
 interface IBrandAuthorizationModule is IComplianceModule {
     // ═══════════════════════════════════════════════════════════════════════════

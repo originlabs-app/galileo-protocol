@@ -9,7 +9,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Specifications | Galileo Luxury Standard',
   description:
-    'Browse 46 technical specifications across 8 categories. Each specification includes detailed technical requirements, schemas, and implementation guidance for the Galileo protocol.',
+    'Browse the technical specifications by category. Each specification includes detailed technical requirements, schemas, and implementation guidance for the Galileo protocol.',
 };
 
 // ============================================================================

@@ -1,21 +1,19 @@
 # Galileo Protocol — Roadmap
 
-Galileo Protocol is an open-source platform enabling luxury brands to issue blockchain-backed Digital Product Passports (DPPs). Built for compliance with EU ESPR regulation 2024/1781, it combines GS1 Digital Link, W3C Decentralized Identifiers, and ERC-3643 regulated token transfers on Base L2. The protocol is neutral by design — no single organization controls it, and the open-source stack means any brand, developer, or reseller can participate without vendor lock-in.
+Galileo Protocol is an open-source platform enabling luxury brands to issue blockchain-backed Digital Product Passports (DPPs). Designed around the EU ESPR framework regulation 2024/1781, it combines GS1 Digital Link, W3C Decentralized Identifiers, and ERC-3643 permissioned tokens on Base L2. The project is led by Galileo Network EURL with support from Origin Labs. The open-source stack lets any brand, developer, or reseller take part without vendor lock-in.
 
 ## Vision
 
 Build the **open standard for luxury product traceability on blockchain** — adopted by brands of all sizes, from independent maisons to global groups.
 
-> *The only open standard combining GS1 Digital Link + W3C DID + ERC-3643 + ESPR 2024/1781 compliance in a single stack.*
+> *GS1 Digital Link, W3C DID and ERC-3643 in a single open-source stack, designed for EU Digital Product Passports.*
 
 **Why brands adopt Galileo:**
-1. **Regulatory compliance** — ESPR 2027 mandates Digital Product Passports for textiles and footwear, with leather and watches to follow
-2. **Anti-counterfeiting** — The luxury industry loses an estimated $50B per year to counterfeiting (OECD 2024)
+1. **Regulatory readiness** — ESPR creates the Digital Product Passport; the detailed rules for each product group are still being written
+2. **Anti-counterfeiting** — A scan compares the product record with its contract and says clearly when they do not match
 3. **Interoperability** — Products changing hands across brands, resellers, and repair centers need a common, open standard
-4. **Neutral governance** — Unlike industry consortia controlled by incumbents, Galileo caps representation at 2 TSC seats per organization
-5. **Zero licensing cost** — Open source: brands pay only infrastructure costs, not SaaS fees
-
-**Milestone gate before Phase 4:** MVP KPIs validated on Base Sepolia — stable create → mint → scan → verify flow with real brand data.
+4. **Open governance** — The proposed charter caps representation at 2 steering committee seats per organization; no seat is filled yet
+5. **No license fee** — Apache 2.0: anyone can run, study and change the code
 
 ---
 
@@ -31,23 +29,23 @@ Build the **open standard for luxury product traceability on blockchain** — ad
 
 ---
 
-## Current Status — v1.1 Base Sepolia Evidence
+## Current Status — Public Test Network
 
-As of May 5, 2026, Galileo Protocol has moved past the v1.0 production deployment and now includes verified live mint evidence on Base Sepolia. All four platform components — API, Dashboard, Scanner, and Website — are live, while the blockchain rollout is being advanced behind explicit operator gates.
+As of January 1, 2027, the API, dashboard, verifier and website are online and use the public Base Sepolia test network. There is no main network deployment, and the smart contracts have not been independently audited.
 
 ### What shipped
-- ✅ **API** — Authentication, product lifecycle management, GS1 Digital Link resolver, webhooks, and audit trail
-- ✅ **Dashboard** — B2B portal for brand administrators: product management, batch import, and audit export
-- ✅ **Scanner PWA** — Consumer-facing QR verification app with provenance timeline and offline support
-- ✅ **Website** — Documentation portal and public changelog
-- ✅ **Live Base Sepolia mint evidence** — Constructor-path GalileoToken mint verified on-chain
-- ✅ **Public open-source readiness** — Repo hygiene, ignored local environment files, and CI public-release audit in place
+- ✅ **API** — Accounts, product lifecycle, GS1 Digital Link resolver, webhooks, and audit trail
+- ✅ **Dashboard** — Product management, batch import, and audit export for brand administrators
+- ✅ **Verifier** — QR scanning and a public product page with its history
+- ✅ **On-chain comparison** — "Verified" appears only when the contract carries the same identifier, GTIN, and serial number
+- ✅ **Base Sepolia mint** — One ERC-3643 contract deployed for one product, with a public transaction
+- ✅ **Developer tools** — Testnet faucet and gas estimator on the website
 
 ### Upcoming
-- 📋 **Identity role administration** — Complete registry role grants through the internal operator runbook
-- 📋 **Full API-driven on-chain mint** — Dashboard/API path creates, signs, submits, stores, and displays a real Base Sepolia mint transaction
-- 📋 **End-to-end browser testing** — Wallet sign-in, full product lifecycle, mint confirmation, and QR scan verification validated in the browser
-- 📋 **Production smoke test** — GS1 Digital Link resolution and scanner-to-API integration confirmed end-to-end
+- 📋 **Identity registry redeployment** — Deploy the corrected registry on Base Sepolia
+- 📋 **Identity roles** — Register brand identities and trusted issuers on-chain
+- 📋 **On-chain transfer and recall** — Both update the database only today
+- 📋 **Independent contract audit** — Required before any main network deployment
 
 ---
 
@@ -61,8 +59,8 @@ All features shipped across the initial development cycle.
 - ✅ RBAC: ADMIN, BRAND_ADMIN, OPERATOR, VIEWER roles with per-brand data scoping
 - ✅ ERC-1271 Smart Wallet support (Coinbase passkey compatible)
 - ✅ Wallet linking via EIP-191 signature
-- ✅ GDPR: data export (Art. 15) and erasure (Art. 17) endpoints
-- ✅ CSRF protection, rate limiting (per-IP + per-user), and API versioning
+- ✅ Data export (GDPR Art. 15) and erasure (Art. 17) endpoints
+- ✅ CSRF protection, rate limiting per IP address, and API versioning
 
 ### Product Lifecycle
 - ✅ Product registry with GTIN validation (GS1 mod-10 check digit) and 14-digit normalization
@@ -70,7 +68,7 @@ All features shipped across the initial development cycle.
 - ✅ Lifecycle state machine: DRAFT → MINTING → ACTIVE → TRANSFERRED / RECALLED
 - ✅ Optimistic concurrency control for safe concurrent minting
 - ✅ Product recall and ownership transfer
-- ✅ ERC-3643 compliant transfer with five-module compliance check (jurisdiction, sanctions/OFAC, brand authorization, CPO status, service center)
+- ✅ Transfer recorded in the database after five checks (jurisdiction, blocklist, brand authorization, CPO contact, service center); the sanctions blocklist ships empty
 - ✅ Product image upload with cloud storage integration
 - ✅ QR code generation per GS1 Digital Link specification
 - ✅ Bulk CSV import (up to 500 products per batch, with per-row validation and error reporting)
@@ -81,7 +79,7 @@ All features shipped across the initial development cycle.
 - ✅ GS1 Digital Link resolver: `GET /01/:gtin/21/:serial` → JSON-LD Digital Product Passport
 - ✅ `@galileo/shared`: Zod schemas, GTIN validation, DID utilities, GS1 URL encoding, 8 luxury categories
 - ✅ viem chain client configured for Base Sepolia with fallback transport
-- ✅ ERC-3643 Solidity interfaces (Foundry, 722 contract tests)
+- ✅ ERC-3643 Solidity contracts with a Foundry test suite
 
 ### B2B Dashboard
 - ✅ Product list with filtering, sorting, and pagination
@@ -96,10 +94,10 @@ All features shipped across the initial development cycle.
 
 ### Consumer Scanner PWA
 - ✅ QR scanning via native Barcode Detection API (ZXing WASM fallback)
-- ✅ Product authenticity page with full provenance timeline
+- ✅ Public product page with provenance timeline
 - ✅ Material composition display
 - ✅ GS1 Digital Link deep-link routing (`/01/:gtin/21/:serial`)
-- ✅ Offline caching of previously scanned products
+- ✅ Home and scan pages open offline; results always require a connection
 - ✅ Camera guidance UX
 
 ### Observability & Operations
@@ -109,43 +107,38 @@ All features shipped across the initial development cycle.
 - ✅ Webhook system: outbox pattern, HMAC-SHA256 signing, exponential backoff retry
 - ✅ Append-only audit trail with actor anonymization on account deletion
 - ✅ Multi-stage Docker image with health check
-- ✅ CI pipeline (automated typecheck, lint, and test on every push)
+- ✅ CI pipeline (typecheck, lint, and tests on every change to the main branch)
 
 ### Testing
-- ✅ 443 unit/integration tests (API + shared library)
-- ✅ 75 Playwright browser tests (auth, product lifecycle, batch import, wallet sign-in, audit export, transfer compliance, scanner)
+- ✅ Unit and integration tests for the API and the shared library
+- ✅ Playwright browser tests (sign-in, product lifecycle, batch import, wallet sign-in, audit export, transfers, verifier)
 - ✅ Isolated test database environment
 
 ---
 
 ## Phase 2 — Blockchain Live 🔄 In Progress
 
-**Goal:** Real on-chain minting on Base Sepolia. The simulated mint becomes a real ERC-3643 transaction signed and submitted to the chain.
+**Goal:** Every step of the product lifecycle recorded on Base Sepolia, from minting to transfer and recall.
 
 ### Contract Deployment ✅
 - ✅ Deploy ERC-3643 contract set to Base Sepolia
 - ✅ Verify deployment manifest and public contract references
 - ✅ Fund the minting wallet on Base Sepolia
-- ✅ Execute and record a live constructor-path mint
-- ✅ Record public evidence:
-  - Minting wallet: `0xf9e9633D6f23dEa639B64c5A16b5BB22636599B9`
-  - Token: `0x11ef46e76ae5fbd0b14e29ac7b1fd93ad5ea01f9`
-  - Compliance: `0x688e071B5C7C09c7A9aA6fF0fdd204AD8a7a95Ee`
-  - Mint transaction: `0x9cca203f8c3d988ac79bd5ea5c17cfd23a76d0d1393f32e0fb0f82875ccbc026`
+- ✅ Execute and record a first product mint
+- ✅ Minting wallet: `0xf9e9633D6f23dEa639B64c5A16b5BB22636599B9`
+- ✅ Token: `0x11ef46e76ae5fbd0b14e29ac7b1fd93ad5ea01f9`
+- ✅ Compliance: `0x688e071B5C7C09c7A9aA6fF0fdd204AD8a7a95Ee`
+- ✅ Mint transaction: `0x9cca203f8c3d988ac79bd5ea5c17cfd23a76d0d1393f32e0fb0f82875ccbc026`
 
-### Identity Role Administration 🔄
-> Requires controlled operator approval. No private key or mnemonic is documented in Git.
+### Identity Roles 📋
+- 📋 Redeploy `GalileoIdentityRegistry` with the trusted-issuer check
+- 📋 Grant `REGISTRY_ADMIN_ROLE` and `AGENT_ROLE` to the minting wallet
+- 📋 Require a registered brand identity before minting
 
-- 🔄 Grant `REGISTRY_ADMIN_ROLE` on `GalileoTrustedIssuersRegistry` to the minting wallet
-- 🔄 Grant `AGENT_ROLE` on `GalileoIdentityRegistry` to the minting wallet
-- 📋 Re-run the identity infrastructure setup from the minting wallet after the grants land
-- 📋 Confirm API minting can register issuer identity, satisfy compliance checks, and mint without bypasses
-
-### Real Mint Integration 🔄
-- ✅ Prove real `GalileoToken.mint()` execution on Base Sepolia through a live mint transaction
-- 🔄 Replace the remaining simulated dashboard/API path with the full role-gated mint flow
-- 🔄 Enforce Identity Registry verification before mint
-- 🔄 Record real transaction hash, contract address, chain ID, and timestamp on each passport
+### Minting 🔄
+- ✅ The API deploys one compliance contract and one `GalileoToken` per product when a wallet is configured
+- ✅ Transaction hash, contract address, chain, and date stored on each passport
+- 🔄 Unpause new tokens and attach their transfer rules after deployment
 - 📋 Document gas benchmarks for mint, transfer, and recall operations
 
 ### Real Transfer & Recall On-Chain 📋
@@ -153,10 +146,10 @@ All features shipped across the initial development cycle.
 - 📋 Recall endpoint triggers on-chain token freeze or burn
 - 📋 Transaction hashes stored for all on-chain events
 
-### Scanner — On-Chain Verification 📋
-- 📋 Scanner verifies token ownership directly against the chain (not just the database)
-- 📋 Display on-chain provenance: transaction hash, block number, timestamp
-- 📋 Link to the block explorer for each on-chain event
+### Verifier — On-Chain Verification 🔄
+- ✅ Compare identifier, GTIN, serial number, and service status with the contract
+- ✅ Link to the block explorer for the mint transaction and the contract
+- 📋 Show the current token owner read from the chain
 
 ### Webhook Notifications for On-Chain Events 📋
 - 📋 Emit `product.minted`, `product.transferred`, `product.recalled` webhook events with transaction hash
@@ -167,16 +160,16 @@ All features shipped across the initial development cycle.
 - 📋 Transaction pending state (spinner, block confirmation progress)
 - 📋 Block explorer link in product detail after a successful mint
 
-### Developer Tools 📋
-- 📋 **Bridge page** — Bridge testnet ETH to Base Sepolia directly from the protocol website, with no third-party tools required
-- 📋 **Gas estimator** — Preview the cost of minting, transferring, and recalling a product before signing any transaction
-- 📋 **Developer faucet** — Distribute testnet ETH to developers and brands building on Base Sepolia, rate-limited by wallet address
+### Developer Tools 🔄
+- ✅ **Gas estimator** — Preview the cost of minting, transferring, and recalling a product
+- ✅ **Developer faucet** — Testnet ETH for developers on Base Sepolia, rate-limited by wallet and IP address
+- 📋 **Bridge page** — Move testnet ETH to Base Sepolia from the website
 
 ---
 
 ## Phase 3 — Enterprise Ready 💡 Planned
 
-**Goal:** Production-grade multi-tenant SaaS. Multiple brands operate independently with full data isolation.
+**Goal:** Several brands operate independently on one installation with full data isolation.
 
 ### Multi-Tenant Workspace Isolation
 - 💡 Row-level security at the database level per workspace
@@ -217,7 +210,7 @@ All features shipped across the initial development cycle.
 
 ### Token Factory 💡
 - 💡 No-code interface for brands to deploy their own ERC-3643 token contract without writing Solidity
-- 💡 Guided deployment flow using pre-audited templates
+- 💡 Guided deployment flow using audited templates
 
 ### Token Explorer 💡
 - 💡 Public explorer for all Galileo tokens on Base — browse any ERC-3643 token and view its full transfer history
@@ -232,32 +225,11 @@ All features shipped across the initial development cycle.
 
 ---
 
-## Phase 4 — Token Economy 💡 Future
+## Phase 4 — Open Identity 💡 Future
 
-**Gate:** MVP KPIs validated on Base Sepolia with real brand data.
+**Goal:** Public tools to check who issued a passport and which identities the contracts trust.
 
-> Token architecture details: see the Token Architecture section below.
-
-### T1 Token Launch on Base
-- 💡 Deploy T1 utility token (ERC-20, 1B fixed supply, deflationary via buy-back-and-burn)
-- 💡 Gas abstraction via ERC-4337 Paymaster: brands and users pay gas in T1 — no ETH required
-- 💡 Flexible payment: mint and transfer fees accepted in EUR, T1, or LEOX (10% discount with T1)
-
-### LEOX Migration Portal
-- 💡 On-chain migration: LEOX (Ethereum) → T1 (Base) with KYC verification and anti-whale vesting
-- 💡 Bridge interface in the dashboard
-- 💡 LEOX bridged representation on Base
-
-### Staking & Premium Features
-- 💡 Stake T1 to unlock premium API tiers, advanced analytics, and priority support
-- 💡 On-chain discount logic (5–15% depending on staking tier)
-
-### Governance
-- 💡 Multi-sig treasury governed by T1 holders
-- 💡 On-chain voting on protocol evolution
-- 💡 Buy-back-and-burn: quarterly allocation of protocol revenues → purchase T1 on open market → burn
-
-### Identity & Compliance Tooling 💡
+### Identity Tooling 💡
 - 💡 Public interface to verify the ERC-3643 claim status of any wallet address
 - 💡 Self-service KYC/KYB onboarding portal for partners and resellers
 - 💡 Public browser for the Trusted Issuers Registry (TIR), verifiable on-chain
@@ -276,7 +248,6 @@ All features shipped across the initial development cycle.
 - 💡 Coordinated migration from Base Sepolia testnet
 
 ### Multi-Chain Support
-- 💡 Ethereum mainnet bridge for existing token holders
 - 💡 Alternative chain support for lower-gas markets
 - 💡 Cross-chain DPP resolver: resolve a DID regardless of which chain it was issued on
 
@@ -308,7 +279,7 @@ All features shipped across the initial development cycle.
 - 💡 Docker images on GitHub Container Registry
 
 ### Community & Governance
-- 💡 Technical Steering Committee: 3–5 members, max 2 seats per organization (anti-dominance rule)
+- 💡 Technical Steering Committee: 11 seats, max 2 per organization (anti-dominance rule)
 - 💡 Discord server and developer mailing list
 - 💡 Public bug bounty program
 - 💡 Design partner program: 2–3 mid-market luxury brands for the initial pilot
@@ -383,7 +354,7 @@ Galileo Protocol is built on Base — Coinbase's L2 network. The Base ecosystem 
 
 ---
 
-## GDPR Compliance Architecture
+## Personal Data Architecture
 
 > Based on [EDPB Guidelines 02/2025](https://www.edpb.europa.eu/system/files/2025-04/edpb_guidelines_202502_blockchain_en.pdf).
 
@@ -413,47 +384,9 @@ We compute the IPFS CID locally for tamper-evidence but do **not** pin to the IP
 
 ---
 
-## Token Architecture: LEOX + T1
-
-### Current Token State
-
-| Token | Chain | Supply | Status |
-|-------|-------|--------|--------|
-| LEOX | Ethereum (ERC-20) | 150M | Live — MEXC, BitMart, Uniswap |
-| AVIA | Avalanche (ERC-20) | 100M | Live — low liquidity |
-
-### T1 — Tokenizd One
-
-T1 unifies the ecosystem across Galileo (luxury), Kepler (aviation), and Tokenizd (TaaS):
-- **Supply:** 1 billion T1 (fixed supply, deflationary via buy-back-and-burn)
-- **Issuer:** Origin Labs SASU
-- **Chain:** Base L2 (primary) + Ethereum (bridge for LEOX migration)
-- **Classification:** Utility token (not EMT, not ART under MiCA)
-
-### Coexistence Model
-
-```
-Now        LEOX lives on Ethereum; Galileo contracts on Base (pre-mainnet)
-Phase 2    Real ERC-3643 contracts on Base Sepolia; real on-chain minting
-Phase 4    T1 launches on Base; LEOX → T1 migration portal opens
-Maturity   T1 is the primary utility token; LEOX holders can still migrate
-```
-
-### T1 Utility in Galileo
-
-| Action | Accepted Payment | T1 Benefit |
-|--------|-----------------|------------|
-| Mint a product DPP | EUR, T1, or LEOX | 10% discount with T1 |
-| Transfer ownership | EUR, T1, or LEOX | 5% discount with T1 |
-| Gas fees | T1 or LEOX (via Paymaster) | No ETH needed; 5–15% discount |
-| Premium API access | Stake T1 | Unlock advanced tiers |
-| Governance votes | Hold T1 | Vote on protocol evolution |
-
----
-
 ## Architectural Constraints
 
-These decisions are locked. Changing them would require a governance vote.
+Changes to these constraints go through the RFC process.
 
 | # | Constraint | Rationale |
 |---|-----------|-----------|
@@ -461,6 +394,5 @@ These decisions are locked. Changing them would require a governance vote.
 | 2 | **Foundry only** (not Hardhat) | One toolchain, one source of truth |
 | 3 | **Dedicated API server** (not framework route handlers) | Multi-tenant B2B with webhooks and background jobs requires a standalone server |
 | 4 | **GTIN/serial identifiers** | DID format `did:galileo:01:{gtin}:21:{serial}` — GS1-native from day one |
-| 5 | **T1/LEOX gated behind pilot** | Phase 4 only after MVP KPIs validated with real brand data |
-| 6 | **PostgreSQL only** | No alternative databases or ORMs |
-| 7 | **httpOnly cookies for auth** | No localStorage token storage, ever |
+| 5 | **PostgreSQL only** | No alternative databases or ORMs |
+| 6 | **httpOnly cookies for auth** | No localStorage token storage, ever |

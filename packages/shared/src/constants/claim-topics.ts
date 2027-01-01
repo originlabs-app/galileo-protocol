@@ -74,7 +74,7 @@ export const KYC_APAC_SG = {
 // ─── Luxury-Specific Topics ─────────────────────────────────────────────────
 
 export const AUTHORIZED_RETAILER = {
-  namespace: "galileoprotocol.io.authorized_retailer",
+  namespace: "galileo.luxury.authorized_retailer",
   topicId:
     "0xfc1ed2540d1f8160d9b67d6e66b3e918d6029031f419be09f5e5865c2a74c75a",
   description: "Authorized retailer certification",
@@ -83,7 +83,7 @@ export const AUTHORIZED_RETAILER = {
 } as const;
 
 export const SERVICE_CENTER = {
-  namespace: "galileoprotocol.io.service_center",
+  namespace: "galileo.luxury.service_center",
   topicId:
     "0x10830870ec631edcb6878ba73b73764c94401f5fd6d4b09e57afb7b1ac948ff2",
   description: "Authorized service center certification",
@@ -92,7 +92,7 @@ export const SERVICE_CENTER = {
 } as const;
 
 export const AUTHENTICATOR = {
-  namespace: "galileoprotocol.io.authenticator",
+  namespace: "galileo.luxury.authenticator",
   topicId:
     "0xda684ab89dbe929e1da9afb6a82d42762bb88db87f85e2041b5a2867ec6a6767",
   description: "Third-party authenticator certification",
@@ -101,7 +101,7 @@ export const AUTHENTICATOR = {
 } as const;
 
 export const AUCTION_HOUSE = {
-  namespace: "galileoprotocol.io.auction_house",
+  namespace: "galileo.luxury.auction_house",
   topicId:
     "0x4c471013436dbf8b498b1c5c007748f97d055151ff587e3c94de8738376aaf7d",
   description: "Authorized auction house certification",

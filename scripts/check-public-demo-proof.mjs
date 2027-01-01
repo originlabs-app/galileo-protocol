@@ -292,12 +292,17 @@ try {
     id: resolverPayload?.["@id"] ?? null,
     name: resolverPayload?.name ?? null,
     status: resolverPayload?.status ?? null,
+    blockchainVerified: resolverPayload?.blockchain?.verified ?? null,
     chainId: resolverPayload?.passport?.chainId ?? null,
     txHash,
   };
 
   if (resolverPayload?.status !== "verified") {
     fail(`Resolver status expected verified, got ${String(resolverPayload?.status)}.`);
+  }
+
+  if (resolverPayload?.blockchain?.verified !== true) {
+    fail("Resolver blockchain.verified must be true: the contract does not carry this product.");
   }
 
   if (resolverPayload?.passport?.chainId !== BASE_SEPOLIA_CHAIN_ID) {

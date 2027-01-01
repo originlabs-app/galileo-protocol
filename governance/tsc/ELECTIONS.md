@@ -4,11 +4,13 @@
 **Last Updated:** 2026-01-30
 **Authority:** [CHARTER.md](../CHARTER.md) Section 4
 
+> **Status:** These procedures apply once the Charter is ratified. No TSC election has been recorded in this repository.
+
 ---
 
 ## 1. Election Schedule
 
-The TSC conducts annual elections for elected seats to ensure orderly transitions and continuity of governance.
+The TSC will conduct annual elections for elected seats to ensure orderly transitions and continuity of governance.
 
 ### 1.1 Annual Cycle
 

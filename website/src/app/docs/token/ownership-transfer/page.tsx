@@ -12,21 +12,31 @@ export default function OwnershipTransferPage() {
 
       <p>
         Transferring a Galileo token represents a real-world ownership change.
-        The process ensures regulatory compliance while maintaining an immutable
-        audit trail.
+        The contract checks the recipient and the transfer rules, then emits
+        events that stay on the chain.
       </p>
 
-      <h2>8-Step Validation</h2>
-      <p>Every transfer passes through this validation sequence:</p>
+      <p>
+        <strong>Current state:</strong> the contracts described here are
+        deployed on a public test network (Base Sepolia) and have not been
+        independently audited. A transfer made through the Galileo API changes
+        the record in the API database only; it does not call the contract yet.
+      </p>
+
+      <h2>Validation Sequence</h2>
+      <p>
+        <code>transfer()</code> and <code>transferWithReason()</code> pass through this sequence:
+      </p>
       <ol>
-        <li><strong>Token Pause Check</strong> — <code>token.paused() == false</code></li>
-        <li><strong>Sender Freeze Check</strong> — <code>token.isFrozen(from) == false</code></li>
-        <li><strong>Receiver Freeze Check</strong> — <code>token.isFrozen(to) == false</code></li>
-        <li><strong>Sender Balance Check</strong> — Unfrozen balance sufficient</li>
-        <li><strong>Identity Registry</strong> — <code>identityRegistry.isVerified(to) == true</code></li>
-        <li><strong>Compliance Modules</strong> — All modules approve via <code>compliance.canTransfer()</code></li>
-        <li><strong>Execute Transfer</strong> — Balances updated, <code>Transfer</code> emitted</li>
-        <li><strong>Post-Transfer</strong> — <code>compliance.transferred()</code> notifies modules</li>
+        <li><strong>Token Pause Check</strong>: <code>token.paused() == false</code></li>
+        <li><strong>Sender Freeze Check</strong>: <code>token.isFrozen(from) == false</code></li>
+        <li><strong>Receiver Freeze Check</strong>: <code>token.isFrozen(to) == false</code></li>
+        <li><strong>Decommission Check</strong>: <code>token.isDecommissioned() == false</code></li>
+        <li><strong>Sender Balance Check</strong>: Unfrozen balance sufficient</li>
+        <li><strong>Identity Registry</strong>: <code>identityRegistry.isVerified(to) == true</code></li>
+        <li><strong>Compliance Modules</strong>: Every module attached to the token approves via <code>compliance.canTransfer()</code></li>
+        <li><strong>Execute Transfer</strong>: Balances updated, <code>Transfer</code> emitted</li>
+        <li><strong>Post-Transfer</strong>: <code>compliance.transferred()</code> notifies modules</li>
       </ol>
 
       <h2>Transfer Types</h2>
@@ -39,7 +49,10 @@ export default function OwnershipTransferPage() {
 
       <h3>Transfer with Reason</h3>
       <p>
-        Transfer with reason code for audit trail:
+        Transfer with a reason code recorded in the event. The contract accepts
+        seven codes (<code>SALE</code>, <code>GIFT</code>, <code>INHERITANCE</code>,{' '}
+        <code>WARRANTY_CLAIM</code>, <code>SERVICE_TRANSFER</code>, <code>AUCTION</code>,{' '}
+        <code>LOAN</code>) and rejects any other value:
       </p>
       <pre><code>{`function transferWithReason(
     address to,
@@ -48,34 +61,34 @@ export default function OwnershipTransferPage() {
     string calldata reasonDescription
 ) external returns (bool);
 
-// Example usage
+// Fictional example
 token.transferWithReason(
     buyerAddress,
     1,
-    keccak256("SECONDARY_SALE"),
-    "Private sale via Vestiaire Collective #ORD-12345"
+    keccak256("SALE"),
+    "Private sale via Example Marketplace #ORD-12345"
 );`}</code></pre>
 
       <h3>Forced Transfer</h3>
       <p>
-        Admin transfer for legal enforcement (requires Agent role):
+        Transfer made by an address with the Agent role. The recipient must still
+        pass the identity and compliance checks:
       </p>
       <pre><code>{`function forcedTransfer(
     address from,
     address to,
-    uint256 amount,
-    bytes data
-) external;`}</code></pre>
+    uint256 amount
+) external returns (bool);`}</code></pre>
 
       <h3>Recovery Transfer</h3>
       <p>
-        Recover token to new wallet (requires Agent role + multi-sig):
+        Move the token to a new wallet of the same identity (requires the Agent role):
       </p>
       <pre><code>{`function recoveryAddress(
     address lostWallet,
     address newWallet,
     address investorOnchainID
-) external;`}</code></pre>
+) external returns (bool);`}</code></pre>
 
       <h2>Events</h2>
       <pre><code>{`// Standard ERC-20 transfer
@@ -90,20 +103,12 @@ event TransferWithReason(
     address indexed from,
     address indexed to,
     uint256 amount,
-    bytes32 reasonCode,
+    bytes32 indexed reasonCode,
     string reasonDescription
 );
 
-// Forced transfer by agent
-event ForcedTransfer(
-    address indexed from,
-    address indexed to,
-    uint256 amount,
-    address indexed initiatingAgent
-);
-
 // Recovery transfer
-event RecoveryCompleted(
+event RecoverySuccess(
     address indexed lostWallet,
     address indexed newWallet,
     address indexed investorOnchainID
@@ -111,7 +116,8 @@ event RecoveryCompleted(
 
       <h2>Off-Chain Sync</h2>
       <p>
-        After on-chain transfer completes:
+        The specification describes these steps after an on-chain transfer. They
+        are not implemented yet:
       </p>
       <ol>
         <li>Transfer event indexed by event listener</li>
@@ -120,21 +126,22 @@ event RecoveryCompleted(
         <li>Previous owner&apos;s access revoked (configurable)</li>
       </ol>
 
-      <h2>Error Codes</h2>
+      <h2>Errors</h2>
+      <p>
+        <code>InvalidReasonCode</code> is a custom error. The other checks revert
+        with a text message:
+      </p>
       <table>
         <thead>
           <tr><th>Error</th><th>Meaning</th></tr>
         </thead>
         <tbody>
-          <tr><td>TokenPaused</td><td>Token globally paused</td></tr>
-          <tr><td>SenderFrozen</td><td>Sender address is frozen</td></tr>
-          <tr><td>ReceiverFrozen</td><td>Receiver address is frozen</td></tr>
-          <tr><td>InsufficientUnfrozenBalance</td><td>Partial freeze blocks amount</td></tr>
-          <tr><td>ReceiverNotVerified</td><td>Receiver not in Identity Registry</td></tr>
-          <tr><td>TransferNotCompliant</td><td>Compliance module rejected</td></tr>
-          <tr><td>CPORequired</td><td>CPO certification missing for resale</td></tr>
-          <tr><td>JurisdictionBlocked</td><td>Receiver country restricted</td></tr>
-          <tr><td>SanctionedAddress</td><td>Party on sanctions list</td></tr>
+          <tr><td>InvalidReasonCode(bytes32)</td><td>Reason code is not one of the seven accepted codes</td></tr>
+          <tr><td>Pausable: paused</td><td>Token is paused</td></tr>
+          <tr><td>wallet is frozen</td><td>Sender or recipient address is frozen</td></tr>
+          <tr><td>Token decommissioned</td><td>Product has been retired</td></tr>
+          <tr><td>Insufficient Balance</td><td>Unfrozen balance is too low</td></tr>
+          <tr><td>Transfer not possible</td><td>Recipient not verified, or a compliance module refused</td></tr>
         </tbody>
       </table>
     </>

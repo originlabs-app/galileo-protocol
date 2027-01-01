@@ -5,9 +5,11 @@
 
 ---
 
-## 1. Current Composition
+## 1. Composition
 
-The TSC consists of eleven (11) voting members as defined in [CHARTER.md](../CHARTER.md) Section 4.1.
+> **Current status:** No TSC seat is filled. All eleven seats are vacant, and no Chair has been elected. See [Section 3](#3-current-members).
+
+The Charter provides for a TSC of eleven (11) voting members, as defined in [CHARTER.md](../CHARTER.md) Section 4.1.
 
 | Seats | Type | Selection Method | Term Length |
 |-------|------|------------------|-------------|

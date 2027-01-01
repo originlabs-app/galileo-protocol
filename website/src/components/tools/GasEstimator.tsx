@@ -19,7 +19,7 @@ const OPERATIONS = [
   {
     id: 'token-transfer',
     label: 'Token Transfer',
-    description: 'ERC-3643 compliant transfer with on-chain identity verification',
+    description: 'ERC-3643 transfer with on-chain identity verification',
     steps: [
       { name: 'Transfer', gasUnits: 150_000 },
     ],
@@ -101,7 +101,9 @@ export function GasEstimator() {
   }, []);
 
   useEffect(() => {
-    fetchData();
+    void (async () => {
+      await fetchData();
+    })();
     const interval = setInterval(fetchData, REFRESH_INTERVAL_MS);
     return () => clearInterval(interval);
   }, [fetchData]);

@@ -4,11 +4,13 @@
 **Effective Date:** Upon Charter Ratification
 **Last Updated:** 2026-01-30
 
+> **Status:** This document is a draft. The Charter has not been ratified, so the tiers, dues, badges and benefits below are not in effect. No certification program is in operation.
+
 ---
 
 ## 1. Overview
 
-The Galileo Luxury Standard operates a three-tier membership structure designed to enable participation from organizations of all sizes, from global luxury conglomerates to independent artisan ateliers.
+The Galileo Luxury Standard plans a three-tier membership structure designed to enable participation from organizations of all sizes, from global luxury conglomerates to independent artisan ateliers.
 
 ### Core Principles
 
@@ -23,7 +25,7 @@ The Galileo Luxury Standard operates a three-tier membership structure designed 
 |------|------|-------------------|-----------------|
 | Observer | Free | Participate, no vote | Startups, researchers, evaluators |
 | Member | Scaled dues | Full voting rights | Committed adopters |
-| Founding Partner | Closed | Enhanced (transitional) | Launch participants only |
+| Founding Partner | Founding contribution | Enhanced (transitional) | Launch participants only |
 
 ---
 
@@ -133,17 +135,15 @@ An organization's Member status does not automatically confer Active Contributor
 
 ## 4. Founding Partner Tier
 
-**Status: CLOSED**
+**Status: closes at Charter ratification**
 
-> **Important:** The Founding Partner enrollment window closed at Charter ratification. No new Founding Partners may be admitted. This section documents historical privileges for existing Founding Partners only.
+> **Important:** The Founding Partner enrollment window closes when the Charter is ratified. After that date, no new Founding Partner may be admitted. This repository lists no Founding Partner.
 
 ### 4.1 Purpose
 
-Founding Partners are organizations that made significant commitments during the Standard's formation, providing the foundation for neutral governance and initial specification development.
+Founding Partners are organizations that make significant commitments during the Standard's formation, providing the foundation for neutral governance and initial specification development.
 
-### 4.2 Original Enrollment Requirements
-
-(For historical reference only)
+### 4.2 Enrollment Requirements
 
 - **Personnel Commitment:** Minimum 0.5 FTE dedicated to TSC participation
 - **Financial Contribution:** Founding contribution per Membership Agreement
@@ -153,7 +153,7 @@ Founding Partners are organizations that made significant commitments during the
 
 ### 4.3 Founding Partner Rights
 
-Existing Founding Partners retain all Member rights plus:
+Founding Partners have all Member rights plus:
 
 | Right | Duration | Description |
 |-------|----------|-------------|
@@ -174,15 +174,15 @@ Founding Partner privileges are time-limited to prevent permanent two-class hier
 
 After privilege sunset, Founding Partners retain full Member status and rights.
 
-### 4.5 Why the Window is Closed
+### 4.5 Why the Window Closes
 
-The closed enrollment window:
+Closing the enrollment window:
 - Prevents late-entry privilege seeking
-- Ensures governance legitimacy (founders took genuine risk)
+- Supports governance legitimacy
 - Avoids permanent elite class
 - Maintains meritocratic principles
 
-Organizations seeking participation should apply as Members. The Member tier provides full governance participation rights.
+After ratification, organizations seeking participation should apply as Members. The Member tier provides full governance participation rights.
 
 ---
 

@@ -1,7 +1,7 @@
 # ERC-3643 Infrastructure — Base Sepolia Deployment
 
-Deployed **2026-03-21**. Chain: **Base Sepolia** (chain ID `84532`).
-Deployer: `0xA46a59EcD84486f31Bc54A4D9d5C8241Aa998c2e`
+Deployed **2026-05-04**. Chain: **Base Sepolia** (chain ID `84532`).
+Deployer: `0x313e107daA12c7c1867a7002744EaC15B2109D42`
 
 Source of truth: [`contracts/deployments/base-sepolia.json`](contracts/deployments/base-sepolia.json)
 Minting service: [`apps/api/src/services/blockchain/`](apps/api/src/services/blockchain/)
@@ -12,18 +12,26 @@ Minting service: [`apps/api/src/services/blockchain/`](apps/api/src/services/blo
 
 | Contract | Address | Explorer |
 |----------|---------|---------|
-| GalileoAccessControl | `0xbDC20FA6469fDE0200d8c87CE883D2DE3cAceeE1` | [view](https://sepolia.basescan.org/address/0xbDC20FA6469fDE0200d8c87CE883D2DE3cAceeE1) |
-| GalileoClaimTopicsRegistry | `0x5d3d76fcFB1927853e5B7b6B6671fDe749eA41E1` | [view](https://sepolia.basescan.org/address/0x5d3d76fcFB1927853e5B7b6B6671fDe749eA41E1) |
-| GalileoTrustedIssuersRegistry | `0x78833255f0c85bB17ee317b9Af3AD39c1173E348` | [view](https://sepolia.basescan.org/address/0x78833255f0c85bB17ee317b9Af3AD39c1173E348) |
-| GalileoIdentityRegistryStorage | `0x516cD7a94d402c0bc265057939f2b5eb64e1865D` | [view](https://sepolia.basescan.org/address/0x516cD7a94d402c0bc265057939f2b5eb64e1865D) |
-| GalileoIdentityRegistry | `0x04B0318E368C187F9d10681fDDBBBFBC7C6b82B3` | [view](https://sepolia.basescan.org/address/0x04B0318E368C187F9d10681fDDBBBFBC7C6b82B3) |
-| GalileoCompliance | `0x4Ae2336E70fc9765Ea0438Ae9563E204B0dF8D18` | [view](https://sepolia.basescan.org/address/0x4Ae2336E70fc9765Ea0438Ae9563E204B0dF8D18) |
-| BrandAuthorizationModule | `0x83aA36D6c518151E37bC84732ED424B5bC31B888` | [view](https://sepolia.basescan.org/address/0x83aA36D6c518151E37bC84732ED424B5bC31B888) |
-| CPOCertificationModule | `0xC91Ecdf36097D8F5E50B208550a85B0434984bd0` | [view](https://sepolia.basescan.org/address/0xC91Ecdf36097D8F5E50B208550a85B0434984bd0) |
-| JurisdictionModule | `0xB8e3E1de072b231494177f9e456128F8D8F86aa6` | [view](https://sepolia.basescan.org/address/0xB8e3E1de072b231494177f9e456128F8D8F86aa6) |
-| SanctionsModule | `0xB7fBf8F21A92E8fFc9D4Ec69999d06B6357f5127` | [view](https://sepolia.basescan.org/address/0xB7fBf8F21A92E8fFc9D4Ec69999d06B6357f5127) |
-| ServiceCenterModule | `0xa7859F1724c3b40AF6Fd9292ca0233eb7e88e936` | [view](https://sepolia.basescan.org/address/0xa7859F1724c3b40AF6Fd9292ca0233eb7e88e936) |
+| GalileoAccessControl | `0xd460785a19c68251b4a7823107db2595a7e95d6d` | [view](https://sepolia.basescan.org/address/0xd460785a19c68251b4a7823107db2595a7e95d6d) |
+| GalileoClaimTopicsRegistry | `0x819ea517923541c23d1b564dd52da84f0376eba2` | [view](https://sepolia.basescan.org/address/0x819ea517923541c23d1b564dd52da84f0376eba2) |
+| GalileoTrustedIssuersRegistry | `0xe29c4be15b77ca9c4a77fb316106cc29b337c07c` | [view](https://sepolia.basescan.org/address/0xe29c4be15b77ca9c4a77fb316106cc29b337c07c) |
+| GalileoIdentityRegistryStorage | `0xf0c89aa8dc11cb91be9ba0531f7f66445003e468` | [view](https://sepolia.basescan.org/address/0xf0c89aa8dc11cb91be9ba0531f7f66445003e468) |
+| GalileoIdentityRegistry | `0x98eab0e9a3af0c5952ee55bb4b8ba78b3b114bc2` | [view](https://sepolia.basescan.org/address/0x98eab0e9a3af0c5952ee55bb4b8ba78b3b114bc2) |
+| GalileoCompliance | `0xdf8b39f4105c5217280186104b588c1f0a08da62` | [view](https://sepolia.basescan.org/address/0xdf8b39f4105c5217280186104b588c1f0a08da62) |
+| BrandAuthorizationModule | `0x29794bbe41b81f3a92428fcff474bf2b4bfedd33` | [view](https://sepolia.basescan.org/address/0x29794bbe41b81f3a92428fcff474bf2b4bfedd33) |
+| CPOCertificationModule | `0x34a64a3f4f7c7b442c0476a2053522a585487984` | [view](https://sepolia.basescan.org/address/0x34a64a3f4f7c7b442c0476a2053522a585487984) |
+| JurisdictionModule | `0x02c1ba96f09942290153065aae4f2af499c94d89` | [view](https://sepolia.basescan.org/address/0x02c1ba96f09942290153065aae4f2af499c94d89) |
+| SanctionsModule | `0x563de2eb3c414cd981f966a5a34b9f3a8131de24` | [view](https://sepolia.basescan.org/address/0x563de2eb3c414cd981f966a5a34b9f3a8131de24) |
+| ServiceCenterModule | `0x38a32b7b2d7310ff94c688eb00e21410007fa3d0` | [view](https://sepolia.basescan.org/address/0x38a32b7b2d7310ff94c688eb00e21410007fa3d0) |
 | GalileoToken (example) | `0x0Eb8764115147Cea9299815ba18bc4724925Afcd` | [view](https://sepolia.basescan.org/address/0x0Eb8764115147Cea9299815ba18bc4724925Afcd) |
+
+> This set replaced a first deployment of 2026-03-21, which the example token and the May 2026 mint still reference.
+> Both deployed versions of GalileoIdentityRegistry predate the trusted-issuer check added on 2027-01-01 in
+> [`GalileoIdentityRegistry.sol`](contracts/src/identity/GalileoIdentityRegistry.sol), and accept consent from a suspended
+> issuer. Both deployed versions of GalileoAccessControl predate the same check in
+> [`GalileoAccessControl.sol`](contracts/src/infrastructure/GalileoAccessControl.sol): they accept a role claim from any
+> issuer. They hold test data only, and both contracts must be redeployed before any real identity claim or role relies
+> on them.
 
 > The example token is a pilot deployment. Production tokens are deployed per-product by the minting service — each product gets its own `GalileoToken` contract. The infrastructure addresses above are canonical and shared across all tokens.
 
@@ -47,7 +55,7 @@ The faucet lets developers request free Base Sepolia ETH to pay for gas when min
 | Status endpoint | `GET /api/v1/faucet/status` |
 | Public page | `/tools/faucet` (website) |
 | Drip amount | 0.001 ETH per request |
-| Rate limit | 1 request per wallet per 24h |
+| Rate limit | Per 24h: 1 request per wallet, 3 per IP address, 50 in total |
 | Faucet wallet | `0xA46a59EcD84486f31Bc54A4D9d5C8241Aa998c2e` |
 
 ### Monitoring
@@ -83,7 +91,7 @@ Set `FAUCET_ENABLED=false` in `apps/api/.env` and restart the API to disable wit
 
 ## Post-Deployment TODOs
 
-These steps are required before the first product can be minted end-to-end:
+These steps remain before products can be transferred on-chain:
 
 - [ ] **Add trusted issuer** — register Galileo's issuer DID in `GalileoTrustedIssuersRegistry` so identity claims are accepted
 - [ ] **Register brand identities** — each brand deploying products must have an on-chain identity in `GalileoIdentityRegistry`
@@ -96,15 +104,14 @@ These steps are required before the first product can be minted end-to-end:
 
 ### Mint a product token (API)
 
-The minting service at `apps/api/src/services/blockchain/` handles the full lifecycle:
+Create a product, then mint it as a brand administrator:
 
-```ts
-// Deploy a new product token
-await mintingService.deployProductToken({ gtin, serial, brandId });
-
-// Issue DPP to consumer wallet
-await mintingService.issueToken({ tokenAddress, recipientAddress });
+```http
+POST /products/:id/mint
 ```
+
+The service in `apps/api/src/services/blockchain/` deploys one compliance contract and one `GalileoToken` for the
+product, then stores the contract address and the transaction hash on its passport.
 
 Configuration is read from `contracts/deployments/base-sepolia.json` at startup — no hardcoded addresses in application code.
 The API minting service embeds the compiled `GalileoCompliance` and
@@ -146,7 +153,3 @@ and the RPC points to Base Sepolia:
 ```bash
 node scripts/check-base-sepolia-readiness.mjs
 ```
-
-Identity registry role administration is intentionally kept outside public
-documentation. Operators should use the internal runbook and secret manager for
-custody, approvals, and one-time role grants.

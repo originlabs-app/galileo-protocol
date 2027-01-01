@@ -7,6 +7,7 @@ vi.mock("../src/services/blockchain/client.js", () => ({
 }));
 
 import { buildApp } from "../src/server.js";
+import { _clearFaucetDrips } from "../src/routes/faucet.js";
 import {
   getPublicClient,
   getWalletClient,
@@ -49,6 +50,7 @@ describe("Faucet routes", () => {
     vi.mocked(getWalletClient).mockReset();
     vi.mocked(getPublicClient).mockReset();
     delete process.env.FAUCET_ENABLED;
+    _clearFaucetDrips();
   });
 
   afterEach(async () => {
@@ -69,6 +71,16 @@ describe("Faucet routes", () => {
     await app.ready();
     return app;
   }
+
+  const addressOf = (i: number) => `0x${String(i).padStart(40, "a")}`;
+
+  const drip = (server: FastifyInstance, address: string, ip = "10.0.0.1") =>
+    server.inject({
+      method: "POST",
+      url: "/faucet/drip",
+      remoteAddress: ip,
+      payload: { address },
+    });
 
   it("returns faucet status when wallet and balance are configured", async () => {
     vi.mocked(getWalletClient).mockReturnValue(mockWalletClient() as never);
@@ -139,6 +151,72 @@ describe("Faucet routes", () => {
       success: false,
       error: { code: "RATE_LIMITED" },
     });
+  });
+
+  it("sends once when the same address asks twice at the same time", async () => {
+    const walletClient = mockWalletClient();
+    walletClient.sendTransaction.mockImplementation(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      return TX_HASH;
+    });
+    vi.mocked(getWalletClient).mockReturnValue(walletClient as never);
+    vi.mocked(getPublicClient).mockReturnValue(mockPublicClient() as never);
+    const server = await startApp();
+
+    const responses = await Promise.all(
+      [1, 2].map(() => drip(server, addressOf(1))),
+    );
+
+    expect(responses.map((r) => r.statusCode).sort()).toEqual([200, 429]);
+    expect(walletClient.sendTransaction).toHaveBeenCalledOnce();
+  });
+
+  it("limits drips per IP when the address changes", async () => {
+    vi.mocked(getWalletClient).mockReturnValue(mockWalletClient() as never);
+    vi.mocked(getPublicClient).mockReturnValue(mockPublicClient() as never);
+    const server = await startApp();
+
+    const statuses: number[] = [];
+    for (let i = 0; i < 4; i++) {
+      statuses.push((await drip(server, addressOf(i))).statusCode);
+    }
+
+    expect(statuses).toEqual([200, 200, 200, 429]);
+    expect((await drip(server, addressOf(9), "10.0.0.2")).statusCode).toBe(200);
+  });
+
+  it("stops at the daily cap whatever the address and IP", async () => {
+    const walletClient = mockWalletClient();
+    vi.mocked(getWalletClient).mockReturnValue(walletClient as never);
+    vi.mocked(getPublicClient).mockReturnValue(mockPublicClient() as never);
+    const server = await startApp();
+
+    for (let i = 0; i < 50; i++) {
+      const res = await drip(server, addressOf(i), `10.0.1.${i}`);
+      expect(res.statusCode).toBe(200);
+    }
+    const over = await drip(server, addressOf(50), "10.0.1.50");
+
+    expect(over.statusCode).toBe(429);
+    expect(over.json().error.code).toBe("DAILY_LIMIT_REACHED");
+    expect(walletClient.sendTransaction).toHaveBeenCalledTimes(50);
+    const status = await server.inject({ method: "GET", url: "/faucet/status" });
+    expect(status.json().data.active).toBe(false);
+  });
+
+  it("gives the quota back when the transaction fails", async () => {
+    const walletClient = mockWalletClient();
+    walletClient.sendTransaction.mockRejectedValueOnce(
+      new Error("HTTP request failed. URL: https://rpc.example/v2/api-key"),
+    );
+    vi.mocked(getWalletClient).mockReturnValue(walletClient as never);
+    vi.mocked(getPublicClient).mockReturnValue(mockPublicClient() as never);
+    const server = await startApp();
+
+    const failed = await drip(server, addressOf(1));
+    expect(failed.statusCode).toBe(502);
+    expect(failed.body).not.toContain("api-key");
+    expect((await drip(server, addressOf(1))).statusCode).toBe(200);
   });
 
   it("returns 503 when the faucet wallet is not configured", async () => {

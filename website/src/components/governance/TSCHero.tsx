@@ -73,7 +73,7 @@ export function TSCHero() {
                 />
               </svg>
               <span className="text-sm font-medium text-[var(--cyan-primary)]">
-                11 Voting Members
+                Proposed structure, no seat filled yet
               </span>
             </div>
           </div>
@@ -83,12 +83,13 @@ export function TSCHero() {
             className="text-lg md:text-xl text-[var(--platinum-dim)] max-w-2xl mx-auto leading-relaxed opacity-0 translate-y-[20px] animate-[fadeUp_0.5s_var(--ease-reveal)_forwards] motion-reduce:opacity-100 motion-reduce:translate-y-0 motion-reduce:animate-none"
             style={{ animationDelay: `${subheadDelay + 80}ms` }}
           >
-            The meritocratic council that holds final authority over
+            The draft charter proposes an 11-seat council with final authority
+            over
             <span className="italic-accent text-[var(--platinum)]">
               {" "}
               technical decisions
             </span>
-            .
+            . Until it is formed, project maintainers decide.
           </p>
         </div>
       </div>

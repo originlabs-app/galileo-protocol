@@ -5,7 +5,7 @@
 - **Database**: PostgreSQL 16+
 - **ORM**: Prisma 7 (`apps/api/prisma/schema.prisma`)
 - **Client generated to**: `apps/api/src/generated/prisma` (non-default path)
-- **Migrations**: `prisma db push` for dev (schema-first), `prisma migrate` for production-safe migrations
+- **Schema changes**: `prisma db push` (schema-first). The repository contains no migration files
 - **Test DB**: `galileo_test` (isolated via `DATABASE_URL_TEST` env var)
 
 ## Schema
@@ -40,7 +40,7 @@ Indexes: `email`, `brandId`
 | `id` | String (cuid) | PK |
 | `name` | String | |
 | `slug` | String | UNIQUE |
-| `did` | String | UNIQUE — `did:galileo:{slug}` format |
+| `did` | String | UNIQUE, for example `did:galileo:brand:{slug}` |
 
 Index: `slug`
 
@@ -48,9 +48,9 @@ Index: `slug`
 | Column | Type | Notes |
 |--------|------|-------|
 | `id` | String (cuid) | PK |
-| `gtin` | String | 14-digit with check digit |
-| `serialNumber` | String | max 100 chars |
-| `did` | String | UNIQUE — `did:galileo:{gtin}:{serial}` |
+| `gtin` | String | GTIN-13 or GTIN-14 with check digit, stored as entered |
+| `serialNumber` | String | 1-20 chars: letters, digits, `-` and `.` |
+| `did` | String | UNIQUE, `did:galileo:01:{gtin}:21:{serial}` |
 | `name` | String | max 255 chars |
 | `description` | String? | max 2000 chars |
 | `category` | String | 8 luxury categories (enum validated in Zod) |
@@ -89,11 +89,11 @@ Append-only compliance trail.
 
 | Column | Type | Notes |
 |--------|------|-------|
-| `actor` | String? | User ID (sanitized on GDPR erasure) |
+| `actor` | String? | User ID, set to null on account erasure |
 | `action` | String | e.g. `product.mint`, `user.login` |
 | `resource` | String | e.g. `product`, `user` |
 | `resourceId` | String? | |
-| `metadata` | Json | PII-free structured data |
+| `metadata` | Json | Structured data, with password, token and email fields redacted |
 | `ip` | String? | |
 | `createdAt` | DateTime | |
 
@@ -102,13 +102,13 @@ Indexes: `actor`, `resource`, `createdAt`
 ## Migrations
 
 ```bash
-# Dev: push schema changes directly (no migration files)
+# Push schema changes directly (no migration files)
 pnpm db:push
 
 # After schema change, regenerate Prisma client
 pnpm --filter @galileo/api exec prisma generate
 
-# Prod: create migration file first, review, then apply
+# Before a production database holds data that must be preserved, create and review migration files
 pnpm --filter @galileo/api exec prisma migrate dev --name "description"
 ```
 

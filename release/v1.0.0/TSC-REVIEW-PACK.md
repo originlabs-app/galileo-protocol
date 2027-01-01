@@ -1,80 +1,78 @@
 # TSC Review Pack — Galileo Luxury Standard v1.0.0
 
 **Prepared:** 2026-05-05
-**For:** Technical Steering Committee Ratification
-**Classification:** Internal Review
+**For:** Technical Steering Committee, once constituted
+**Status:** Template, not submitted to a vote
+
+> No ratification has taken place. All eleven TSC seats are vacant ([MEMBERS.md](../../governance/tsc/MEMBERS.md)), and the Charter is a draft.
 
 ---
 
-## Executive Summary
+## Summary
 
-The Galileo Luxury Standard v1.0.0 specification is complete and ready for TSC ratification. This standard establishes an open, interoperable protocol for luxury product traceability on blockchain, designed to protect brand heritage and human craftsmanship.
+This document lists the content of the Galileo Luxury Standard v1.0.0 draft specifications, to support a future review by the TSC. The standard describes an open, interoperable protocol for luxury product traceability on blockchain.
 
 ### Core Value
 
-> *Protéger le patrimoine des marques et le savoir-faire humain en établissant un langage commun interopérable*
+> *Protect brand heritage and human craftsmanship through a common interoperable language.*
 
-### Delivery Metrics
+### Standards Used
 
-| Metric | Value |
-|--------|-------|
-| Total phases | 8/8 complete |
-| Total plans executed | 24 |
-| Requirements satisfied | 38/38 |
-| Specification lines | ~40,200 |
-| Total execution time | 123 min (~2h) |
+The specifications are designed against the following standards. No independent conformance assessment has been carried out.
 
-### Standards Compliance
-
-| Standard | Version | Status |
+| Standard | Version | Use |
 |----------|---------|--------|
-| W3C DID Core | v1.0 | ✓ Conformant |
-| ERC-3643 (T-REX) | v4.1.3 | ✓ Extended |
-| GS1 Digital Link | 1.6.0 | ✓ Conformant |
-| GS1 Resolver | 1.2.0 | ✓ Conformant |
-| EPCIS | 2.0 | ✓ Aligned |
-| W3C VC | 2.0 | ✓ Conformant |
+| W3C DID Core | v1.0 | Basis of the DID method |
+| ERC-3643 (T-REX) | v4.1.3 | Extended by the contract interfaces |
+| GS1 Digital Link | 1.6.0 | Product URI syntax |
+| GS1 Resolver | 1.2.0 | Resolver design |
+| EPCIS | 2.0 | Event schemas aligned with the vocabulary |
+| W3C VC | 2.0 | Credential data model |
 
-### Regulatory Readiness
+### Regulatory Preparation
 
-| Regulation | Deadline | Status |
+| Regulation | Application | Document |
 |------------|----------|--------|
-| GDPR | Active | ✓ CRAB model erasure |
-| MiCA 2023/1114 | July 2026 | ✓ CASP/Travel Rule guide |
-| ESPR 2024/1781 | 2027 | ✓ DPP readiness checklist |
+| GDPR | Applies | Erasure design (CRAB model) and guide |
+| MiCA 2023/1114 | Applies; transitional periods ended by 1 July 2026 | CASP and Travel Rule guide |
+| ESPR 2024/1781 | Through delegated acts, by product group | DPP readiness checklist |
+
+These documents support preparation. They do not establish compliance.
 
 ---
 
-## Ratification Checklist
+## Content Checklist
 
-### Governance (Phase 1) ✓
+A checked item means that the document or file is present in the repository. It does not mean that the item has been approved.
+
+### Governance
 
 - [x] Apache 2.0 LICENSE with exact OSI text
 - [x] NOTICE file with copyright attribution
 - [x] DCO 1.1 sign-off requirement (not CLA)
-- [x] CHARTER.md with TSC structure (11 members)
+- [x] CHARTER.md (draft) with TSC structure (11 seats, all vacant)
 - [x] Anti-dominance rules (max 2 seats/org)
 - [x] CODE_OF_CONDUCT.md (Contributor Covenant 2.1)
 - [x] CONTRIBUTING.md with RFC process
 - [x] VERSIONING.md with semver + 10-year sunset
 
-### Architecture (Phase 2) ✓
+### Architecture
 
 - [x] hybrid-architecture.md (on-chain/off-chain boundary)
 - [x] crypto-agility.md (PQC migration 2027-2029)
 - [x] DID-METHOD.md (did:galileo specification)
 - [x] DID-DOCUMENT.md (document schema)
-- [x] GDPR data boundary validation
+- [x] On-chain/off-chain data boundary
 
-### Data Models (Phase 3) ✓
+### Data Models
 
-- [x] DPP Core Schema (JSON-LD, ESPR fields)
+- [x] DPP Core Schema (JSON-LD, designed to support ESPR)
 - [x] Product-specific schemas (textile, leather, watch)
 - [x] 6 lifecycle event schemas (EPCIS 2.0)
 - [x] CBV vocabulary alignment
 - [x] Molecular signature extensions
 
-### Identity (Phase 4) ✓
+### Identity
 
 - [x] IIdentityRegistry.sol (ERC-3643 extension)
 - [x] IIdentityRegistryStorage.sol
@@ -83,7 +81,7 @@ The Galileo Luxury Standard v1.0.0 specification is complete and ready for TSC r
 - [x] ONCHAINID specification
 - [x] W3C Verifiable Credentials 2.0
 
-### Token & Compliance (Phase 5) ✓
+### Token & Compliance
 
 - [x] IGalileoToken.sol (ERC-3643 extension)
 - [x] IModularCompliance.sol
@@ -91,7 +89,7 @@ The Galileo Luxury Standard v1.0.0 specification is complete and ready for TSC r
 - [x] 8-step transfer validation
 - [x] KYC/AML hooks specification
 
-### Resolver (Phase 6) ✓
+### Resolver
 
 - [x] digital-link-uri.md (GS1 1.6.0)
 - [x] resolution-protocol.md (8-step algorithm)
@@ -99,14 +97,14 @@ The Galileo Luxury Standard v1.0.0 specification is complete and ready for TSC r
 - [x] access-control.md (JWT + ONCHAINID)
 - [x] linkset-schema.json (RFC 9264)
 
-### Infrastructure (Phase 7) ✓
+### Infrastructure
 
 - [x] rbac-framework.md (5 roles)
 - [x] audit-trail.md (hash-chain + Merkle)
 - [x] data-retention.md (GDPR/AML alignment)
 - [x] hybrid-sync.md (event sourcing)
 
-### Compliance Docs (Phase 8) ✓
+### Compliance Docs
 
 - [x] gdpr-compliance.md (CRAB model)
 - [x] mica-compliance.md (CASP guide)
@@ -120,32 +118,23 @@ The Galileo Luxury Standard v1.0.0 specification is complete and ready for TSC r
 |----------|-----------|-----------|
 | Apache 2.0 (not GPL) | Patent grant, commercial adoption | LICENSE |
 | DCO over CLA | Lower friction, Linux kernel model | CONTRIBUTING.md |
-| ERC-3643 extension | Proven T-REX standard | TOKEN-01 |
-| No PII on-chain | GDPR Article 17 compliance | hybrid-architecture.md |
+| ERC-3643 extension | Existing T-REX standard | `specifications/contracts/token/IGalileoToken.sol` |
+| No PII on-chain | Supports the right to erasure (GDPR Article 17) | hybrid-architecture.md |
 | 10-year deprecation | Luxury product longevity | VERSIONING.md |
-| did:galileo method | GS1 integration, W3C compliant | DID-METHOD.md |
+| did:galileo method | GS1 integration, based on W3C DID Core | DID-METHOD.md |
 | JWT-only regulators | Out-of-band verification | access-control.md |
 
 ---
 
-## Post-Audit Fixes (2026-05-05)
+## Consistency Fixes Included in v1.0.0
 
-Three commits addressing protocol-level consistency:
-
-| Commit | Description | Files |
-|--------|-------------|-------|
-| 66c515d | Initial 5 cross-spec fixes | 4 |
-| 880eaa3 | DID grammar + resolver logic | 4 |
-| fd05117 | Schema pattern alignment | 22 |
-
-**Issues resolved:**
-1. DID entity-types extended (12 types)
-2. Entity-name length {1,64} → {1,80}
-3. GS1→DID mapping table added
-4. Case-sensitive serial normalization
-5. Controller ONCHAINID → DID resolution
-6. Regulator JWT-only security documented
-7. All JSON Schema patterns harmonized
+1. DID entity types extended (12 types)
+2. Entity name length changed from {1,64} to {1,80}
+3. GS1 to DID mapping table added
+4. Case-sensitive serial number normalization
+5. Controller ONCHAINID to DID resolution
+6. Regulator JWT-only access documented
+7. JSON Schema patterns aligned with the DID grammar
 
 ---
 
@@ -153,26 +142,27 @@ Three commits addressing protocol-level consistency:
 
 ### Requires Legal Review
 
-- [ ] Jurisdiction-specific compliance modules (TOKEN-05)
+- [ ] Jurisdiction-specific compliance modules
 - [ ] Export control mappings by country
 
 ### Deferred to v2
 
-- Account Abstraction (AA-01 to AA-05)
-- Secondary Market Advanced (MARKET-01 to MARKET-04)
-- Multi-chain support (INTEROP-01 to INTEROP-03)
+- Account abstraction
+- Advanced secondary market features
+- Multi-chain support
 
 ### TSC Decision Required
 
 - [ ] Ratify v1.0.0 specification
-- [ ] Approve open-source publication
-- [ ] Authorize partner implementation pilots
+- [ ] Decide on conformance and pilot criteria
 
 ---
 
-## Voting
+## Voting Template
 
-**Resolution:** Approve Galileo Luxury Standard v1.0.0 for publication
+No vote has been held.
+
+**Proposed resolution:** Ratify Galileo Luxury Standard v1.0.0
 
 | Member | Vote | Date |
 |--------|------|------|
@@ -182,9 +172,9 @@ Three commits addressing protocol-level consistency:
 | _______________ | ☐ Approve ☐ Reject | ______ |
 | _______________ | ☐ Approve ☐ Reject | ______ |
 
-**Quorum:** 6/11 members required
-**Threshold:** Simple majority
+**Quorum:** two-thirds of voting members, 8 of 11 (Charter Section 5.1)
+**Threshold:** majority of members present (Charter Section 5.2)
 
 ---
 
-*Prepared for TSC Review — 2026-05-05*
+*Template for a future TSC review, 2026-05-05*

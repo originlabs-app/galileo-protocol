@@ -7,7 +7,9 @@
 
 ## Overview
 
-The Galileo Luxury Standard is an open, interoperable protocol for luxury product traceability on blockchain. This public release snapshot provides a complete specification for Digital Product Passports, identity management, compliant token transfers, and regulatory alignment.
+The Galileo Luxury Standard is an open, interoperable protocol for luxury product traceability on blockchain. This public release snapshot provides draft specifications for Digital Product Passports, identity management, permissioned token transfers, and regulatory preparation.
+
+> **Status:** The Markdown specifications in this release are drafts. They have not been ratified by a Technical Steering Committee, whose seats are all vacant, and have not been independently audited or certified. Contract deployments are limited to the Base Sepolia test network.
 
 > *Protecting brand heritage and human craftsmanship through a common interoperable language.*
 
@@ -17,21 +19,21 @@ The Galileo Luxury Standard is an open, interoperable protocol for luxury produc
 
 ### 🏛️ Neutral Governance
 - Apache 2.0 license with patent grant
-- 11-member Technical Steering Committee
-- Anti-dominance rules (max 2 seats per organization)
+- Draft Charter providing for an 11-seat Technical Steering Committee (all seats are currently vacant)
+- Anti-dominance rules planned in the Charter (max 2 seats per organization)
 - 10-year deprecation sunset for luxury product longevity
 
 ### 🔐 Privacy-First Architecture
 - Strict on-chain/off-chain data separation
-- No personal data on blockchain (GDPR compliant)
-- CRAB model for right-to-erasure implementation
+- No direct identifiers on blockchain, designed to support GDPR compliance
+- CRAB model designed to support the right to erasure
 - Post-quantum cryptography migration path (2027-2029)
 
 ### 🏷️ Digital Product Passports
-- ESPR 2024/1781 compliant schemas
+- Schemas designed to support ESPR 2024/1781
 - JSON-LD format with GS1 integration
 - Product-specific schemas (textile, leather, watch)
-- Molecular signature extensions for ultra-luxury provenance
+- Molecular signature extensions for material provenance
 
 ### 🪪 Decentralized Identity
 - `did:galileo` method (W3C DID Core v1.0)
@@ -39,10 +41,10 @@ The Galileo Luxury Standard is an open, interoperable protocol for luxury produc
 - 12 predefined claim topics for luxury domain
 - W3C Verifiable Credentials 2.0 integration
 
-### 💎 Compliant Token Transfers
+### 💎 Permissioned Token Transfers
 - ERC-3643 token standard extension
 - Modular compliance architecture
-- KYC/AML hooks with Chainalysis integration
+- KYC/AML hooks specification and sanctions module designed for an external sanctions oracle
 - 8-step transfer validation sequence
 
 ### 🔗 GS1 Resolver Integration
@@ -51,10 +53,10 @@ The Galileo Luxury Standard is an open, interoperable protocol for luxury produc
 - RFC 9264 linkset responses
 - JWT authentication with ONCHAINID verification
 
-### 📋 Regulatory Compliance
+### 📋 Regulatory Preparation
 - GDPR guide with erasure workflow
-- MiCA guide for July 2026 CASP deadline
-- ESPR readiness checklist for 2027 textiles
+- MiCA guide for crypto-asset service provider requirements
+- ESPR readiness checklist (obligations depend on the delegated act for each product group)
 
 ---
 
@@ -70,13 +72,11 @@ The Galileo Luxury Standard is an open, interoperable protocol for luxury produc
 | Infrastructure specs | 4 | RBAC, audit, retention, sync |
 | Compliance guides | 3 | GDPR, MiCA, ESPR |
 
-**Total: ~40,200 lines of specification**
-
 ---
 
 ## Getting Started
 
-1. **Read the Charter** — Understand governance and participation rules
+1. **Read the Charter**: Understand the proposed governance and participation rules
 2. **Review Architecture** — Start with `hybrid-architecture.md`
 3. **Explore Identity** — Study `DID-METHOD.md` and claim topics
 4. **Implement DPP** — Use schemas in `specifications/schemas/dpp/`
@@ -84,17 +84,19 @@ The Galileo Luxury Standard is an open, interoperable protocol for luxury produc
 
 ---
 
-## Standards Compliance
+## Standards Used
 
-| Standard | Version | Conformance |
+The specifications are designed against the following standards. These are design targets: no independent conformance test or certification has been carried out.
+
+| Standard | Version | Use |
 |----------|---------|-------------|
-| W3C DID Core | v1.0 | Full |
-| W3C Verifiable Credentials | v2.0 | Full |
-| ERC-3643 (T-REX) | v4.1.3 | Extended |
-| GS1 Digital Link | 1.6.0 | Full |
-| GS1 Conformant Resolver | 1.2.0 | Full |
-| EPCIS | 2.0 | Aligned |
-| RFC 9264 (Linkset) | — | Full |
+| W3C DID Core | v1.0 | Basis of the `did:galileo` method |
+| W3C Verifiable Credentials | v2.0 | Credential data model |
+| ERC-3643 (T-REX) | v4.1.3 | Extended by the Galileo interfaces |
+| GS1 Digital Link | 1.6.0 | Product URI syntax |
+| GS1 Conformant Resolver | 1.2.0 | Resolver design |
+| EPCIS | 2.0 | Event schemas aligned with the EPCIS vocabulary |
+| RFC 9264 (Linkset) | n/a | Linkset response format |
 
 ---
 

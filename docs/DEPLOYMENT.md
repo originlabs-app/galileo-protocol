@@ -7,26 +7,27 @@
 | `apps/api` | Docker (Railway or self-hosted) | Multi-stage Dockerfile in `apps/api/Dockerfile` |
 | `apps/dashboard` | Vercel | `apps/dashboard/vercel.json` |
 | `apps/scanner` | Vercel | `apps/scanner/vercel.json` |
-| `apps/website` | Vercel or static | |
+| `website` | Vercel | `website/vercel.json` |
 | Database | PostgreSQL 16+ | Railway managed or self-hosted |
 | Object storage | Cloudflare R2 (or AWS S3-compatible) | Product images |
 
 ## CI/CD
 
-GitHub Actions (`.github/workflows/ci.yml`) — runs on push to `main` and on manual dispatch; no check waits on a pull request (local tests per batch, full suite on a server at night):
+GitHub Actions (`.github/workflows/ci.yml`) runs on push to `main` and on manual dispatch:
 
 ```
-1. Lint         — pnpm lint
-2. Typecheck    — pnpm typecheck
-3. DB push      — prisma db push (against PostgreSQL service)
-4. Unit tests   — pnpm test (443 specs)
-5. Build dashboard
-6. E2E tests    — Playwright (75 tests)
-7. (parallel) Contracts — forge build && forge test
-8. (parallel) Website   — lint + build
+1. Public release audit
+2. Lint             (pnpm lint)
+3. Typecheck        (pnpm typecheck)
+4. DB push          (prisma db push, against the PostgreSQL service)
+5. Tests            (pnpm test)
+6. Build dashboard
+7. E2E tests        (Playwright)
+8. (parallel) Contracts: forge build && forge test
+9. (parallel) Website: lint + build
 ```
 
-CI uses a real PostgreSQL 16 service container (no mocks). Tests blocked if any gate fails.
+CI uses a PostgreSQL 16 service container.
 
 ## Required env vars (API)
 
@@ -36,14 +37,16 @@ CI uses a real PostgreSQL 16 service container (no mocks). Tests blocked if any 
 | `DATABASE_URL_TEST` | Test DB (separate `galileo_test`) |
 | `JWT_SECRET` | Min 32 chars |
 | `JWT_REFRESH_SECRET` | Min 32 chars |
-| `CORS_ORIGIN` | Comma-separated dashboard and scanner origins |
+| `CORS_ORIGIN` | Comma-separated dashboard and scanner origins. Also the only domains accepted in SIWE messages |
 | `NEXT_PUBLIC_API_URL` | API URL (for dashboard) |
 | `NEXT_PUBLIC_SCANNER_URL` | Scanner URL used by dashboard public proof links |
 | `PORT` | API port (default 4000) |
 | `NODE_ENV` | `development` / `production` / `test` |
 | `SEED_ADMIN_PASSWORD` | Initial admin password for seeding |
 
-## Blockchain env vars (testnet/mainnet)
+## Blockchain env vars
+
+Only Base Sepolia (testnet) is in use. No mainnet deployment exists.
 
 See `.env.testnet.example` for full blockchain configuration:
 
@@ -55,7 +58,6 @@ See `.env.testnet.example` for full blockchain configuration:
 | `DEPLOYER_PRIVATE_KEY` | Raw deployer wallet private key fallback for testnet-only operations. Do not use a production wallet. |
 | `BASESCAN_API_KEY` | For contract verification |
 | `R2_ACCOUNT_ID` / `R2_*` | Cloudflare R2 credentials for image storage |
-| `SIWE_DOMAIN` / `SIWE_ORIGIN` | Domain for SIWE nonce validation |
 
 ## API Docker
 
@@ -77,5 +79,4 @@ Multi-stage build: `deps` → `builder` → `runner` (slim Node 22 image with `H
 ERC-3643 identity infrastructure is deployed on Base Sepolia for testnet
 validation. Public documentation records only on-chain addresses, transaction
 hashes, and non-sensitive deployment facts. Role administration and custody
-procedures belong in the internal operator runbook, not in this public
-repository.
+procedures are not documented here.

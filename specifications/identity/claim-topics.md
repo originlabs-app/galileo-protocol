@@ -5,6 +5,8 @@
 **Last Updated:** 2026-01-31
 **Specification Series:** GSPEC-IDENTITY-004
 
+> **Implementation status:** `GalileoIdentityRegistry` in `contracts/src` verifies claims on the ONCHAINID of a wallet holder (person or entity). Products have no ONCHAINID of their own, so heritage topics about a product are not enforced during transfers. Product certification is recorded on the token through `certifyCPO()`.
+
 ---
 
 ## Table of Contents
@@ -50,7 +52,7 @@ modifier   = 1*(ALPHA | "_")
 |-----------|-------------|
 | `galileo.kyc.basic` | Basic KYC verification |
 | `galileo.kyc.eu.mifid` | EU MiFID-compliant KYC |
-| `galileoprotocol.io.authorized_retailer` | Authorized retailer certification |
+| `galileo.luxury.authorized_retailer` | Authorized retailer certification |
 | `galileo.heritage.origin_certified` | Origin certification |
 
 ### 1.3 Topic ID Computation
@@ -100,10 +102,10 @@ The Galileo ecosystem launches with 12 predefined claim topics organized into fo
 | 4 | `galileo.kyc.eu.mifid` | `0xdef3dcc6fc6fe64114e865ad812264af037f0d3a36cb446920d32ace7ee3bdbc` | EU MiFID II compliant KYC | 365 days | Yes | mifidCategory, investorClassification, appropriatenessCheck |
 | 5 | `galileo.kyc.us.sec` | `0x2a04959391be0b39934421c3fc7eb5559602ff59b49d93ae63a7741f0c5ce5ac` | US SEC/FinCEN compliant KYC | 365 days | Yes | accreditationStatus, ofacCheck, amlCheckDate |
 | 6 | `galileo.kyc.apac.sg` | `0x15a365872e74a520ca7755fae1160f13ab5209d51e117a5555c669c9cc7648e4` | Singapore MAS compliant KYC | 365 days | Yes | masCompliance, residencyStatus, customerRiskRating |
-| 7 | `galileoprotocol.io.authorized_retailer` | `0xfc1ed2540d1f8160d9b67d6e66b3e918d6029031f419be09f5e5865c2a74c75a` | Authorized retailer certification | 365 days | Yes | brandDID, territory[], categories[], authorizationDate |
-| 8 | `galileoprotocol.io.service_center` | `0x10830870ec631edcb6878ba73b73764c94401f5fd6d4b09e57afb7b1ac948ff2` | Authorized service center certification | 365 days | Yes | brandDID, serviceTypes[], certifiedTechnicians, authorizationDate |
-| 9 | `galileoprotocol.io.authenticator` | `0xda684ab89dbe929e1da9afb6a82d42762bb88db87f85e2041b5a2867ec6a6767` | Third-party authenticator certification | 365 days | Yes | accreditationBody, methodology, categories[], insuranceRef |
-| 10 | `galileoprotocol.io.auction_house` | `0x4c471013436dbf8b498b1c5c007748f97d055151ff587e3c94de8738376aaf7d` | Authorized auction house certification | 365 days | Yes | licenseNumber, insuranceAmount, jurisdictions[], saleCategories[] |
+| 7 | `galileo.luxury.authorized_retailer` | `0xfc1ed2540d1f8160d9b67d6e66b3e918d6029031f419be09f5e5865c2a74c75a` | Authorized retailer certification | 365 days | Yes | brandDID, territory[], categories[], authorizationDate |
+| 8 | `galileo.luxury.service_center` | `0x10830870ec631edcb6878ba73b73764c94401f5fd6d4b09e57afb7b1ac948ff2` | Authorized service center certification | 365 days | Yes | brandDID, serviceTypes[], certifiedTechnicians, authorizationDate |
+| 9 | `galileo.luxury.authenticator` | `0xda684ab89dbe929e1da9afb6a82d42762bb88db87f85e2041b5a2867ec6a6767` | Third-party authenticator certification | 365 days | Yes | accreditationBody, methodology, categories[], insuranceRef |
+| 10 | `galileo.luxury.auction_house` | `0x4c471013436dbf8b498b1c5c007748f97d055151ff587e3c94de8738376aaf7d` | Authorized auction house certification | 365 days | Yes | licenseNumber, insuranceAmount, jurisdictions[], saleCategories[] |
 | 11 | `galileo.heritage.origin_certified` | `0x1e1c32d6fc1988653c0708c2e488cfef18382e584dbad1834629ffaba627b427` | Certified origin claim | Permanent | No | manufacturingLocation, materialsSource, chainOfCustody[], certificationDate |
 | 12 | `galileo.heritage.authenticity_verified` | `0x4fc95faf30f177afc2bdb8d67630d7d32f38116d3ed16938544efcee5cc52ed2` | Authenticity verification claim | Permanent | No | verificationMethod, verifierDID, evidenceHash, verificationDate |
 
@@ -319,7 +321,7 @@ These topics define the trust relationships within the luxury goods ecosystem.
 
 ### 4.1 Authorized Retailer
 
-**Namespace:** `galileoprotocol.io.authorized_retailer`
+**Namespace:** `galileo.luxury.authorized_retailer`
 **Topic ID:** `0xfc1ed2540d1f8160d9b67d6e66b3e918d6029031f419be09f5e5865c2a74c75a`
 
 Certification that an entity is an authorized retail partner for specific brands.
@@ -328,12 +330,12 @@ Certification that an entity is an authorized retail partner for specific brands
 
 ```json
 {
-  "brandDID": "did:galileo:brand:hermesparis",
+  "brandDID": "did:galileo:brand:maison-aurelle",
   "territory": ["FR", "DE", "IT"],
   "categories": ["leather-goods", "silk-goods", "ready-to-wear"],
   "authorizationType": "boutique | department_store | online | multi_brand",
   "authorizationDate": "2026-01-01",
-  "contractReference": "HERMES-RETAIL-2026-001"
+  "contractReference": "AURELLE-RETAIL-2026-001"
 }
 ```
 
@@ -346,7 +348,7 @@ Certification that an entity is an authorized retail partner for specific brands
 
 ### 4.2 Service Center
 
-**Namespace:** `galileoprotocol.io.service_center`
+**Namespace:** `galileo.luxury.service_center`
 **Topic ID:** `0x10830870ec631edcb6878ba73b73764c94401f5fd6d4b09e57afb7b1ac948ff2`
 
 Certification for authorized repair and service centers.
@@ -355,7 +357,7 @@ Certification for authorized repair and service centers.
 
 ```json
 {
-  "brandDID": "did:galileo:brand:rolex",
+  "brandDID": "did:galileo:brand:atelier-corvane",
   "serviceTypes": [
     "routine_maintenance",
     "complete_service",
@@ -383,7 +385,7 @@ Certification for authorized repair and service centers.
 
 ### 4.3 Authenticator
 
-**Namespace:** `galileoprotocol.io.authenticator`
+**Namespace:** `galileo.luxury.authenticator`
 **Topic ID:** `0xda684ab89dbe929e1da9afb6a82d42762bb88db87f85e2041b5a2867ec6a6767`
 
 Certification for third-party authentication services.
@@ -401,7 +403,7 @@ Certification for third-party authentication services.
   },
   "categories": ["watches", "handbags", "jewelry"],
   "insuranceRef": {
-    "provider": "Lloyds of London",
+    "provider": "Example Insurer",
     "coverage": 5000000,
     "currency": "USD"
   },
@@ -419,7 +421,7 @@ Certification for third-party authentication services.
 
 ### 4.4 Auction House
 
-**Namespace:** `galileoprotocol.io.auction_house`
+**Namespace:** `galileo.luxury.auction_house`
 **Topic ID:** `0x4c471013436dbf8b498b1c5c007748f97d055151ff587e3c94de8738376aaf7d`
 
 Certification for auction houses authorized to sell luxury goods.
@@ -429,10 +431,10 @@ Certification for auction houses authorized to sell luxury goods.
 ```json
 {
   "licenseNumber": "AH-UK-2026-001",
-  "licensingAuthority": "UK Arts Council",
+  "licensingAuthority": "Example Licensing Authority",
   "insuranceAmount": 50000000,
   "insuranceCurrency": "GBP",
-  "insuranceProvider": "AXA Art",
+  "insuranceProvider": "Example Insurer",
   "jurisdictions": ["GB", "US", "CH", "HK"],
   "saleCategories": [
     "watches",
@@ -474,30 +476,30 @@ Permanent certification of product origin and provenance.
 ```json
 {
   "manufacturingLocation": {
-    "facility": "Atelier Hermes Pantin",
-    "address": "Pantin, France",
+    "facility": "Maison Aurelle Workshop",
+    "address": "Lyon, France",
     "coordinates": {
-      "latitude": 48.8950,
-      "longitude": 2.4060
+      "latitude": 45.7640,
+      "longitude": 4.8357
     }
   },
   "materialsSource": [
     {
       "material": "Togo leather",
       "origin": "France",
-      "supplier": "did:galileo:brand:tannerie-degermann",
+      "supplier": "did:galileo:supplier:example-tannery",
       "traceabilityLevel": "batch"
     }
   ],
   "chainOfCustody": [
     {
       "stage": "raw_material",
-      "handler": "did:galileo:brand:tannerie-degermann",
+      "handler": "did:galileo:supplier:example-tannery",
       "date": "2025-11-01"
     },
     {
       "stage": "manufacturing",
-      "handler": "did:galileo:brand:hermesparis",
+      "handler": "did:galileo:brand:maison-aurelle",
       "date": "2025-12-15"
     }
   ],
@@ -535,13 +537,13 @@ Permanent record of authenticity verification.
       "spectral_fingerprint"
     ]
   },
-  "verifierDID": "did:galileo:verifier:entrupy",
+  "verifierDID": "did:galileo:verifier:example-authentication",
   "verificationLocation": "New York, USA",
   "evidenceHash": "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
-  "evidenceURI": "https://evidence.entrupy.com/verify/ABC123",
+  "evidenceURI": "https://evidence.example-authentication.example/verify/ABC123",
   "confidenceScore": 0.9999,
   "verificationDate": "2026-01-15T10:30:00Z",
-  "reportReference": "ENT-2026-ABC123"
+  "reportReference": "AUTH-2026-ABC123"
 }
 ```
 
@@ -620,11 +622,11 @@ registry.deprecateTopic(
 | Existing claims | Remain valid per original terms |
 | New claims | Should not be issued (soft enforcement) |
 | Resolution | Topic metadata indicates deprecated status |
-| Duration | Deprecated topics remain resolvable for 10 years (per GOV-04) |
+| Duration | Deprecated topics remain resolvable for 10 years (see [Versioning and Release Policy](../../governance/VERSIONING.md)) |
 
 ### 6.4 Historical Validity
 
-Per the Galileo governance specification (GOV-04), deprecated topics and their claims remain historically valid:
+Per the [Versioning and Release Policy](../../governance/VERSIONING.md), deprecated topics and their claims remain historically valid:
 
 - **10-year deprecation sunset** for standard topics
 - **Indefinite retention** for heritage topics (provenance never disappears)
@@ -636,7 +638,7 @@ Per the Galileo governance specification (GOV-04), deprecated topics and their c
 
 ### 7.1 RFC Process for New Topics
 
-New claim topics are proposed through the Galileo RFC process (per GOV-02):
+New claim topics are proposed through the [Galileo RFC process](../../governance/rfcs/README.md):
 
 **RFC Template for Claim Topics:**
 
@@ -696,7 +698,7 @@ The following topics are anticipated for future RFC proposals:
 
 | Namespace | Description | Target Date |
 |-----------|-------------|-------------|
-| `galileo.espr.dpp_compliant` | EU ESPR Digital Product Passport compliance | 2027 |
+| `galileo.espr.dpp_compliant` | EU ESPR Digital Product Passport compliance | After the relevant delegated act |
 | `galileo.espr.sustainability_score` | Product sustainability rating | 2027 |
 | `galileo.reg.uk.consumer_rights` | UK Consumer Rights Act compliance | 2027 |
 
@@ -704,8 +706,8 @@ The following topics are anticipated for future RFC proposals:
 
 | Namespace | Description | Target Date |
 |-----------|-------------|-------------|
-| `galileoprotocol.io.master_craftsman` | MOF/Living Treasure certification | 2026 |
-| `galileoprotocol.io.insurance_approved` | Insurance-approved valuation | 2026 |
+| `galileo.luxury.master_craftsman` | MOF/Living Treasure certification | 2026 |
+| `galileo.luxury.insurance_approved` | Insurance-approved valuation | 2026 |
 | `galileo.heritage.exhibition_loan` | Museum/exhibition loan history | 2027 |
 
 **Technology Topics:**
@@ -724,7 +726,7 @@ The following namespace prefixes are reserved:
 |--------|--------------|
 | `galileo.kyc.*` | KYC-related topics |
 | `galileo.kyb.*` | KYB-related topics |
-| `galileoprotocol.io.*` | Luxury industry topics |
+| `galileo.luxury.*` | Luxury industry topics |
 | `galileo.heritage.*` | Provenance/heritage topics |
 | `galileo.espr.*` | EU ESPR compliance topics |
 | `galileo.reg.*` | Regulatory compliance topics |
@@ -737,7 +739,7 @@ Third-party namespaces use a different root:
 {organization}.galileo.{category}.{topic}
 ```
 
-Example: `sothebys.galileo.auction.lot_certified`
+Example: `example-auction-house.galileo.auction.lot_certified`
 
 ---
 
@@ -774,8 +776,8 @@ cast keccak "galileo.kyc.basic"
 | [ITrustedIssuersRegistry.sol](../contracts/identity/ITrustedIssuersRegistry.sol) | Issuer management interface |
 | [IClaimTopicsRegistry.sol](../contracts/identity/IClaimTopicsRegistry.sol) | Topic registry interface |
 | [DID-METHOD.md](./DID-METHOD.md) | DID resolution for issuers |
-| [GOV-02](../../governance/rfcs/README.md) | RFC process for new topics |
-| [GOV-04](../../governance/VERSIONING.md) | Deprecation and sunset policy |
+| [RFC process](../../governance/rfcs/README.md) | RFC process for new topics |
+| [Versioning policy](../../governance/VERSIONING.md) | Deprecation and sunset policy |
 
 ---
 

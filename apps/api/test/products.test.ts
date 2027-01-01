@@ -894,7 +894,6 @@ describe("Product CRUD endpoints", () => {
     });
 
     it("verificationCount reflects VERIFIED events", async () => {
-      // Create and make a product available for verification
       const createRes = await app.inject({
         method: "POST",
         url: "/products",
@@ -906,19 +905,12 @@ describe("Product CRUD endpoints", () => {
           category: "Watches",
         },
       });
-      const productId = createRes.json().data.product.id;
-
-      // Make it ACTIVE so it can be verified
-      await app.prisma.product.update({
-        where: { id: productId },
-        data: { status: "ACTIVE" },
-      });
-
-      // Verify the product (public endpoint, no CSRF needed)
-      await app.inject({
-        method: "POST",
-        url: `/products/${productId}/verify`,
-        headers: { "x-galileo-client": "1" },
+      await app.prisma.productEvent.create({
+        data: {
+          productId: createRes.json().data.product.id,
+          type: "VERIFIED",
+          data: {},
+        },
       });
 
       const response = await app.inject({

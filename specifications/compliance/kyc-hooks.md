@@ -5,6 +5,8 @@
 **Status:** Draft
 **Last Updated:** 2026-01-31
 
+> **Implementation status:** `contracts/src` does not contain a KYC hook contract. `IKYCComplianceHook` (section 7), its events and errors, and the functions in sections 9 and 11 are specification proposals. In `contracts/src`, `GalileoToken` checks the receiver through `isVerified(to)`, and the other checks run in the compliance modules.
+
 ---
 
 ## 1. Overview
@@ -13,9 +15,9 @@
 
 KYC (Know Your Customer) and KYB (Know Your Business) hooks provide pre-transfer identity verification in the Galileo token ecosystem. These hooks ensure that all parties involved in token transfers meet regulatory requirements before any ownership change occurs.
 
-### 1.2 Integration with Phase 4 Identity Infrastructure
+### 1.2 Integration with the Identity Infrastructure
 
-KYC/KYB hooks integrate directly with the Phase 4 identity layer:
+KYC/KYB hooks integrate directly with the Galileo identity layer:
 
 - **IGalileoIdentityRegistry**: Central registry for identity verification
 - **GalileoClaimTopics**: Standardized claim topic constants for KYC/KYB claims
@@ -123,7 +125,7 @@ The KYC hooks integrate at two levels:
 
 ### 3.2 Claim Topic Constants
 
-From `GalileoClaimTopics` library (Phase 4):
+From the `GalileoClaimTopics` library:
 
 ```solidity
 // Compliance Topics (365-day expiry)
@@ -137,9 +139,9 @@ uint256 constant KYC_US_SEC = 0x2a049593...;    // galileo.kyc.us.sec
 uint256 constant KYC_APAC_SG = 0x15a36587...;   // galileo.kyc.apac.sg
 
 // Luxury-Specific Topics
-uint256 constant AUTHORIZED_RETAILER = 0xfc1ed254...;  // galileoprotocol.io.authorized_retailer
-uint256 constant SERVICE_CENTER = 0x10830870...;       // galileoprotocol.io.service_center
-uint256 constant AUCTION_HOUSE = 0x4c471013...;        // galileoprotocol.io.auction_house
+uint256 constant AUTHORIZED_RETAILER = 0xfc1ed254...;  // galileo.luxury.authorized_retailer
+uint256 constant SERVICE_CENTER = 0x10830870...;       // galileo.luxury.service_center
+uint256 constant AUCTION_HOUSE = 0x4c471013...;        // galileo.luxury.auction_house
 ```
 
 ---
@@ -185,7 +187,7 @@ bool verified = identityRegistry.isVerifiedWithConsent(
 // Multiple claims with consent check for each
 uint256[] memory topics = new uint256[](2);
 topics[0] = GalileoClaimTopics.KYC_ENHANCED;
-topics[1] = GalileoClaimTopics.ORIGIN_CERTIFIED;
+topics[1] = GalileoClaimTopics.KYB_VERIFIED;
 
 bool[] memory results = identityRegistry.batchVerifyWithConsent(
     user,
@@ -540,16 +542,18 @@ The Travel Rule (FATF Recommendation 16) requires VASPs to collect and share ori
 /**
  * @notice Get Travel Rule data from identity claims
  * @param _address The party address
+ * @param kycIssuer Trusted issuer whose KYC claim is read
  * @return originatorData Encoded originator/beneficiary data
  */
-function getTravelRuleData(address _address)
+function getTravelRuleData(address _address, address kycIssuer)
     external view returns (bytes memory originatorData)
 {
     IIdentity identity = identityRegistry.identity(_address);
 
-    // Retrieve KYC claim data
+    // Retrieve the KYC claim issued by a given trusted issuer (ERC-735)
     uint256 kycTopic = GalileoClaimTopics.KYC_BASIC;
-    bytes memory claimData = identity.getClaimData(kycTopic);
+    bytes32 claimId = keccak256(abi.encode(kycIssuer, kycTopic));
+    (, , , , bytes memory claimData, ) = identity.getClaim(claimId);
 
     // Claim data contains hash and URI for off-chain retrieval
     // (vcHash, vcURI) = abi.decode(claimData, (bytes32, string))
@@ -648,7 +652,7 @@ Seller                                              Buyer
   |<--+                                                |
   |                                                    |
   |   [4] CPO Check (if required)                      |
-  |       - Verify AUTHENTICITY_VERIFIED claim         |
+  |       - token.isCPOCertified() == true             |
   |---+                                                |
   |   |                                                |
   |<--+                                                |
@@ -785,8 +789,8 @@ function batchVerifyAddresses(
 
 ## References
 
-- **Phase 4 Identity Specification**: `specifications/contracts/identity/IIdentityRegistry.sol`
-- **Claim Topics Specification**: `specifications/contracts/identity/IClaimTopicsRegistry.sol`
+- **Identity Registry Interface**: `specifications/contracts/identity/IIdentityRegistry.sol`
+- **Claim Topics Registry Interface**: `specifications/contracts/identity/IClaimTopicsRegistry.sol`
 - **ERC-3643 Standard**: https://eips.ethereum.org/EIPS/eip-3643
 - **MiCA TFR**: Regulation (EU) 2023/1113
 - **FATF Travel Rule**: Recommendation 16
@@ -794,4 +798,3 @@ function batchVerifyAddresses(
 ---
 
 *Specification: GSPEC-COMPLIANCE-002*
-*Phase: 05-token-compliance*

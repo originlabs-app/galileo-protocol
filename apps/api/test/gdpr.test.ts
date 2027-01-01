@@ -1,4 +1,12 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
+import {
+  describe,
+  it,
+  expect,
+  beforeAll,
+  afterAll,
+  beforeEach,
+  vi,
+} from "vitest";
 import { buildApp } from "../src/server.js";
 import type { FastifyInstance } from "fastify";
 import { parseCookies, cleanDb } from "./helpers.js";
@@ -387,6 +395,221 @@ describe("GDPR endpoints", () => {
       expect(eventsAfter.length).toBeGreaterThanOrEqual(1);
       for (const event of eventsAfter) {
         expect(event.performedBy).toBeNull();
+      }
+    });
+
+    it("removes the user's identifier, IP and e-mail from the audit log", async () => {
+      const email = "audit-erasure@test.com";
+      const actions = () =>
+        app.prisma.auditLog.findMany({ orderBy: { createdAt: "asc" } });
+
+      const registerRes = await app.inject({
+        method: "POST",
+        url: "/auth/register",
+        payload: { email, password: "password123" },
+      });
+      const cookie = `galileo_at=${parseCookies(registerRes).galileo_at}`;
+      const userId = registerRes.json().data.user.id;
+      await app.inject({
+        method: "POST",
+        url: "/api/v1/auth/login",
+        payload: { email, password: "password123" },
+      });
+
+      // Entries written by another actor and by versions that kept the message
+      await app.prisma.auditLog.createMany({
+        data: [
+          {
+            actor: userId,
+            action: "POST /auth/link-wallet",
+            resource: "auth",
+            metadata: {
+              body: { address: "0xabc", message: `Link wallet: ${email}` },
+            },
+            ip: "198.51.100.7",
+          },
+          {
+            actor: userId,
+            action: "POST /products",
+            resource: "product",
+            metadata: { statusCode: 201 },
+            ip: "198.51.100.7",
+          },
+          {
+            actor: "someone-else",
+            action: "PATCH /products/:id",
+            resource: "product",
+            metadata: { body: { description: email.toUpperCase() } },
+            ip: "198.51.100.8",
+          },
+        ],
+      });
+      await vi.waitFor(async () => expect(await actions()).toHaveLength(5));
+
+      const response = await app.inject({
+        method: "DELETE",
+        url: "/auth/me/data",
+        headers: { cookie, "x-galileo-client": "1" },
+        payload: { confirm: "DELETE_MY_ACCOUNT" },
+      });
+      expect(response.statusCode).toBe(200);
+
+      // The erasure request itself is audited after the response
+      await vi.waitFor(async () => expect(await actions()).toHaveLength(6));
+      const entries = await actions();
+      const others = entries.filter((e) => e.actor === "someone-else");
+      expect(others).toHaveLength(1);
+      expect(others[0]!.ip).toBe("198.51.100.8");
+      for (const entry of entries.filter((e) => e.actor !== "someone-else")) {
+        expect(entry.actor).toBeNull();
+        expect(entry.ip).toBeNull();
+      }
+      const dump = JSON.stringify(entries).toLowerCase();
+      expect(dump).not.toContain(email);
+      expect(dump).not.toContain(userId);
+      expect(dump).not.toContain("0xabc");
+      // Unrelated metadata stays
+      expect(
+        entries.find((e) => e.action === "POST /products")!.metadata,
+      ).toEqual({ statusCode: 201 });
+    });
+
+    it("keeps the entries of an account whose e-mail contains the erased one", async () => {
+      const registerRes = await app.inject({
+        method: "POST",
+        url: "/auth/register",
+        payload: { email: "admin@test.com", password: "password123" },
+      });
+      const cookie = `galileo_at=${parseCookies(registerRes).galileo_at}`;
+      const entry = (description: string) => ({
+        actor: "someone-else",
+        action: "PATCH /products/:id",
+        resource: "product",
+        metadata: { body: { description } },
+      });
+      const kept = [
+        "superadmin@test.com",
+        "super.admin@test.com",
+        "super+admin@test.com",
+        "admin@test.com.example",
+        "adminXtest.com",
+      ];
+      const erased = [
+        "admin@test.com",
+        "Contact: ADMIN@test.com.",
+        "Contact\nadmin@test.com\n",
+        "<admin@test.com>, superadmin@test.com",
+      ];
+      await app.prisma.auditLog.createMany({
+        data: [...kept, ...erased].map(entry),
+      });
+
+      const response = await app.inject({
+        method: "DELETE",
+        url: "/auth/me/data",
+        headers: { cookie, "x-galileo-client": "1" },
+        payload: { confirm: "DELETE_MY_ACCOUNT" },
+      });
+      expect(response.statusCode).toBe(200);
+
+      const entries = await app.prisma.auditLog.findMany({
+        where: { actor: "someone-else" },
+      });
+      const left = entries
+        .map((e) => (e.metadata as { body?: { description: string } }).body)
+        .flatMap((body) => (body ? [body.description] : []));
+      expect(left.sort()).toEqual([...kept].sort());
+      expect(entries).toHaveLength(kept.length + erased.length);
+    });
+
+    it("rejects the access token once the account is erased", async () => {
+      const credentials = {
+        email: "stale-token@test.com",
+        password: "password123",
+      };
+      const brand = await app.prisma.brand.create({
+        data: {
+          name: "Stale Brand",
+          slug: "stale-brand-gdpr",
+          did: "did:galileo:brand:stale-brand-gdpr",
+        },
+      });
+      const registerRes = await app.inject({
+        method: "POST",
+        url: "/auth/register",
+        payload: credentials,
+      });
+      const userId = registerRes.json().data.user.id;
+      await app.prisma.user.update({
+        where: { id: userId },
+        data: { brandId: brand.id, role: "BRAND_ADMIN" },
+      });
+      const loginRes = await app.inject({
+        method: "POST",
+        url: "/auth/login",
+        payload: credentials,
+      });
+      const headers = {
+        cookie: `galileo_at=${parseCookies(loginRes).galileo_at}`,
+        "x-galileo-client": "1",
+      };
+      const addWebhook = () =>
+        app.inject({
+          method: "POST",
+          url: "/webhooks",
+          headers,
+          payload: {
+            url: "https://example.com/webhook",
+            events: ["MINTED"],
+          },
+        });
+      expect((await addWebhook()).statusCode).toBe(201);
+
+      const audited = () => app.prisma.auditLog.count();
+      await vi.waitFor(async () => expect(await audited()).toBe(4));
+      const erasure = await app.inject({
+        method: "DELETE",
+        url: "/auth/me/data",
+        headers,
+        payload: { confirm: "DELETE_MY_ACCOUNT" },
+      });
+      expect(erasure.statusCode).toBe(200);
+      await vi.waitFor(async () => expect(await audited()).toBe(5));
+
+      const read = await app.inject({
+        method: "GET",
+        url: "/products",
+        headers,
+      });
+      expect([read.statusCode, (await addWebhook()).statusCode]).toEqual([
+        401, 401,
+      ]);
+      expect(
+        await app.prisma.auditLog.count({ where: { actor: userId } }),
+      ).toBe(0);
+    });
+
+    it("does not write the e-mail to the logs on registration", async () => {
+      const info = vi.spyOn(app.log, "info");
+      try {
+        const res = await app.inject({
+          method: "POST",
+          url: "/auth/register",
+          payload: {
+            email: "logged@test.com",
+            password: "password123",
+            brandName: "Some Brand",
+          },
+        });
+        expect(res.statusCode).toBe(201);
+        // Entries written by the route; Fastify serializes its own req and res
+        const entries = info.mock.calls.filter(
+          ([fields]) => !("req" in Object(fields) || "res" in Object(fields)),
+        );
+        expect(entries.length).toBeGreaterThan(0);
+        expect(JSON.stringify(entries)).not.toContain("logged@test.com");
+      } finally {
+        info.mockRestore();
       }
     });
 

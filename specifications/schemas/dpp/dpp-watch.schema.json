@@ -903,31 +903,31 @@
         "https://vocab.galileoprotocol.io/contexts/luxury.jsonld"
       ],
       "@type": "IndividualProduct",
-      "@id": "did:galileo:01:07611928123456:21:M9B3X7K2",
+      "@id": "did:galileo:01:09506000200033:21:M9B3X7K2",
       "identifier": {
         "@type": "PropertyValue",
         "propertyID": "gtin",
-        "value": "07611928123456"
+        "value": "09506000200033"
       },
       "serialNumber": "M9B3X7K2",
-      "name": "Nautilus 5711/1A-014",
+      "name": "Corvane Marine 4021/1A",
       "brand": {
         "@type": "Brand",
-        "@id": "did:galileo:brand:patekphilippe",
-        "name": "Patek Philippe"
+        "@id": "did:galileo:brand:atelier-corvane",
+        "name": "Atelier Corvane"
       },
       "manufacturer": {
         "@type": "Organization",
-        "name": "Patek Philippe SA"
+        "name": "Atelier Corvane SA"
       },
       "productionDate": "2024-01-15",
       "countryOfOrigin": "CHE",
-      "referenceNumber": "5711/1A-014",
+      "referenceNumber": "4021/1A",
       "watchCategory": "sport",
       "movement": {
         "@type": "Movement",
         "movementType": "mechanical-automatic",
-        "caliber": "26-330 S C",
+        "caliber": "AC-330",
         "inHouse": true,
         "diameter": 27,
         "height": 3.3,
@@ -985,7 +985,7 @@
       ],
       "chronometry": {
         "@type": "Chronometry",
-        "patek Philippe Seal": true,
+        "genevaHallmark": true,
         "dailyVariance": -3,
         "testingDuration": 60
       },
@@ -1036,7 +1036,7 @@
       },
       "repairInstructions": {
         "@type": "RepairGuide",
-        "guideUrl": "https://www.patek.com/service",
+        "guideUrl": "https://www.atelier-corvane.example/service",
         "availableLanguages": ["en", "fr", "de", "it", "zh", "ja"],
         "repairabilityIndex": 9.0,
         "estimatedLifespan": "P100Y",
@@ -1050,7 +1050,7 @@
       },
       "complianceDeclaration": {
         "@type": "ComplianceDeclaration",
-        "regulation": "ESPR 2024/1781",
+        "regulation": "REACH 1907/2006",
         "compliant": true,
         "declarationDate": "2024-01-15"
       },

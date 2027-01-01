@@ -19,7 +19,9 @@ const features = [
     description:
       "Digital Product Passport records designed around EU ESPR requirements and lifecycle traceability.",
     color: "#00FFFF",
-    stats: { value: "ESPR", label: "Compliant" },
+    stats: { value: "ESPR", label: "Designed for" },
+    status: "Running on testnet",
+    live: true,
     icon: (
       <svg viewBox="0 0 64 64" fill="none" className="w-full h-full">
         <rect
@@ -63,12 +65,14 @@ const features = [
   },
   {
     id: "chain",
-    title: "Immutable Provenance",
-    titleFr: "Provenance Immuable",
+    title: "On-Chain Product Record",
+    titleFr: "Empreinte sur la Chaîne",
     description:
-      "Ownership transfers, authentication events, and service records can be anchored to durable protocol evidence.",
+      "Each minted product gets its own ERC-3643 contract on a public chain. Service and ownership events are kept in the protocol database.",
     color: "#00FF88",
-    stats: { value: "∞", label: "Permanence" },
+    stats: { value: "1:1", label: "Contract per product" },
+    status: "Minting on testnet",
+    live: true,
     icon: (
       <svg viewBox="0 0 64 64" fill="none" className="w-full h-full">
         <path
@@ -103,12 +107,14 @@ const features = [
   },
   {
     id: "verify",
-    title: "Instant Authentication",
-    titleFr: "Authentification Instantanée",
+    title: "Record Verification",
+    titleFr: "Vérification du Passeport",
     description:
-      "One scan surfaces the product record and available verification evidence. NFC, QR, or serial number - multiple entry points, one shared record.",
+      "One scan opens the product record and compares it with its contract. The check covers the record, not the physical object.",
     color: "#4488FF",
-    stats: { value: "Real-time", label: "Verification" },
+    stats: { value: "GS1", label: "Digital Link" },
+    status: "Running on testnet",
+    live: true,
     icon: (
       <svg viewBox="0 0 64 64" fill="none" className="w-full h-full">
         <circle
@@ -139,12 +145,14 @@ const features = [
   },
   {
     id: "transfer",
-    title: "Secure Ownership Transfer",
-    titleFr: "Transfert Sécurisé",
+    title: "Ownership Transfer",
+    titleFr: "Transfert de Propriété",
     description:
-      "Compliant secondary market workflows. Resales and transfers can be checked against protocol records and policy controls.",
+      "Transfers are checked against protocol rules and recorded in the database. They do not move the token on-chain yet.",
     color: "#FF00FF",
-    stats: { value: "P2P", label: "Transfers" },
+    stats: { value: "ERC-3643", label: "Token standard" },
+    status: "On-chain transfer in development",
+    live: false,
     icon: (
       <svg viewBox="0 0 64 64" fill="none" className="w-full h-full">
         <circle
@@ -388,14 +396,22 @@ export function BioluminescentFeatures() {
                   {/* Status indicator */}
                   <div className="mt-6 flex items-center gap-2">
                     <div
-                      className="w-1.5 h-1.5 rounded-full animate-pulse"
-                      style={{ backgroundColor: feature.color }}
+                      className={`w-1.5 h-1.5 rounded-full ${feature.live ? "animate-pulse" : ""}`}
+                      style={{
+                        backgroundColor: feature.live
+                          ? feature.color
+                          : "rgba(255, 255, 255, 0.4)",
+                      }}
                     />
                     <span
                       className="text-[10px] transition-colors duration-500"
-                      style={{ color: feature.color }}
+                      style={{
+                        color: feature.live
+                          ? feature.color
+                          : "rgba(255, 255, 255, 0.6)",
+                      }}
                     >
-                      Active
+                      {feature.status}
                     </span>
                   </div>
                 </div>

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.galileoprotocol.io/dpp/dpp-core.schema.json",
   "title": "Galileo DPP Core Schema",
-  "description": "Digital Product Passport core schema with ESPR 2024/1781 mandatory fields. Uses Schema.org IndividualProduct as base vocabulary extended with Galileo namespace.",
+  "description": "Digital Product Passport core schema designed to support ESPR 2024/1781. Uses Schema.org IndividualProduct as base vocabulary extended with Galileo namespace.",
   "type": "object",
   "required": [
     "@context",
@@ -89,7 +89,7 @@
       "pattern": "^[A-Z]{3}$"
     },
     "materialComposition": {
-      "description": "ESPR mandatory: Array of material components with percentages (must sum to 100)",
+      "description": "Required by this schema, designed to support ESPR: Array of material components with percentages (must sum to 100)",
       "type": "array",
       "minItems": 1,
       "items": {
@@ -97,15 +97,15 @@
       }
     },
     "carbonFootprint": {
-      "description": "ESPR mandatory: Carbon footprint data per ISO 14067",
+      "description": "Required by this schema, designed to support ESPR: Carbon footprint data per ISO 14067",
       "$ref": "#/definitions/CarbonFootprint"
     },
     "repairInstructions": {
-      "description": "ESPR mandatory: Repair and maintenance information",
+      "description": "Required by this schema, designed to support ESPR: Repair and maintenance information",
       "$ref": "#/definitions/RepairGuide"
     },
     "complianceDeclaration": {
-      "description": "ESPR mandatory: Regulatory compliance declaration",
+      "description": "Required by this schema, designed to support ESPR: Regulatory compliance declaration",
       "$ref": "#/definitions/ComplianceDeclaration"
     },
     "image": {
@@ -284,7 +284,7 @@
     },
     "MaterialComponent": {
       "type": "object",
-      "description": "ESPR material composition component",
+      "description": "Material composition component",
       "required": ["@type", "material", "percentage"],
       "properties": {
         "@type": {
@@ -333,7 +333,7 @@
     },
     "CarbonFootprint": {
       "type": "object",
-      "description": "ESPR carbon footprint data per ISO 14067",
+      "description": "Carbon footprint data per ISO 14067",
       "required": ["@type", "totalCO2e", "unit", "scope", "methodology"],
       "properties": {
         "@type": {
@@ -397,7 +397,7 @@
     },
     "RepairGuide": {
       "type": "object",
-      "description": "ESPR repair and maintenance information",
+      "description": "Repair and maintenance information",
       "required": ["@type", "guideUrl", "availableLanguages", "repairabilityIndex"],
       "properties": {
         "@type": {
@@ -491,7 +491,7 @@
     },
     "ComplianceDeclaration": {
       "type": "object",
-      "description": "ESPR regulatory compliance declaration",
+      "description": "Regulatory compliance declaration made by the issuer",
       "required": ["@type", "regulation", "compliant", "declarationDate"],
       "properties": {
         "@type": {
@@ -500,7 +500,7 @@
         },
         "regulation": {
           "type": "string",
-          "description": "Regulation reference (e.g., ESPR 2024/1781)"
+          "description": "Regulation reference (e.g., REACH 1907/2006)"
         },
         "regulationUri": {
           "type": "string",
@@ -722,15 +722,15 @@
         "value": "09506000134352"
       },
       "serialNumber": "HK2024A001",
-      "name": "Birkin 25 Togo Gold",
+      "name": "Aurelle 25 Togo Gold",
       "brand": {
         "@type": "Brand",
-        "@id": "did:galileo:brand:hermes",
-        "name": "Hermes"
+        "@id": "did:galileo:brand:maison-aurelle",
+        "name": "Maison Aurelle"
       },
       "manufacturer": {
         "@type": "Organization",
-        "name": "Hermes Sellier",
+        "name": "Maison Aurelle Leather Workshops",
         "address": {
           "@type": "PostalAddress",
           "addressCountry": "FRA"
@@ -771,13 +771,13 @@
       },
       "repairInstructions": {
         "@type": "RepairGuide",
-        "guideUrl": "https://www.hermes.com/care/leather",
+        "guideUrl": "https://www.maison-aurelle.example/care/leather",
         "availableLanguages": ["en", "fr", "zh", "ja"],
         "repairabilityIndex": 9.5
       },
       "complianceDeclaration": {
         "@type": "ComplianceDeclaration",
-        "regulation": "ESPR 2024/1781",
+        "regulation": "REACH 1907/2006",
         "compliant": true,
         "declarationDate": "2024-03-15"
       }

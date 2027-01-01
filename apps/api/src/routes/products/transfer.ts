@@ -18,13 +18,18 @@ import { enqueueWebhookEvent } from "../../services/webhooks/outbox.js";
 export default async function transferProductRoute(fastify: FastifyInstance) {
   fastify.post<{
     Params: { id: string };
-    Body: { toAddress: string };
+    Body: { toAddress: string; jurisdiction?: string };
   }>(
     "/products/:id/transfer",
     {
       onRequest: [fastify.authenticate, requireRole("BRAND_ADMIN", "ADMIN")],
       schema: {
-        description: "Transfer a product to a new wallet address",
+        description:
+          "Transfer a product to a new wallet address. " +
+          "Runs the compliance modules first: brand authorization and service center " +
+          "rules are enforced; the jurisdiction is checked only when the caller " +
+          "declares one; the sanctions module is an extension point with no list " +
+          "connected, so it does not screen the address.",
         tags: ["Products"],
         security: [{ cookieAuth: [] }],
         params: {
@@ -38,6 +43,14 @@ export default async function transferProductRoute(fastify: FastifyInstance) {
             toAddress: {
               type: "string",
               description: "Destination Ethereum wallet address (0x...)",
+            },
+            jurisdiction: {
+              type: "string",
+              pattern: "^[A-Za-z]{2}(-[A-Za-z0-9]{1,3})?$",
+              description:
+                "Destination declared by the caller: ISO 3166-1 alpha-2 country " +
+                "(FR) or ISO 3166-2 region (UA-43). Not verified; without it the " +
+                "jurisdiction is not checked.",
             },
           },
           required: ["toAddress"],
@@ -141,6 +154,7 @@ export default async function transferProductRoute(fastify: FastifyInstance) {
               userId: user.sub,
               userRole: user.role,
               userBrandId: user.brandId ?? null,
+              jurisdiction: request.body.jurisdiction ?? null,
               // brandCpoEmail: undefined means "not configured" → CPO check passes
               brandCpoEmail: product.brand?.cpoEmail ?? undefined,
             };

@@ -226,6 +226,8 @@ function statusLabel(status: string | undefined, onChain: boolean) {
   switch (status?.toLowerCase()) {
     case "verified":
       return onChain ? "Verified" : "Active";
+    case "active":
+      return "Active";
     case "recalled":
       return "Recalled";
     default:
@@ -253,7 +255,7 @@ const EVENT_LABELS: Record<string, string> = {
   MINTED: "Passport minted",
   RECALLED: "Product recalled",
   TRANSFERRED: "Ownership transferred",
-  VERIFIED: "Product verified",
+  VERIFIED: "Verification recorded",
 };
 
 function formatEventDate(timestamp: string): string {
@@ -408,7 +410,7 @@ function BlockchainBadge({
           </svg>
         </div>
         <span className="text-sm font-medium text-yellow-400">
-          Blockchain mismatch
+          Not verified on blockchain
         </span>
       </div>
     );

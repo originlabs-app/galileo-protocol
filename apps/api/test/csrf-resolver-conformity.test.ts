@@ -288,14 +288,14 @@ describe("CSRF + Resolver Conformity + GTIN Padding", () => {
       expect(body["@context"]).toEqual(JSONLD_CONTEXT);
     });
 
-    it("maps ACTIVE status to 'verified'", async () => {
+    it("maps ACTIVE status to 'active' without on-chain confirmation", async () => {
       const response = await app.inject({
         method: "GET",
         url: `/01/${mintedGtin}/21/${mintedSerial}`,
       });
 
       const body = response.json();
-      expect(body.status).toBe("verified");
+      expect(body.status).toBe("active");
       // Raw ACTIVE should not appear
       expect(JSON.stringify(body)).not.toContain('"ACTIVE"');
     });

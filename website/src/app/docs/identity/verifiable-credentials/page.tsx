@@ -11,12 +11,19 @@ export default function VerifiableCredentialsPage() {
       <h1>Verifiable Credentials</h1>
 
       <p>
-        Galileo uses W3C Verifiable Credentials (VCs) for off-chain claims about
-        products and entities. VCs provide cryptographically verifiable
+        The Galileo specifications use W3C Verifiable Credentials (VCs) for
+        off-chain claims about products and entities. VCs provide cryptographically verifiable
         statements without requiring real-time issuer contact.
       </p>
 
       <h2>Credential Types</h2>
+
+      <p>
+        <em>
+          Fictional example. Every <code>*.galileoprotocol.io</code> address
+          other than <code>www</code> is an illustrative URL, not live yet.
+        </em>
+      </p>
 
       <h3>Digital Product Passport</h3>
       <pre><code>{`{
@@ -25,12 +32,12 @@ export default function VerifiableCredentialsPage() {
     "https://vocab.galileoprotocol.io/v1"
   ],
   "type": ["VerifiableCredential", "DigitalProductPassport"],
-  "issuer": "did:galileo:brand:hermes",
+  "issuer": "did:galileo:brand:maison-aurelle",
   "validFrom": "2024-01-15T00:00:00Z",
   "credentialSubject": {
     "id": "did:galileo:01:00614141123452:21:ABC123",
     "gtin": "00614141123452",
-    "productName": "Birkin 25",
+    "productName": "Example Bag 25",
     "materials": [
       {"type": "Leather", "origin": "France", "certified": true}
     ],
@@ -45,7 +52,7 @@ export default function VerifiableCredentialsPage() {
     "https://vocab.galileoprotocol.io/v1"
   ],
   "type": ["VerifiableCredential", "AuthenticityCredential"],
-  "issuer": "did:galileo:brand:hermes",
+  "issuer": "did:galileo:brand:maison-aurelle",
   "credentialSubject": {
     "id": "did:galileo:01:00614141123452:21:ABC123",
     "authenticityStatus": "VERIFIED",
@@ -61,7 +68,7 @@ export default function VerifiableCredentialsPage() {
     "https://vocab.galileoprotocol.io/v1"
   ],
   "type": ["VerifiableCredential", "KYCCredential"],
-  "issuer": "did:galileo:issuer:onfido",
+  "issuer": "did:galileo:issuer:example-kyc-provider",
   "credentialSubject": {
     "id": "did:galileo:customer:0x1234abcd",
     "verificationLevel": "FULL",
@@ -88,13 +95,13 @@ export default function VerifiableCredentialsPage() {
 
       <h3>Revocation</h3>
       <p>
-        Credentials can be revoked using a StatusList2021 registry. Revocation
+        Credentials can be revoked using a W3C Bitstring Status List. Revocation
         is checked during verification.
       </p>
 
       <h2>Proof Formats</h2>
       <p>
-        Galileo supports multiple proof formats for crypto-agility:
+        The specifications allow several proof formats for crypto-agility:
       </p>
       <ul>
         <li><strong>JsonWebSignature2020</strong> — Current default (ECDSA)</li>
@@ -104,11 +111,12 @@ export default function VerifiableCredentialsPage() {
 
       <h2>Storage</h2>
       <p>
-        Credentials are stored off-chain with on-chain hash anchoring:
+        The specifications describe this storage model. The reference contracts
+        do not store a credential hash today:
       </p>
       <ul>
         <li>Full credential in encrypted off-chain storage</li>
-        <li>Content hash registered on-chain for integrity</li>
+        <li>Content hash anchored on-chain for integrity</li>
         <li>Access controlled via resolver permissions</li>
       </ul>
     </>

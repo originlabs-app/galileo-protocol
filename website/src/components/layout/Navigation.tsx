@@ -203,7 +203,7 @@ export function Navigation() {
                 </svg>
               </a>
               <span className="text-xs text-white/20">
-                Galileo Protocol · MMXXVI
+                Galileo Protocol · MMXXVII
               </span>
             </div>
           </div>

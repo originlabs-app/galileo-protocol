@@ -167,7 +167,7 @@ function SubcategorySection({ name, specs, category }: SubcategorySectionProps) 
           ({specs.length} spec{specs.length !== 1 ? 's' : ''})
         </span>
       </h2>
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {specs.map((spec) => (
           <SpecCard key={spec.slug} spec={spec} category={category} />
         ))}
@@ -255,7 +255,7 @@ export default async function CategoryPage({
           if (specsInSubcat.length === specs.length) {
             // All specs are at root - just show the grid
             return (
-              <div key="_root" className="grid md:grid-cols-2 gap-4 mb-10">
+              <div key="_root" className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
                 {specsInSubcat.map((spec) => (
                   <SpecCard key={spec.slug} spec={spec} category={category} />
                 ))}

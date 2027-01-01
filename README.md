@@ -7,7 +7,7 @@
 
 > *Protecting brand heritage and human craftsmanship through a common interoperable language.*
 
-**Galileo Protocol — B2B SaaS for luxury product authentication via DPP (Digital Product Passports)**
+> **Status:** running on the public Base Sepolia test network. The smart contracts have not been independently audited, the Markdown specifications are drafts, and nothing here is deployed on a main network.
 
 ---
 
@@ -27,20 +27,20 @@ The Galileo Protocol provides specifications for Digital Product Passports, dece
 
 ### Key Features
 
-- **Privacy-First Architecture** — No personal data on-chain (GDPR compliant)
-- **Digital Product Passports** — ESPR 2024/1781 ready schemas
-- **Compliant Transfers** — ERC-3643 token standard with modular compliance
+- **Privacy by design** — Personal data stays in the database; only product identifiers and wallet addresses go on-chain
+- **Digital Product Passports** — Schemas designed around the ESPR framework regulation (EU) 2024/1781
+- **Permissioned Transfers** — ERC-3643 token contracts with modular transfer rules
 - **Authentication & RBAC** — httpOnly cookie auth, UserPublic/UserInternal roles, CSRF header protection (`X-Galileo-Client`), SIWE wallet login, Smart Wallet (ERC-1271)
 - **Product Management** — CRUD operations with GTIN validation, DID generation (`did:galileo`), Dashboard product pages (list, create, detail)
-- **Blockchain Integration** — Live Base Sepolia minting verified with per-product ERC-3643 `GalileoToken` deployments, embedded contract bytecode for API runtime minting, synthetic fallback when chain writes are disabled, and optimistic concurrency control (updateMany WHERE status=DRAFT)
+- **Blockchain Integration** — One ERC-3643 `GalileoToken` contract per product on Base Sepolia. Without a configured wallet the API records a simulated mint, which the verifier never shows as verified
 - **GS1 Conformity** — Digital Link 1.6.0 resolver with 14-digit GTIN padding, check digit validation, JSON-LD with custom `galileo`/`gs1` context namespaces
-- **Security Hardening** — Scoped content-type parser, brandId null guards, validation bounds (name 255, serial 100, desc 2000, brandName 255), portable test DB (`DATABASE_URL_TEST`), SSR-safe refresh token handling, AuthProvider Context (single /auth/me fetch), CSRF on POST/PATCH/DELETE/PUT, E2E in CI with pnpm cache
-- **Shared Validation** — Robust URL encoding, DID GTIN check digit fixes, `padGtin14()` normalization, 8 luxury categories aligned across API/dashboard/shared
-- **GDPR Compliance** — Data export (Art. 15) and erasure (Art. 17) endpoints, PII-free structured logging, DPIA scaffold
+- **Input validation** — Bounded fields (name 255, serial 20, description 2000, brand name 255), CSRF header on every mutating request, products scoped to the user's brand
+- **Shared Validation** — GTIN check digits, 14-digit GTIN normalization, DID and GS1 URL helpers, 8 product categories shared by the API and the apps
+- **Data rights** — Data export (GDPR Art. 15) and erasure (Art. 17) endpoints, personal data redacted from logs
 - **Audit Trail** — Append-only audit log with CSV/JSON export, actor sanitization on user deletion
 - **Wallet Authentication** — SIWE (EIP-4361) login, ERC-1271 Smart Wallet support (Coinbase), nonce-protected wallet linking
 - **Batch Operations** — CSV import (up to 500 products) and batch mint (up to 100), with row-level validation and error reporting
-- **Transfer Compliance** — 5-module compliance check (jurisdiction, sanctions, brand auth, CPO, service center)
+- **Transfer rules** — Five checks before a transfer (jurisdiction, blocklist, brand authorization, CPO contact, service center). The sanctions blocklist ships empty, and API transfers update the database only, not the chain yet
 - **Webhook System** — Outbox pattern with HMAC-SHA256 signing and exponential backoff retry
 - **Observability** — Sentry error tracking, Vercel Analytics, structured Pino logging with PII redaction
 - **Deployment Ready** — Vercel configs for frontend apps, multi-stage Dockerfile for API, HEALTHCHECK directive
@@ -49,7 +49,7 @@ The Galileo Protocol provides specifications for Digital Product Passports, dece
 
 ## Architecture & Tech Stack
 
-**Turborepo** monorepo using **pnpm** (exact semver pinned):
+**Turborepo** monorepo using **pnpm** (versions locked by `pnpm-lock.yaml`):
 - **API**: Fastify 5 server, Prisma 7, PostgreSQL
 - **Dashboard**: Next.js app, shadcn/ui, Playwright e2e tests
 - **Scanner**: Next.js PWA with QR scanning (barcode-detector), material composition display, GS1 deep links
@@ -69,30 +69,32 @@ The Galileo Protocol provides specifications for Digital Product Passports, dece
    pnpm install
    ```
 
-2. **Setup Database:**
-   Ensure PostgreSQL is running. Run initialization script:
+2. **Create the databases** (development and tests):
    ```bash
-   ./init.sh
+   createdb galileo_dev
+   createdb galileo_test
    ```
-   *(Creates required databases including test isolation `galileo_test`)*
 
-3. **Configure Environment:**
-   Copy the example environment file for the API:
+3. **Configure the API:**
    ```bash
    cp apps/api/.env.example apps/api/.env
    ```
+   Set `DATABASE_URL` to your PostgreSQL user and replace both JWT secrets.
 
-4. **Initialize Database & Seed:**
-   *(Guarded for production)*
+4. **Create the tables and sample data:**
    ```bash
+   pnpm --filter @galileo/api exec prisma generate
    pnpm db:push
    pnpm db:seed
    ```
+   The seed creates the `admin@galileo.test` account with the password set in `SEED_ADMIN_PASSWORD`.
 
-5. **Start Development Servers:**
+5. **Start the API, dashboard and verifier:**
    ```bash
    pnpm dev
    ```
+   API on port 4000, dashboard on port 3000, verifier on port 3001. Without a blockchain wallet,
+   minting is simulated and the verifier shows "Not verified on blockchain".
 
 ### Wallet Integration
 
@@ -105,20 +107,25 @@ The Galileo Protocol provides specifications for Digital Product Passports, dece
 
 ## Testing
 
-**443 unit/integration tests + 75 Playwright browser tests.** Test database (`galileo_test`) is isolated via `DATABASE_URL_TEST`.
+| Suite | Scope |
+|-------|-------|
+| `packages/shared` | GTIN validation, DID generation, schemas |
+| `apps/api` | Accounts, products, minting, resolver, verification, transfers, webhooks, audit log |
+| `apps/dashboard/e2e` | Playwright browser tests for the dashboard and the verifier |
+| `contracts/test` | Foundry tests for the identity, token and compliance contracts |
 
-| Suite | Tests | Scope |
-|-------|-------|-------|
-| @galileo/shared | 74 | GTIN validation, DID generation, auth schemas, user types |
-| @galileo/api | 369 | Auth, Products, Security, Mint, Resolver/QR, CSRF, Health, Logging, GDPR, Upload, Recall, Transfer, Verify, Link-Wallet, Sentry, Webhooks, Batch-Import, Batch-Mint, SIWE, Audit, Audit-Export |
-| Playwright e2e | 75 tests | Auth, product lifecycle, dashboard home, product filters, product upload, transfer compliance, audit export, batch import, SIWE + wallet auth, scanner offline replay |
+The API tests need the tables in the test database, which is separate from the development one:
 
 ```bash
-pnpm test              # Unit/integration tests (443)
-pnpm --filter dashboard exec playwright test  # Playwright browser tests (75)
-pnpm turbo typecheck   # TypeScript validation
-pnpm turbo lint        # ESLint
-pnpm turbo build       # Full build
+export DATABASE_URL_TEST="postgresql://YOUR_USER@localhost:5432/galileo_test"
+env DATABASE_URL="$DATABASE_URL_TEST" pnpm db:push
+
+pnpm test                                      # Unit and integration tests
+pnpm --filter @galileo/dashboard exec playwright install chromium
+pnpm --filter @galileo/dashboard test:e2e      # Browser tests
+(cd contracts && forge test)                   # Smart contract tests, requires Foundry
+pnpm typecheck && pnpm lint
+NEXT_PUBLIC_API_URL=http://localhost:4000 NEXT_PUBLIC_RESOLVER_BASE_URL=http://localhost:4000 pnpm build
 ```
 
 ---
@@ -127,7 +134,7 @@ pnpm turbo build       # Full build
 
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
-| POST | `/auth/register` | public | Create account (+ optional brand) |
+| POST | `/auth/register` | public | Create account (an administrator assigns the brand) |
 | POST | `/auth/login` | public | Login (sets httpOnly cookies) |
 | POST | `/auth/logout` | authenticated | Clear cookies |
 | POST | `/auth/refresh` | cookie | Refresh access token |
@@ -146,7 +153,7 @@ pnpm turbo build       # Full build
 | POST | `/products/:id/mint` | BRAND_ADMIN+ | Mint product (real chain write when configured, synthetic fallback otherwise) |
 | POST | `/products/:id/recall` | BRAND_ADMIN+ | Recall product (ACTIVE -> RECALLED) |
 | POST | `/products/:id/transfer` | BRAND_ADMIN+ | Transfer to wallet (with compliance check) |
-| POST | `/products/:id/verify` | public | Record verification event |
+| POST | `/products/:id/verify` | public | Compare with the contract, record an event when it matches |
 | POST | `/products/:id/upload` | BRAND_ADMIN+ | Upload product image (multipart) |
 | GET | `/products/:id/qr` | authenticated | QR code (PNG) |
 | GET | `/products/stats` | authenticated | Product statistics |
@@ -155,25 +162,23 @@ pnpm turbo build       # Full build
 | GET | `/01/:gtin/21/:serial` | public | GS1 Digital Link resolver (JSON-LD) |
 | GET | `/audit-log` | ADMIN | Audit log entries (paginated) |
 | GET | `/audit-log/export` | ADMIN | Export audit log (CSV/JSON) |
-| POST | `/webhooks` | ADMIN | Register webhook subscription |
-| GET | `/webhooks` | ADMIN | List webhook subscriptions |
+| POST | `/webhooks` | BRAND_ADMIN+ | Register webhook subscription |
+| GET | `/webhooks` | BRAND_ADMIN+ | List webhook subscriptions |
 
 ---
 
 ## Security
 
-Security hardened across 10 sprints of development:
-
 - **Authentication:** httpOnly cookies (SameSite=Lax), SHA-256 hashed refresh tokens, timing-safe login, CSRF header (`X-Galileo-Client`) on all mutating requests (POST/PATCH/DELETE/PUT)
 - **Authorization:** RBAC with brandId scoping on all product routes, null-brandId guard (403)
-- **Input Validation:** Zod schemas with bounds (name ≤255, serial ≤100, description ≤2000, brandName ≤255), scoped JSON parser (no global content-type override)
+- **Input Validation:** Zod schemas with bounds (name ≤255, serial ≤20, description ≤2000, brandName ≤255), scoped JSON parser (no global content-type override)
 - **Frontend:** AuthProvider Context (single /auth/me fetch), SSR-safe AuthGuard (useSyncExternalStore), no localStorage tokens
 - **Concurrency:** Optimistic concurrency control on mint (updateMany WHERE status=DRAFT, atomic 409 on race)
-- **CI/CD:** pnpm cache + frozen-lockfile, Playwright E2E in CI, production API build for E2E, portable paths
+- **CI/CD:** pnpm cache + frozen-lockfile, Playwright E2E in CI, production API build for E2E
 - **GS1 Conformity:** GTIN check digit validation, 14-digit padding normalization, JSON-LD with IndividualProduct type and custom galileo/gs1 context
-- **Cookie Hardening:** `__Host-galileo_at` (access) + `__Secure-galileo_rt` (refresh) prefixes in production, signed cookies via `@fastify/cookie`
+- **Cookie Hardening:** `__Host-galileo_at` (access) + `__Secure-galileo_rt` (refresh) prefixes in production, carrying signed JWTs
 - **Wallet Security:** Nonce-protected wallet linking (5-min TTL), SIWE with one-time nonce, ERC-1271 Smart Wallet verification
-- **Compliance:** Transfer compliance check (5 modules), GDPR Art. 15/17 endpoints, audit trail with PII sanitization
+- **Data protection:** GDPR Art. 15/17 endpoints, audit trail with personal data removed on account deletion
 
 See [SECURITY.md](SECURITY.md) for vulnerability reporting.
 
@@ -188,7 +193,7 @@ See [SECURITY.md](SECURITY.md) for vulnerability reporting.
 │   └── scanner/               # Next.js scanner PWA (QR scanning, GS1 deep links)
 ├── packages/
 │   └── shared/                # @galileo/shared utilities
-├── contracts/                 # Solidity interfaces
+├── contracts/                 # Solidity contracts and Foundry tests
 ├── website/                   # Next.js documentation portal
 └── specifications/            # Schemas, guides, DID methods
 ```

@@ -85,7 +85,7 @@
           "type": "string",
           "format": "uri",
           "description": "The GS1 Digital Link URI identifying the product",
-          "pattern": "^https://id\\.galileo\\.luxury/(01|8006|8010|253)/",
+          "pattern": "^https://id\\.galileoprotocol\\.io/(01|8006|8010|253)/",
           "examples": [
             "https://id.galileoprotocol.io/01/09506000134352/21/ABC123"
           ]
@@ -94,7 +94,7 @@
           "type": "string",
           "maxLength": 500,
           "description": "Human-readable description of the product",
-          "examples": ["Birkin 25 Togo Gold"]
+          "examples": ["Aurelle 25 Togo Gold"]
         },
         "https://gs1.org/voc/defaultLink": {
           "$ref": "#/$defs/LinkArray",
@@ -158,11 +158,11 @@
         },
         "https://vocab.galileoprotocol.io/complianceDPP": {
           "$ref": "#/$defs/LinkArray",
-          "description": "ESPR mandatory fields only for compliance verification. Access: Regulators."
+          "description": "Compliance fields of the DPP only. Access: Regulators."
         },
         "https://vocab.galileoprotocol.io/espr": {
           "$ref": "#/$defs/LinkArray",
-          "description": "ESPR compliance bundle with all required data. Access: Regulators."
+          "description": "Bundle of data supporting ESPR compliance checks. Access: Regulators."
         },
         "https://vocab.galileoprotocol.io/provenance": {
           "$ref": "#/$defs/LinkArray",
@@ -298,7 +298,7 @@
       "linkset": [
         {
           "anchor": "https://id.galileoprotocol.io/01/09506000134352/21/ABC123",
-          "itemDescription": "Birkin 25 Togo Gold",
+          "itemDescription": "Aurelle 25 Togo Gold",
           "https://gs1.org/voc/defaultLink": [
             {
               "href": "https://resolver.galileoprotocol.io/dpp/09506000134352/ABC123",
@@ -393,7 +393,7 @@
       "linkset": [
         {
           "anchor": "https://id.galileoprotocol.io/01/09506000134352",
-          "itemDescription": "Birkin 25 Togo (Model)",
+          "itemDescription": "Aurelle 25 Togo (Model)",
           "https://gs1.org/voc/defaultLink": [
             {
               "href": "https://resolver.galileoprotocol.io/product/09506000134352",

@@ -1,12 +1,11 @@
 /**
- * CPO (Chief Privacy Officer) contact compliance module.
+ * CPO (Certified Pre-Owned) contact module.
  *
- * Validates that the product's brand has a valid CPO email address registered,
- * as required for GDPR/data protection compliance in transfer workflows.
+ * Extension point: it only rejects a brand whose Certified Pre-Owned contact is
+ * set but empty. It does not check that the product itself was certified.
  *
  * The route pre-fetches `brand.cpoEmail` and passes it as `ctx.brandCpoEmail`.
- * If no email is provided (brand hasn't configured CPO enforcement), the check
- * passes — enforcement is opt-in per brand.
+ * A brand without a contact has not opted in, so the check passes.
  */
 
 import type { ComplianceContext, ComplianceResult } from "./index.js";
@@ -25,8 +24,7 @@ export async function cpoCheck(
       passed: false,
       module: "cpo",
       reason:
-        "Brand has no valid CPO contact registered. " +
-        "A Chief Privacy Officer email is required for transfer compliance.",
+        "The Certified Pre-Owned (CPO) contact of the brand is empty.",
     };
   }
 

@@ -44,7 +44,7 @@ export interface HealthResponse {
 
 /** Blockchain verification result attached to resolver responses */
 export interface BlockchainVerification {
-  /** Whether on-chain data is consistent with DB (product ACTIVE + minted + found on-chain) */
+  /** Whether the product is ACTIVE and its contract, still in service, carries the same DID, GTIN and serial number */
   verified: boolean;
   /** Minting transaction hash */
   txHash: string;

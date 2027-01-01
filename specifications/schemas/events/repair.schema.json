@@ -369,8 +369,8 @@
       "bizStep": "cbv:BizStep-repairing",
       "disposition": "cbv:Disp-active",
       "readPoint": {
-        "id": "urn:epc:id:sgln:3014178.00050.0",
-        "galileo:facilityDID": "did:galileo:facility:hermes-spa-faubourg"
+        "id": "urn:epc:id:sgln:9506000.00050.0",
+        "galileo:facilityDID": "did:galileo:facility:maison-aurelle-care-paris"
       },
       "inputEPCList": [
         "https://id.gs1.org/01/09506000134352/21/HK2024A001"
@@ -382,18 +382,18 @@
         "galileo:repairType": "leather_reconditioning",
         "galileo:repairDescription": "Complete leather reconditioning including deep cleaning, nourishing treatment, corner restoration, and edge repainting. Minor scratches buffed. Hardware polished.",
         "galileo:technicianId": "did:galileo:technician:spa-maitre-4521",
-        "galileo:technicianCertifications": ["Hermes Leather Master", "LWG Specialist"],
+        "galileo:technicianCertifications": ["Maison Aurelle Leather Master", "LWG Specialist"],
         "galileo:partsReplaced": [],
         "galileo:serviceOrderRef": "SPA-2026-08421",
-        "galileo:serviceCenter": "did:galileo:brand:hermes",
-        "galileo:serviceCenterName": "Hermes Spa - Faubourg Saint-Honore",
+        "galileo:serviceCenter": "did:galileo:brand:maison-aurelle",
+        "galileo:serviceCenterName": "Maison Aurelle Care Atelier - Paris",
         "galileo:serviceCenterType": "brand_owned",
         "galileo:serviceStartDate": "2026-04-01",
         "galileo:serviceCompletionDate": "2026-04-10",
         "galileo:serviceDuration": "P9D",
         "galileo:laborHours": 4.5,
         "galileo:qualityControlPassed": true,
-        "galileo:qcInspectorId": "did:galileo:inspector:hermes-qc-7812",
+        "galileo:qcInspectorId": "did:galileo:inspector:maison-aurelle-qc-7812",
         "galileo:testingPerformed": [
           {
             "testType": "leather_quality",
@@ -418,7 +418,7 @@
         "warrantyDuration": "P6M",
         "warrantyStartDate": "2026-04-10",
         "warrantyCoverage": "Reconditioning work performed",
-        "warrantyTermsUrl": "https://www.hermes.com/spa-warranty"
+        "warrantyTermsUrl": "https://www.maison-aurelle.example/service-warranty"
       },
       "galileo:costCategory": "warranty_covered",
       "galileo:productDID": "did:galileo:01:09506000134352:21:HK2024A001"
@@ -435,54 +435,54 @@
       "bizStep": "cbv:BizStep-repairing",
       "disposition": "cbv:Disp-active",
       "readPoint": {
-        "id": "urn:epc:id:sgln:7610001.00001.0",
-        "galileo:facilityDID": "did:galileo:facility:patek-geneva-service"
+        "id": "urn:epc:id:sgln:9506000.00001.0",
+        "galileo:facilityDID": "did:galileo:facility:atelier-corvane-geneva-service"
       },
       "inputEPCList": [
-        "https://id.gs1.org/01/07610001000012/21/PP2020N001"
+        "https://id.gs1.org/01/09506000200033/21/AC2020N001"
       ],
       "outputEPCList": [
-        "https://id.gs1.org/01/07610001000012/21/PP2020N001"
+        "https://id.gs1.org/01/09506000200033/21/AC2020N001"
       ],
       "ilmd": {
         "galileo:repairType": "movement_service",
-        "galileo:repairDescription": "Complete movement overhaul. Disassembly, ultrasonic cleaning, inspection of all components, replacement of mainspring and worn wheels, lubrication with Patek Philippe approved oils, timing regulation, water resistance restoration.",
-        "galileo:technicianId": "did:galileo:technician:patek-horloger-2847",
-        "galileo:technicianCertifications": ["WOSTEP Master", "Patek Philippe Certified Horloger"],
+        "galileo:repairDescription": "Complete movement overhaul. Disassembly, ultrasonic cleaning, inspection of all components, replacement of mainspring and worn wheels, lubrication with Atelier Corvane approved oils, timing regulation, water resistance restoration.",
+        "galileo:technicianId": "did:galileo:technician:atelier-corvane-horloger-2847",
+        "galileo:technicianCertifications": ["WOSTEP Master", "Atelier Corvane Certified Watchmaker"],
         "galileo:partsReplaced": [
           {
             "partType": "mainspring",
-            "partNumber": "PP-5711-MS-001",
+            "partNumber": "AC-4021-MS-001",
             "origin": "oem_new",
-            "supplierDID": "did:galileo:supplier:patek-parts",
+            "supplierDID": "did:galileo:supplier:atelier-corvane-parts",
             "material": "Nivaflex NM",
             "warrantyIncluded": true
           },
           {
             "partType": "third_wheel",
-            "partNumber": "PP-5711-TW-002",
+            "partNumber": "AC-4021-TW-002",
             "origin": "oem_new",
-            "supplierDID": "did:galileo:supplier:patek-parts",
+            "supplierDID": "did:galileo:supplier:atelier-corvane-parts",
             "warrantyIncluded": true
           },
           {
             "partType": "gaskets",
-            "partNumber": "PP-5711-GSK-SET",
+            "partNumber": "AC-4021-GSK-SET",
             "origin": "oem_new",
-            "supplierDID": "did:galileo:supplier:patek-parts",
+            "supplierDID": "did:galileo:supplier:atelier-corvane-parts",
             "warrantyIncluded": true
           }
         ],
-        "galileo:serviceOrderRef": "PPGS-2029-14872",
-        "galileo:serviceCenter": "did:galileo:brand:patek-philippe",
-        "galileo:serviceCenterName": "Patek Philippe Geneva Service Center",
+        "galileo:serviceOrderRef": "ACGS-2029-14872",
+        "galileo:serviceCenter": "did:galileo:brand:atelier-corvane",
+        "galileo:serviceCenterName": "Atelier Corvane Geneva Service Center",
         "galileo:serviceCenterType": "brand_owned",
         "galileo:serviceStartDate": "2029-06-15",
         "galileo:serviceCompletionDate": "2029-08-20",
         "galileo:serviceDuration": "P2M5D",
         "galileo:laborHours": 24,
         "galileo:qualityControlPassed": true,
-        "galileo:qcInspectorId": "did:galileo:inspector:patek-qc-master",
+        "galileo:qcInspectorId": "did:galileo:inspector:atelier-corvane-qc-master",
         "galileo:testingPerformed": [
           {
             "testType": "accuracy_timing",
@@ -524,15 +524,15 @@
         "warrantyDuration": "P2Y",
         "warrantyStartDate": "2029-08-20",
         "warrantyCoverage": "Movement and water resistance",
-        "warrantyTermsUrl": "https://www.patek.com/service-warranty"
+        "warrantyTermsUrl": "https://www.atelier-corvane.example/service-warranty"
       },
       "galileo:costCategory": "major_service",
       "galileo:customerApproval": {
         "approvalDate": "2029-06-20",
         "approvalMethod": "email",
-        "quotationRef": "PPGS-Q-2029-14872"
+        "quotationRef": "ACGS-Q-2029-14872"
       },
-      "galileo:productDID": "did:galileo:01:07610001000012:21:PP2020N001"
+      "galileo:productDID": "did:galileo:01:09506000200033:21:AC2020N001"
     }
   ]
 }

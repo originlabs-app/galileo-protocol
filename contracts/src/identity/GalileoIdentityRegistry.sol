@@ -39,7 +39,7 @@ import {IGalileoTrustedIssuersRegistry} from "../interfaces/identity/ITrustedIss
  *
  *      Specification: GSPEC-IDENTITY-006
  *
- * @custom:security-contact security@galileoprotocol.io
+ * @custom:security-contact https://github.com/originlabs-app/galileo-protocol/security/advisories/new
  */
 contract GalileoIdentityRegistry is IGalileoIdentityRegistry, AccessControlEnumerable {
     // ============ Roles ============
@@ -486,6 +486,8 @@ contract GalileoIdentityRegistry is IGalileoIdentityRegistry, AccessControlEnume
             }
 
             if (foundTopic != _claimTopic) continue;
+            // The identity contract is controlled by its holder: only accept the issuer we looked up
+            if (issuer != address(trustedIssuers[i])) continue;
 
             try IClaimIssuer(issuer).isClaimValid(userIdentity, _claimTopic, sig, data)
                 returns (bool valid)
@@ -503,7 +505,7 @@ contract GalileoIdentityRegistry is IGalileoIdentityRegistry, AccessControlEnume
      *      Consent is represented as a claim on the user's identity with topic =
      *      keccak256(abi.encode("galileo.consent.brand", _requestingBrand)).
      *      M-3 fix: the issuer of the consent claim must be in the trusted registry and
-     *      the claim signature must be valid — self-issued claims are rejected.
+     *      not suspended, and the claim signature must be valid — self-issued claims are rejected.
      */
     function _hasConsent(address _userAddress, address _requestingBrand) internal view returns (bool) {
         IIdentity userIdentity = identity(_userAddress);
@@ -538,6 +540,8 @@ contract GalileoIdentityRegistry is IGalileoIdentityRegistry, AccessControlEnume
 
             // M-3: Confirm the issuer is registered in the trusted issuers registry
             if (!_trustedIssuersRegistry.isTrustedIssuer(issuer)) continue;
+            // H-4: a suspended issuer must not validate consent either
+            if (IGalileoTrustedIssuersRegistry(address(_trustedIssuersRegistry)).isIssuerSuspended(issuer)) continue;
 
             // Validate the claim signature via the issuer contract
             try IClaimIssuer(issuer).isClaimValid(userIdentity, consentTopic, sig, data) returns (bool valid) {

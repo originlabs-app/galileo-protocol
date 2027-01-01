@@ -2,7 +2,8 @@
  * Webhook outbox — PostgreSQL-backed queue for reliable webhook delivery.
  *
  * When a product event occurs (MINTED, TRANSFERRED, RECALLED, VERIFIED),
- * the outbox creates entries in WebhookDelivery for all matching subscriptions.
+ * the outbox creates entries in WebhookDelivery for the matching subscriptions of
+ * the product's brand. Every subscription belongs to one brand.
  * A background worker processes the queue and attempts delivery with exponential backoff.
  *
  * Deliveries survive server restarts. Max 5 attempts per delivery.
@@ -115,7 +116,8 @@ export async function listSubscriptions(
 // ─── Outbox operations ────────────────────────────────────────
 
 /**
- * Enqueue webhook events for all matching active subscriptions.
+ * Enqueue webhook events for the matching active subscriptions of the brand
+ * that owns the product.
  * Non-blocking: does not throw even if there are no matching subscriptions.
  */
 export async function enqueueWebhookEvent(
@@ -136,6 +138,7 @@ export async function enqueueWebhookEvent(
     where: {
       active: true,
       events: { has: eventType },
+      brand: { products: { some: { id: productId } } },
     },
   });
 

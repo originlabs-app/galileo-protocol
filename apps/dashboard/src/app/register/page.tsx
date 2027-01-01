@@ -165,7 +165,7 @@ export default function RegisterPage() {
                 autoComplete="organization"
               />
               <p className="text-xs text-muted-foreground">
-                Optional hint for the Galileo team when assigning your pilot workspace
+                Optional hint for the Galileo team when assigning your workspace
               </p>
             </div>
           </CardContent>

@@ -8,7 +8,10 @@ import {
   type BlockchainVerification,
 } from "@galileo/shared";
 import { getPublicClient } from "../../services/blockchain/client.js";
-import { verifyOnChain } from "../../services/blockchain/verify.js";
+import {
+  matchesOnChainRecord,
+  verifyOnChain,
+} from "../../services/blockchain/verify.js";
 
 const CHAIN_NAMES: Record<number, string> = {
   8453: "Base",
@@ -23,9 +26,10 @@ const EXPLORER_BASE_URLS: Record<number, string> = {
 /**
  * Maps internal product status to public-safe resolver values.
  * Only ACTIVE and RECALLED are exposed; other statuses are hidden behind 404.
+ * An ACTIVE product becomes "verified" when its contract confirms the record.
  */
 const STATUS_MAP: Partial<Record<ProductStatus, string>> = {
-  ACTIVE: "verified",
+  ACTIVE: "active",
   RECALLED: "recalled",
 };
 
@@ -61,7 +65,7 @@ export default async function resolveDigitalLinkRoute(
         params: {
           type: "object",
           properties: {
-            gtin: { type: "string", description: "GS1 GTIN (8-14 digits)" },
+            gtin: { type: "string", description: "GS1 GTIN (13 or 14 digits)" },
             serial: { type: "string", description: "Product serial number" },
           },
           required: ["gtin", "serial"],
@@ -84,30 +88,18 @@ export default async function resolveDigitalLinkRoute(
         });
       }
 
-      // DB stores the original GTIN length — try raw param first, then
-      // try with leading zeros stripped (e.g., 14-digit "00012345678905" → 13-digit "0012345678905")
-      // so that both padded and unpadded GTINs resolve correctly.
-      let product = await fastify.prisma.product.findUnique({
+      // The database keeps the GTIN length typed by the brand, so look for both
+      // the 14-digit GS1 form and its 13-digit equivalent.
+      const gtin14 = padGtin14(rawGtin);
+      const product = await fastify.prisma.product.findFirst({
         where: {
-          gtin_serialNumber: { gtin: rawGtin, serialNumber: serial },
+          serialNumber: serial,
+          gtin: {
+            in: gtin14.startsWith("0") ? [gtin14, gtin14.slice(1)] : [gtin14],
+          },
         },
         include: RESOLVER_INCLUDE,
       });
-
-      if (!product) {
-        // Strip leading zeros added by 14-digit padding to recover the stored form
-        const strippedGtin = rawGtin.replace(/^0+/, "") || "0";
-        // Re-pad to common lengths: try 13-digit form (most common stored form)
-        const gtin13 = strippedGtin.padStart(13, "0");
-        if (gtin13 !== rawGtin) {
-          product = await fastify.prisma.product.findUnique({
-            where: {
-              gtin_serialNumber: { gtin: gtin13, serialNumber: serial },
-            },
-            include: RESOLVER_INCLUDE,
-          });
-        }
-      }
 
       // Return 404 if not found or status not publicly resolvable
       if (!product || !STATUS_MAP[product.status]) {
@@ -119,10 +111,6 @@ export default async function resolveDigitalLinkRoute(
           },
         });
       }
-
-      // Pad GTIN to 14 digits for all URIs (GS1 canonical form)
-      const gtin14 = padGtin14(rawGtin);
-      const mappedStatus = STATUS_MAP[product.status];
 
       const authoringMetadata = readProductPassportAuthoringMetadata(
         product.passport?.metadata,
@@ -144,7 +132,8 @@ export default async function resolveDigitalLinkRoute(
       const blockchain: BlockchainVerification | null = product.passport?.txHash
         ? {
             verified:
-              product.status === "ACTIVE" && (onChainData?.found ?? false),
+              product.status === "ACTIVE" &&
+              matchesOnChainRecord(product, onChainData),
             txHash: product.passport.txHash,
             tokenId: product.passport.tokenAddress ?? null,
             chain: product.passport.chainId
@@ -174,7 +163,9 @@ export default async function resolveDigitalLinkRoute(
         gtin: gtin14,
         serialNumber: product.serialNumber,
         category: product.category,
-        status: mappedStatus,
+        status: blockchain?.verified
+          ? "verified"
+          : STATUS_MAP[product.status],
         brand: product.brand
           ? {
               "@type": "Brand",

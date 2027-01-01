@@ -6,6 +6,8 @@
 **GS1 Digital Link Version:** 1.6.0
 **did:galileo Version:** 1.0.0
 
+> **Note:** Hostnames under `galileoprotocol.io` used in examples are illustrative; only `www.galileoprotocol.io` is live (checked 2027-01-01).
+
 ## Overview
 
 This document specifies the bidirectional integration between GS1 Digital Link URIs and did:galileo decentralized identifiers. The integration enables seamless interoperability between traditional supply chain systems using GS1 identifiers and the Galileo decentralized provenance network.
@@ -135,7 +137,7 @@ did:galileo DID documents include GS1 Digital Link as an `alsoKnownAs` identifie
   "alsoKnownAs": [
     "https://id.gs1.org/01/09506000134352/21/HK2024A001"
   ],
-  "controller": "did:galileo:brand:hermes",
+  "controller": "did:galileo:brand:maison-aurelle",
   "verificationMethod": [...],
   "service": [
     {
@@ -213,7 +215,7 @@ Context is determined in priority order:
 
 3. Resolver returns context-appropriate response:
    - Brand admin: Full DPP with internal notes
-   - Regulator: ESPR mandatory fields + audit trail
+   - Regulator: Compliance fields + audit trail
    - Service center: Repair history + technical specs
    - No valid JWT: Public consumer view
 ```
@@ -335,7 +337,7 @@ Response:
 ```
 1. Brand system authenticates:
    POST https://auth.galileoprotocol.io/token
-   { "client_id": "hermes-ops", "client_secret": "..." }
+   { "client_id": "maison-aurelle-ops", "client_secret": "..." }
 
 2. Receives JWT with role: "brand_admin"
 
@@ -415,16 +417,16 @@ Public data may be cached; authenticated data MUST NOT be cached by intermediari
 
 ## Implementation Notes
 
-### Phase 2 did:galileo Alignment
+### did:galileo Alignment
 
-This specification aligns with the did:galileo method defined in Phase 2 (02-03-PLAN):
+This specification aligns with the did:galileo method defined in [DID-METHOD.md](../../identity/DID-METHOD.md):
 - DID syntax follows the same ABNF grammar
 - Service endpoint patterns are consistent
 - Resolution metadata follows W3C DID Resolution specification
 
 ### GS1 Resolver CE Integration
 
-For Phase 6 implementation, Galileo deploys a GS1 Resolver CE instance:
+The target resolver deployment is a GS1 Resolver CE instance:
 - Configured with Galileo member company prefixes
 - Custom link type handlers for Galileo-specific endpoints
 - Integration with Galileo authentication service
@@ -446,4 +448,3 @@ For Phase 6 implementation, Galileo deploys a GS1 Resolver CE instance:
 ---
 
 *This document is part of the Galileo Luxury Protocol specification.*
-*Requirement coverage: EVENT-07*

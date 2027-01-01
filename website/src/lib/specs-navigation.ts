@@ -57,7 +57,7 @@ export async function buildSpecsNavigation(): Promise<SpecNavSection[]> {
 /**
  * Build the href for a specification based on its category and location.
  */
-function buildSpecHref(spec: SpecFile): string {
+export function buildSpecHref(spec: SpecFile): string {
   if (spec.subcategory) {
     return `/specifications/${spec.category}/${spec.subcategory}/${spec.slug}`;
   }

@@ -24,27 +24,42 @@ Dockerfile and a `railway.toml` for one-click Railway deployment.
 | `DATABASE_URL` | Auto-set by Railway PostgreSQL plugin |
 | `JWT_SECRET` | Min 32 chars — generate with `openssl rand -hex 32` |
 | `JWT_REFRESH_SECRET` | Min 32 chars |
-| `CORS_ORIGIN` | Comma-separated allowed dashboard and scanner origins, e.g. `https://dashboard.example,https://scanner.example` |
+| `CORS_ORIGIN` | Comma-separated allowed dashboard and scanner origins, e.g. `https://dashboard.example,https://scanner.example`. Also the only domains accepted in SIWE messages |
 | `BASE_SEPOLIA_RPC_URL` | Alchemy/Infura Base Sepolia endpoint |
 | `DEPLOYER_PRIVATE_KEY` | `0x`-prefixed 32-byte hex — faucet & minting wallet |
-| `FAUCET_ENABLED` | `true` to enable `POST /api/v1/faucet/drip` |
+| `FAUCET_ENABLED` | `false` disables `POST /api/v1/faucet/drip` (enabled by default) |
 | `NODE_ENV` | `production` |
 
 Optional but recommended:
 
 | Variable | Notes |
 |---|---|
-| `COOKIE_SECRET` | Min 32 chars — hardens cookie signing |
+| `COOKIE_SECRET` | Min 32 chars. No effect today: auth cookies carry signed JWTs and are not signed themselves |
+| `TRUST_PROXY_HOPS` | Trusted `X-Forwarded-For` hops. Default: `2` on Railway, `0` elsewhere |
 | `ENABLE_SWAGGER` | `false` in production to hide `/docs` |
 | `SENTRY_DSN` | Error tracking |
 
 ### Database migration
 
-After the first deploy, run Prisma migrations from the Railway shell or a one-off job:
+The project has no migration files: `prisma/schema.prisma` is the source of truth and
+is applied with `prisma db push`. Neither the build nor the start command does it, so run
+it from the Railway shell after the first deploy and after each schema change:
 
 ```bash
-npx prisma migrate deploy
+npx prisma db push --url "$DATABASE_URL"
 ```
+
+`--url` is required there because the image does not include `prisma.config.ts`. Prisma
+stops when a change would lose data: back up the database and review the change before
+using `--accept-data-loss`.
+
+### Client IP behind the proxy
+
+Rate limits, the faucet and the audit log use the client IP. On Railway the API trusts
+two hops: the edge replaces any `X-Forwarded-For` sent by the client with
+`client, edge`. Elsewhere it trusts none. Set `TRUST_PROXY_HOPS` when your proxies differ,
+then send a request with a forged `X-Forwarded-For` and check that `remoteAddress` in the
+request log is still your own address.
 
 ---
 

@@ -5,6 +5,12 @@
 **Last Updated:** 2026-01-30
 **Specification Series:** GSPEC-IDENTITY-001
 
+> **Note:** Hostnames under `galileoprotocol.io` used in examples are illustrative; only `www.galileoprotocol.io` is live (checked 2027-01-01).
+>
+> **Implementation status:** No DID or product registry contract (`ProductRecord`, `ProductCreated`, `ProductUpdated`, `ProductDeactivated`) is part of `contracts/src`. Sections 3 to 5 describe a target design. Implementations in this repository store the product DID, GTIN and serial number in each `GalileoToken`.
+>
+> **GTIN length:** GTIN values (AI `01`) are accepted by `packages/shared` only with 13 or 14 digits and a valid check digit, and are normalized to 14 digits. The wider digit ranges in the grammars below also cover AIs `8006`, `8010` and `253`.
+
 ---
 
 ## Table of Contents
@@ -35,7 +41,7 @@ This specification conforms to **W3C DID Core v1.0** (July 2022 Recommendation).
 
 References:
 - [W3C Decentralized Identifiers (DIDs) v1.0](https://www.w3.org/TR/did-core/)
-- [W3C DID Resolution v1.0](https://w3c-ccg.github.io/did-resolution/)
+- [W3C DID Resolution](https://www.w3.org/TR/did-resolution/)
 
 **Note:** W3C DID v1.1 is experimental. This specification intentionally targets v1.0 only to ensure stability and broad tooling support.
 
@@ -146,19 +152,19 @@ did:galileo:253:4000001123457:21:DOC-2026-001
 **Entities:**
 
 ```
-did:galileo:brand:hermesparis
+did:galileo:brand:maison-aurelle
     ; Brand organization
 
-did:galileo:retailer:24sevres
+did:galileo:retailer:example-retail
     ; Retail partner
 
-did:galileo:issuer:verisart
+did:galileo:issuer:example-certification
     ; Certificate/claim issuer
 
 did:galileo:artisan:pierresmith
     ; Individual craftsperson
 
-did:galileo:verifier:sgs
+did:galileo:verifier:example-inspection
     ; Third-party verification service
 
 did:galileo:customer:0x1234abcd
@@ -800,7 +806,7 @@ Per hybrid-architecture.md:
 
 ## Appendix A: Reference Implementation
 
-See `galileo-sdk` package for reference resolver implementation.
+No standalone reference resolver package is published. DID parsing and validation helpers are in `packages/shared/src/validation/`.
 
 ## Appendix B: Related Specifications
 

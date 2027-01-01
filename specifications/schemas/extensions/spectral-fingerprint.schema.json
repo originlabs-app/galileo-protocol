@@ -323,7 +323,7 @@
         "adulterantsDetected": []
       },
       "matchingThreshold": 0.95,
-      "laboratoryId": "did:galileo:verifier:smx-technology"
+      "laboratoryId": "did:galileo:verifier:example-spectral-lab"
     }
   ]
 }

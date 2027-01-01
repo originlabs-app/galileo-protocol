@@ -5,6 +5,8 @@
 **Last Updated:** 2026-01-31
 **Specification ID:** GSPEC-INFRA-003
 
+> **Note:** Hostnames under `galileoprotocol.io` used in examples are illustrative; only `www.galileoprotocol.io` is live (checked 2027-01-01).
+
 ---
 
 ## Table of Contents
@@ -185,7 +187,7 @@ Extended to financial audit trails and compliance records in EU implementations.
 
 | Data Element | Description | Retention | Notes |
 |--------------|-------------|-----------|-------|
-| Materials composition | Fabric, metal content | Indefinite | ESPR requirement |
+| Materials composition | Fabric, metal content | Indefinite | Supports ESPR product passport data |
 | Manufacturing origin | Country, facility | Indefinite | Provenance record |
 | Sustainability data | Environmental impact | Indefinite | DPP requirement |
 | Repair instructions | Care and maintenance | Product lifetime + 10 years | Right to repair |
@@ -863,7 +865,7 @@ When data subject requests erasure but data was transferred internationally:
 | **Status** | Draft |
 | **Created** | 2026-01-31 |
 | **Last Modified** | 2026-01-31 |
-| **Authors** | Galileo Luxury Standard TSC |
+| **Authors** | Galileo Protocol contributors |
 | **Supersedes** | N/A |
 | **Related** | hybrid-architecture.md (CRAB model) |
 | **Compliance** | GDPR, 5AMLD, MiCA TFR, SOX |

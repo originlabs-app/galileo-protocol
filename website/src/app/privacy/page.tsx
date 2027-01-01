@@ -5,7 +5,7 @@ export const metadata = withPageMetadata({
   alternates: { canonical: "/privacy" },
   title: "Privacy Policy",
   description:
-    "Privacy policy for galileoprotocol.io. Learn how the Galileo Protocol website handles your data with minimal collection, no tracking cookies, and full transparency.",
+    "Privacy policy for galileoprotocol.io: what the website, the dashboard, the testnet faucet and the gas estimator process, and which third parties receive data.",
 });
 
 export default function PrivacyPage() {
@@ -55,10 +55,7 @@ export default function PrivacyPage() {
             <h2>Information We Collect</h2>
             <h3>Analytics</h3>
             <p>
-              We may collect anonymized usage data to understand how visitors
-              interact with our documentation. This includes page views,
-              approximate geographic region, and browser type. No personally
-              identifiable information is collected through analytics.
+              This website contains no analytics or advertising script.
             </p>
 
             <h3>Server Logs</h3>
@@ -69,12 +66,38 @@ export default function PrivacyPage() {
               more than 30 days.
             </p>
 
+            <h3>Dashboard Accounts</h3>
+            <p>
+              If you create an account on the Galileo dashboard, our API stores
+              your e-mail address, a hash of your password, your role, the brand
+              you belong to, and your wallet address if you link one or sign in
+              with it. The API also keeps a log of changes made through it:
+              account, action, submitted data with passwords and e-mail addresses
+              removed, and IP address.
+            </p>
+
+            <h3>Testnet Faucet</h3>
+            <p>
+              When you request test funds on the faucet page, the wallet address
+              you enter is sent to our API and used to send the transaction and
+              to limit requests to one per day. The request is logged with your
+              IP address. The transaction, including your wallet address, is
+              public and permanent on the Base Sepolia blockchain: we cannot
+              delete it.
+            </p>
+
+            <h3>Blockchain Data</h3>
+            <p>
+              Wallet addresses and product identifiers written to a blockchain
+              are public and cannot be erased by us.
+            </p>
+
             <h2>Cookies</h2>
             <p>
               This website does not use tracking cookies or third-party
-              advertising cookies. Essential cookies may be used for basic site
-              functionality such as remembering your preferences (e.g., theme or
-              language settings).
+              advertising cookies. The dashboard sets two cookies that are
+              strictly necessary to keep you signed in: one lasts 15 minutes, the
+              other 7 days.
             </p>
 
             <h2>Third-Party Services</h2>
@@ -84,12 +107,20 @@ export default function PrivacyPage() {
               not embed third-party trackers, social media widgets, or
               advertising networks on this website.
             </p>
+            <p>
+              The gas estimator page loads live prices directly from your
+              browser. While it is open, it calls the CoinGecko API
+              (api.coingecko.com) and the public Base Sepolia node
+              (sepolia.base.org) about every 30 seconds. These two services
+              therefore receive your IP address and standard browser
+              information. No other page of this website calls them.
+            </p>
 
             <h2>Data Sharing</h2>
             <p>
-              We do not sell, rent, or share any visitor data with third
-              parties. Anonymized, aggregated analytics may be referenced in
-              public reports about protocol adoption.
+              We do not sell or rent visitor data. Data reaches third parties
+              only as described above: our hosting providers, the services called
+              by the gas estimator, and the public blockchain.
             </p>
 
             <h2>Open Source Contributions</h2>
@@ -102,9 +133,12 @@ export default function PrivacyPage() {
 
             <h2>Your Rights</h2>
             <p>
-              Since we collect minimal data, there is very little personal
-              information to manage. If you have questions about any data we may
-              hold, please open an issue on our GitHub repository.
+              You can export your account data or delete your account from the
+              dashboard settings. Deletion does not remove the products of your
+              brand or anything written to a blockchain. For any other question
+              about data we may hold, please open an issue on our GitHub
+              repository, without including personal data, since issues are
+              public.
             </p>
 
             <h2>Changes to This Policy</h2>

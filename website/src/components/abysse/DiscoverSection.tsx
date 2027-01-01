@@ -8,7 +8,7 @@ const pillars = [
     number: '01',
     title: 'Digital Identity',
     subtitle: 'Identité Numérique',
-    description: 'Every luxury item receives a unique, cryptographically secured digital identity anchored to the blockchain.',
+    description: 'Each registered item gets a unique digital identity and, once minted, its own contract on a public test network.',
     icon: (
       <svg viewBox="0 0 48 48" fill="none" className="w-full h-full">
         <circle cx="24" cy="24" r="20" stroke="currentColor" strokeWidth="1" opacity="0.3" />
@@ -21,8 +21,8 @@ const pillars = [
   {
     id: 'provenance',
     number: '02',
-    title: 'Immutable Provenance',
-    subtitle: 'Provenance Immuable',
+    title: 'Traceable Provenance',
+    subtitle: 'Provenance Traçable',
     description: 'Structured ownership and service history designed for durable, independently verifiable records.',
     icon: (
       <svg viewBox="0 0 48 48" fill="none" className="w-full h-full">

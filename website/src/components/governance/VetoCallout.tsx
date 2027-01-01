@@ -37,8 +37,8 @@ export function VetoCallout() {
 
                 {/* Main Statement */}
                 <p className="text-lg text-[var(--platinum)] leading-relaxed mb-6">
-                  Any TSC member may <span className="text-[var(--cyan-primary)] font-semibold">veto</span> a proposed
-                  breaking change. This ensures that no specification modification that would harm existing
+                  Under the draft charter, any TSC member may <span className="text-[var(--cyan-primary)] font-semibold">veto</span> a proposed
+                  breaking change. The aim is that no specification modification that would harm existing
                   implementations can be rushed through.
                 </p>
 

@@ -4,6 +4,8 @@
 **Last Updated:** 2026-01-30
 **Authority:** [CHARTER.md](../CHARTER.md) Sections 4 and 8
 
+> **Status:** These procedures apply once the Charter is ratified and the TSC is constituted. All seats are currently vacant, and no TSC meeting has been recorded in this repository.
+
 ---
 
 ## 1. Meeting Cadence
@@ -371,7 +373,7 @@ If a vote results in a tie:
 
 ### 8.1 Storage
 
-All meeting minutes are stored in the project repository:
+Meeting minutes will be stored in the project repository, using the following structure:
 
 ```
 governance/

@@ -49,7 +49,7 @@ export function SpecMetadata({
       {specId && (
         <div className="flex items-center gap-1.5 text-sm text-[var(--platinum-dim)]">
           <Hash className="w-4 h-4" />
-          <code className="text-xs bg-[var(--obsidian-elevated)] px-2 py-0.5 rounded">
+          <code className="text-xs bg-[var(--obsidian-elevated)] px-2 py-0.5 rounded [overflow-wrap:anywhere]">
             {specId}
           </code>
         </div>

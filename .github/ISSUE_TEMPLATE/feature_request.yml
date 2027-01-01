@@ -45,7 +45,6 @@ body:
         - Dashboard (B2B portal)
         - Scanner (PWA)
         - Blockchain / Smart Contracts
-        - Token Economy (T1/LEOX)
         - Specification / Standards
         - Documentation
         - Governance
@@ -62,7 +61,7 @@ body:
       options:
         - Phase 2 — Blockchain Live
         - Phase 3 — Enterprise Ready
-        - Phase 4 — Token Economy
+        - Phase 4 — Open Identity
         - Phase 5 — Scale & Compliance
         - Not phase-specific
     validations:

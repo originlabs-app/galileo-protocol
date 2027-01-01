@@ -39,7 +39,7 @@ import {IComplianceModule} from "../IComplianceModule.sol";
  *
  * Reference: GalileoClaimTopics.AUTHENTICITY_VERIFIED
  * Specification: GSPEC-COMPLIANCE-004
- * @custom:security-contact security@galileoprotocol.io
+ * @custom:security-contact https://github.com/originlabs-app/galileo-protocol/security/advisories/new
  */
 interface ICPOCertificationModule is IComplianceModule {
     // ═══════════════════════════════════════════════════════════════════════════

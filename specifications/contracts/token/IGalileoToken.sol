@@ -43,7 +43,7 @@ import {IToken} from "@erc3643org/erc-3643/contracts/token/IToken.sol";
  *      - IGalileoClaimTopicsRegistry: Defines claim topics for certifiers
  *      - GalileoClaimTopics: Constants for AUTHENTICATOR, SERVICE_CENTER claims
  *
- * @custom:security-contact security@galileoprotocol.io
+ * @custom:security-contact https://github.com/originlabs-app/galileo-protocol/security/advisories/new
  */
 interface IGalileoToken is IToken {
     // ============================================================================
@@ -207,7 +207,7 @@ interface IGalileoToken is IToken {
      *      - Cross-brand consent checking
      *      - Linking to brand metadata
      *
-     *      Example: "did:galileo:brand:lvmh-louis-vuitton"
+     *      Example: "did:galileo:brand:maison-aurelle"
      *
      * @return The brand DID string
      */

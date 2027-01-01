@@ -9,7 +9,7 @@ The proof pack must show one complete path:
 1. Maison Aurum demo data exists in the target database.
 2. The dashboard can call the API from its deployed origin.
 3. A product is minted on Base Sepolia.
-4. The public resolver returns a verified JSON-LD passport.
+4. The public resolver returns a JSON-LD passport whose contract carries the same product identity.
 5. The scanner PWA opens the same passport on desktop and mobile.
 6. The packet contains only public URLs, screenshots, repo links, and public chain identifiers.
 
@@ -43,7 +43,7 @@ page's Public proof block after minting:
 | CORS | Dashboard origin passes POST preflight with `X-Galileo-Client` |
 | Dataset | Maison Aurum brand, operator, 5 DRAFT products before mint |
 | Mint | Base Sepolia transaction hash and token address |
-| Resolver | Public JSON-LD URL, status `verified`, chain ID `84532` |
+| Resolver | Public JSON-LD URL, status `verified`, `blockchain.verified` true, chain ID `84532` |
 | Scanner | Scanner deep link for the same Digital Link |
 | Screenshots | Dashboard product proof, resolver response, desktop scanner, mobile scanner |
 

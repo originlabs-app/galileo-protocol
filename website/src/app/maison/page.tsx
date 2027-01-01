@@ -106,9 +106,9 @@ export default function MaisonPage() {
               authentication.
             </p>
             <p>
-              Licensed under Apache 2.0 and governed by a transparent Technical
-              Steering Committee, Galileo Protocol is designed so that competing
-              brands can collaborate on shared infrastructure without ceding
+              Licensed under Apache 2.0, with a Technical Steering Committee
+              proposed in its draft charter and no seat filled yet, Galileo
+              Protocol is designed so that competing brands can collaborate on shared infrastructure without ceding
               control to any single entity.
             </p>
           </div>
@@ -137,7 +137,7 @@ export default function MaisonPage() {
               {
                 title: "Neutral Governance",
                 description:
-                  "A Technical Steering Committee with brand, tech, and community seats ensures no single party controls the standard.",
+                  "The draft charter limits any organization to two of the eleven planned committee seats, so that no single party controls the standard.",
               },
               {
                 title: "Built for Luxury",

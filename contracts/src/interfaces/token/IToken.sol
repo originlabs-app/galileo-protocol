@@ -104,7 +104,7 @@ pragma solidity >=0.8.17 <0.9.0;
  *      - Monitor RecoverySuccess events for potential unauthorized recovery attempts
  *
  * @custom:package @erc3643org/erc-3643@4.1.3
- * @custom:security-contact security@galileoprotocol.io
+ * @custom:security-contact https://github.com/originlabs-app/galileo-protocol/security/advisories/new
  */
 
 import {IToken} from "@erc3643org/erc-3643/contracts/token/IToken.sol";

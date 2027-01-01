@@ -6,6 +6,8 @@
 **Specification Series:** GSPEC-RESOLVER-001
 **GS1 Digital Link Version:** 1.6.0 (April 2025)
 
+> **Note:** Hostnames under `galileoprotocol.io` used in examples are illustrative; only `www.galileoprotocol.io` is live (checked 2027-01-01).
+
 ---
 
 ## Table of Contents
@@ -27,7 +29,7 @@
 
 ### 1.1 Purpose
 
-This specification defines the GS1 Digital Link URI structure for the Galileo Luxury Standard resolver at `id.galileoprotocol.io`. The URI format bridges physical product identifiers (QR codes, NFC tags) to digital identities, enabling ESPR-mandated Digital Product Passport access.
+This specification defines the GS1 Digital Link URI structure for the Galileo Luxury Standard resolver at `id.galileoprotocol.io`. The URI format bridges physical product identifiers (QR codes, NFC tags) to digital identities, supporting access to Digital Product Passports.
 
 ### 1.2 Conformance
 
@@ -51,9 +53,9 @@ This specification covers:
 - URI compression for QR codes
 - Bidirectional mapping to `did:galileo` identifiers
 
-### 1.4 ESPR Mandate
+### 1.4 Relation to ESPR
 
-The EU Ecodesign for Sustainable Products Regulation (ESPR) 2024/1781 mandates Digital Product Passports accessible via data carriers (QR codes, NFC). GS1 Digital Link is the recommended URI standard for interoperability. This specification ensures Galileo resolver compliance with ESPR requirements.
+The EU Ecodesign for Sustainable Products Regulation (ESPR) 2024/1781 provides for Digital Product Passports accessible via data carriers. Obligations apply per product group, through delegated acts that also specify the data carriers to be used. Galileo uses GS1 Digital Link as its URI standard for interoperability. This specification is designed to support ESPR requirements; it does not by itself establish compliance.
 
 ---
 
@@ -353,6 +355,8 @@ GTIN-14: 09506000134352 (check digit = 2)
 
 ### 4.4 Normalization Implementation
 
+The function below illustrates the normalization rule. See [section 10.3](#103-gtin-normalization-examples) for the input lengths accepted by the reference validator.
+
 ```typescript
 /**
  * Normalize a GTIN to 14 digits per GS1 Digital Link 1.6.0
@@ -596,7 +600,7 @@ Specifies the type of resource to return.
 | `galileo:auditTrail` | `https://vocab.galileoprotocol.io/auditTrail` | Full event history |
 | `galileo:serviceInfo` | `https://vocab.galileoprotocol.io/serviceInfo` | Service/repair data |
 | `galileo:technicalSpec` | `https://vocab.galileoprotocol.io/technicalSpec` | Technical specifications |
-| `galileo:complianceDPP` | `https://vocab.galileoprotocol.io/complianceDPP` | ESPR mandatory fields |
+| `galileo:complianceDPP` | `https://vocab.galileoprotocol.io/complianceDPP` | Compliance fields of the DPP |
 | `galileo:espr` | `https://vocab.galileoprotocol.io/espr` | ESPR compliance bundle |
 
 **Example:**
@@ -923,13 +927,14 @@ Error: UNSUPPORTED_AI
 | `9506000134353` | GTIN-13 | N/A | No (bad check digit) |
 | `123456` | Invalid | N/A | No (too short) |
 
+> **Implementation note:** The reference validator in `packages/shared` (`validateGtin`) accepts GTIN-13 and GTIN-14 only, and `padGtin14` stores them as 14 digits. GTIN-8 and GTIN-12 values are rejected unless they are padded to 14 digits first. Serial numbers are limited to 1-20 characters from `A-Z`, `a-z`, `0-9`, `-` and `.`, as defined in [section 3.3](#33-ai-21-serial-number).
+
 ---
 
 ## Appendix A: Reference Implementation
 
 For reference resolver implementation, see:
 - GS1 Digital Link Toolkit: https://github.com/gs1/GS1_DigitalLink_Resolver_CE
-- Galileo Resolver: `galileo-resolver` package
 
 ## Appendix B: Related Specifications
 

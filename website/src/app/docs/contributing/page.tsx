@@ -97,8 +97,9 @@ export default function ContributingPage() {
           <strong>Review open RFCs</strong> to see current discussions
         </li>
         <li>
-          <strong>Join public TSC meetings</strong> as an observer to understand
-          governance
+          <strong>Read the draft charter</strong> to understand the proposed{" "}
+          <a href="/governance/tsc">governance</a>. No TSC seat is filled yet,
+          so there are no TSC meetings to attend
         </li>
         <li>
           <strong>Start small</strong> &mdash; a documentation fix or RFC
@@ -143,7 +144,8 @@ export default function ContributingPage() {
           <strong>Revise as needed</strong> based on community input
         </li>
         <li>
-          <strong>Await TSC decision</strong> after the review period ends
+          <strong>Await the decision</strong> after the review period ends, made
+          by the project maintainers until the TSC is formed
         </li>
       </ol>
 
@@ -212,8 +214,8 @@ export default function ContributingPage() {
       <h2>Language</h2>
       <p>
         The official language of the Galileo Luxury Standard is{" "}
-        <strong>English</strong>. All specification text, RFC discussions, and
-        TSC meetings are conducted in English. The English version is
+        <strong>English</strong>. All specification text and RFC discussions are
+        in English. The English version is
         authoritative for interpretation.
       </p>
 
@@ -231,8 +233,8 @@ export default function ContributingPage() {
           contributions
         </li>
         <li>
-          <strong>Active Contributors</strong> may become eligible for TSC
-          election (requires accepted contribution within prior 12 months)
+          <strong>Active Contributors</strong> will be eligible for TSC election
+          once the charter is ratified (requires accepted contribution within prior 12 months)
         </li>
       </ul>
 

@@ -6,9 +6,14 @@
  * - Header X-Galileo-Signature: HMAC-SHA256 of body using subscription secret
  * - Header X-Galileo-Event: event type string
  * - Timeout: 10s
+ *
+ * Only public HTTPS targets are contacted and redirects are not followed.
  */
 
 import { createHmac } from "node:crypto";
+import { request as httpRequest } from "node:http";
+import { request as httpsRequest } from "node:https";
+import { publicLookup, webhookUrlProblem } from "./target.js";
 import type { WebhookEvent, WebhookSubscription } from "./types.js";
 
 const DELIVERY_TIMEOUT_MS = 10_000;
@@ -20,6 +25,38 @@ export function signPayload(payload: string, secret: string): string {
   return createHmac("sha256", secret).update(payload).digest("hex");
 }
 
+/** POST a body and return the response status, without reading the response. */
+function post(
+  url: URL,
+  headers: Record<string, string>,
+  body: string,
+): Promise<{ status: number; statusText: string }> {
+  const request = url.protocol === "https:" ? httpsRequest : httpRequest;
+
+  return new Promise((resolve, reject) => {
+    const req = request(
+      url,
+      {
+        method: "POST",
+        headers: { ...headers, "Content-Length": Buffer.byteLength(body) },
+        lookup: publicLookup,
+        // A pooled socket would skip the lookup
+        agent: false,
+        signal: AbortSignal.timeout(DELIVERY_TIMEOUT_MS),
+      },
+      (res) => {
+        resolve({
+          status: res.statusCode ?? 0,
+          statusText: res.statusMessage ?? "",
+        });
+        res.destroy();
+      },
+    );
+    req.on("error", reject);
+    req.end(body);
+  });
+}
+
 /**
  * Attempt delivery of a webhook event.
  * Returns true on success (2xx), false otherwise.
@@ -28,34 +65,27 @@ export async function deliverWebhook(
   event: WebhookEvent,
   subscription: WebhookSubscription,
 ): Promise<{ success: boolean; error?: string }> {
+  const problem = webhookUrlProblem(subscription.url);
+  if (problem) return { success: false, error: problem };
+
   const body = JSON.stringify(event.payload);
-  const signature = signPayload(body, subscription.secret);
 
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), DELIVERY_TIMEOUT_MS);
-
-    const response = await fetch(subscription.url, {
-      method: "POST",
-      headers: {
+    const { status, statusText } = await post(
+      new URL(subscription.url),
+      {
         "Content-Type": "application/json",
-        "X-Galileo-Signature": signature,
+        "X-Galileo-Signature": signPayload(body, subscription.secret),
         "X-Galileo-Event": event.eventType,
       },
       body,
-      signal: controller.signal,
-    });
+    );
 
-    clearTimeout(timer);
-
-    if (response.ok) {
+    if (status >= 200 && status < 300) {
       return { success: true };
     }
 
-    return {
-      success: false,
-      error: `HTTP ${response.status} ${response.statusText}`,
-    };
+    return { success: false, error: `HTTP ${status} ${statusText}` };
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Unknown delivery error";

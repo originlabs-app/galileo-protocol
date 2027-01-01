@@ -1,20 +1,16 @@
 /**
  * Jurisdiction compliance module.
  *
- * Checks that the destination jurisdiction is not in a blocked/sanctioned list.
- * Based on OFAC primary sanctions programs (Cuba, Iran, North Korea, Syria)
- * and the Crimea region (UA-43).
+ * Checks the destination declared by the caller against a short static list.
+ * The list is a sample kept in code: it follows no external source and is not
+ * a statement of the sanctions in force.
  *
- * If no jurisdiction is provided in the context, the check passes — jurisdiction
- * data requires a GeoIP lookup which is the caller's responsibility.
+ * Without a declared jurisdiction the check passes: nothing was verified.
  */
 
 import type { ComplianceContext, ComplianceResult } from "./index.js";
 
-/**
- * OFAC-blocked ISO 3166-1 alpha-2 country codes.
- * Source: US Treasury OFAC primary sanctions programs.
- */
+/** Blocked ISO 3166-1 alpha-2 country codes. */
 const BLOCKED_JURISDICTIONS = new Set([
   "CU", // Cuba
   "IR", // Iran
@@ -22,18 +18,17 @@ const BLOCKED_JURISDICTIONS = new Set([
   "SY", // Syria
 ]);
 
-/**
- * OFAC-blocked ISO 3166-2 region codes (sub-national).
- * UA-43 = Crimea (occupied by Russia, subject to US/EU sanctions).
- */
-const BLOCKED_REGIONS = new Set(["UA-43"]);
+/** Blocked ISO 3166-2 region codes. */
+const BLOCKED_REGIONS = new Set([
+  "UA-43", // Crimea
+]);
 
 export async function jurisdictionCheck(
   ctx: ComplianceContext,
 ): Promise<ComplianceResult> {
   const jurisdiction = ctx.jurisdiction;
 
-  // No jurisdiction data available — cannot verify, allow through
+  // Nothing declared, nothing to verify: allow through
   if (jurisdiction == null || jurisdiction === "") {
     return { passed: true, module: "jurisdiction" };
   }

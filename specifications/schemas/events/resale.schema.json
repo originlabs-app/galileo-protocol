@@ -395,7 +395,7 @@
       "disposition": "cbv:Disp-retail_sold",
       "readPoint": {
         "id": "urn:epc:id:sgln:5012345.00001.0",
-        "galileo:facilityDID": "did:galileo:facility:vestiaire-auth-center"
+        "galileo:facilityDID": "did:galileo:facility:example-resale-auth-center"
       },
       "epcList": [
         "https://id.gs1.org/01/09506000134352/21/HK2024A001"
@@ -403,7 +403,7 @@
       "bizTransactionList": [
         {
           "type": "cbv:BTT-po",
-          "bizTransaction": "urn:epc:id:gdti:5012345.00001.VC2027091501"
+          "bizTransaction": "urn:epc:id:gdti:5012345.00001.RS2027091501"
         }
       ],
       "sourceList": [
@@ -420,14 +420,14 @@
       ],
       "galileo:resaleContext": {
         "channel": "certified_marketplace",
-        "marketplace": "did:galileo:marketplace:vestiaire-collective",
-        "marketplaceName": "Vestiaire Collective",
-        "authenticatedBy": "did:galileo:verifier:vestiaire-auth",
+        "marketplace": "did:galileo:marketplace:example-resale",
+        "marketplaceName": "Example Resale",
+        "authenticatedBy": "did:galileo:verifier:example-resale-auth",
         "authenticationDate": "2027-09-10",
         "authenticationMethod": ["visual_inspection", "nfc_verification", "dpp_validation"],
         "authenticationConfidence": 0.99,
         "cpoStatus": "marketplace_certified",
-        "cpoProgram": "Vestiaire Verified",
+        "cpoProgram": "Example Resale Verified",
         "condition": "excellent",
         "conditionNotes": "Minor patina on corners consistent with light use. Hardware pristine. Interior clean.",
         "previousOwnerCount": 1,
@@ -442,10 +442,10 @@
         "warrantyTransferable": true,
         "newWarrantyProvided": true,
         "newWarrantyDuration": "P6M",
-        "newWarrantyTermsUrl": "https://vestiairecollective.com/warranty"
+        "newWarrantyTermsUrl": "https://www.example-resale.example/warranty"
       },
       "galileo:valueAssessment": {
-        "assessedBy": "did:galileo:verifier:vestiaire-valuation",
+        "assessedBy": "did:galileo:verifier:example-resale-valuation",
         "assessmentDate": "2027-09-10",
         "valueCategory": "above_market",
         "rarityFactor": "uncommon",
@@ -474,13 +474,13 @@
       "bizTransactionList": [
         {
           "type": "cbv:BTT-po",
-          "bizTransaction": "urn:epc:id:gdti:1234567.00001.CHR2030112001"
+          "bizTransaction": "urn:epc:id:gdti:1234567.00001.AH2030112001"
         }
       ],
       "sourceList": [
         {
           "type": "cbv:SDT-owning_party",
-          "source": "did:galileo:marketplace:christies"
+          "source": "did:galileo:marketplace:example-auction-house"
         }
       ],
       "destinationList": [
@@ -491,9 +491,9 @@
       ],
       "galileo:resaleContext": {
         "channel": "auction",
-        "marketplace": "did:galileo:marketplace:christies",
-        "marketplaceName": "Christie's",
-        "authenticatedBy": "did:galileo:verifier:christies-auth",
+        "marketplace": "did:galileo:marketplace:example-auction-house",
+        "marketplaceName": "Example Auction House",
+        "authenticatedBy": "did:galileo:verifier:example-auction-house-auth",
         "authenticationDate": "2030-10-15",
         "authenticationMethod": ["visual_inspection", "expert_panel", "dpp_validation", "molecular_signature"],
         "authenticationConfidence": 0.999,
@@ -506,15 +506,15 @@
         "originalAccessoriesIncluded": ["original_box", "dust_bag", "receipt", "warranty_card", "lock_key", "clochette", "shoulder_strap"]
       },
       "galileo:auctionDetails": {
-        "auctionHouse": "did:galileo:marketplace:christies",
-        "auctionHouseName": "Christie's",
+        "auctionHouse": "did:galileo:marketplace:example-auction-house",
+        "auctionHouseName": "Example Auction House",
         "lotNumber": "142",
         "saleName": "Handbags & Accessories",
         "saleDate": "2030-11-20",
-        "catalogUrl": "https://www.christies.com/lot/142-birkin-25"
+        "catalogUrl": "https://www.example-auction-house.example/lot/142-aurelle-25"
       },
       "galileo:valueAssessment": {
-        "assessedBy": "did:galileo:verifier:christies-valuation",
+        "assessedBy": "did:galileo:verifier:example-auction-house-valuation",
         "assessmentDate": "2030-10-15",
         "valueCategory": "exceptional",
         "rarityFactor": "rare",

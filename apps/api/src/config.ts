@@ -18,6 +18,12 @@ function isUrlList(value: string) {
     });
 }
 
+/**
+ * Railway's edge drops the X-Forwarded-For sent by the client, then forwards
+ * "client, edge": the socket and the edge entry are the two hops to trust.
+ */
+const RAILWAY_PROXY_HOPS = 2;
+
 const LOCAL_CORS_ORIGINS = [
   "http://localhost:3000",
   "http://localhost:3001",
@@ -48,6 +54,12 @@ const envSchema = z.object({
     .optional(),
   PORT: z.coerce.number().int().positive().default(4000),
   API_URL: z.string().url().optional(),
+  TRUST_PROXY_HOPS: z.coerce.number().int().nonnegative().optional(),
+  RAILWAY_PROJECT_ID: z.string().optional(),
+  WEBHOOK_ALLOW_PRIVATE_TARGETS: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
   CORS_ORIGIN: z
     .string()
     .default(LOCAL_CORS_ORIGINS)
@@ -140,6 +152,8 @@ function loadConfig() {
 
   return {
     ...env,
+    trustProxyHops:
+      env.TRUST_PROXY_HOPS ?? (env.RAILWAY_PROJECT_ID ? RAILWAY_PROXY_HOPS : 0),
     chain: {
       deployment,
       rpcUrl,

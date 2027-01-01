@@ -12,7 +12,7 @@ apps/api       (Fastify 5, port 4000)     — Single API server
     ↓ Prisma ORM
 PostgreSQL 16                             — Primary database
     ↓ viem client
-Base Sepolia / Base Mainnet               — ERC-3643 token registry
+Base Sepolia (test network)               — ERC-3643 contracts, one token per product
 ```
 
 ## Workspaces
@@ -22,9 +22,9 @@ Base Sepolia / Base Mainnet               — ERC-3643 token registry
 | `apps/api` | Fastify 5: auth, products, audit, webhooks, GS1 resolver, health |
 | `apps/dashboard` | Next.js 16 B2B portal: product lifecycle, wallet, batch ops |
 | `apps/scanner` | Next.js 16 PWA: barcode-detector, material composition, GS1 deep links |
-| `apps/website` | Documentation portal |
+| `website/` | Documentation portal (separate npm project) |
 | `packages/shared` | `@galileo/shared`: Zod schemas, GTIN validation, DID generation, URL encoding |
-| `contracts/` | Solidity ERC-3643 interfaces (Foundry, Base Sepolia) |
+| `contracts/` | Solidity ERC-3643 contracts (Foundry, Base Sepolia) |
 
 ## API structure
 

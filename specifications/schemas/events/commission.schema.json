@@ -132,14 +132,14 @@
       "bizStep": "cbv:BizStep-commissioning",
       "disposition": "cbv:Disp-active",
       "readPoint": {
-        "id": "urn:epc:id:sgln:3014178.00002.0",
-        "galileo:facilityDID": "did:galileo:facility:hermes-distribution-paris"
+        "id": "urn:epc:id:sgln:9506000.00002.0",
+        "galileo:facilityDID": "did:galileo:facility:maison-aurelle-distribution-paris"
       },
       "epcList": [
         "https://id.gs1.org/01/09506000134352/21/HK2024A001"
       ],
       "ilmd": {
-        "galileo:commissioningFacility": "did:galileo:facility:hermes-distribution-paris",
+        "galileo:commissioningFacility": "did:galileo:facility:maison-aurelle-distribution-paris",
         "galileo:nfcTagId": "04A2B3C4D5E6F7",
         "galileo:nfcTagType": "NTAG424DNA",
         "galileo:physicalLinkType": "nfc_embedded",

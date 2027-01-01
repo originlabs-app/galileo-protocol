@@ -5,6 +5,10 @@
 **Last Updated:** 2026-01-31
 **Specification Series:** GSPEC-RESOLVER-004
 
+> **Note:** Hostnames under `galileoprotocol.io` used in examples are illustrative; only `www.galileoprotocol.io` is live (checked 2027-01-01).
+>
+> **Implementation status:** The product registry (`registry.getRecord()`) and the brand registry (`brandRegistry`) used below are not part of `contracts/src`. Claim checks map to `GalileoIdentityRegistry.batchVerify(wallet, topics)`, which takes the wallet address registered for the identity.
+
 ---
 
 ## Table of Contents
@@ -128,12 +132,12 @@ Galileo resolver JWTs follow RFC 7519 with specific claim requirements.
 ```json
 {
   "iss": "https://auth.galileoprotocol.io",
-  "sub": "did:galileo:brand:hermesparis",
+  "sub": "did:galileo:brand:maison-aurelle",
   "aud": "https://id.galileoprotocol.io",
   "iat": 1738345200,
   "exp": 1738348800,
   "role": "brand",
-  "brand_did": "did:galileo:brand:hermesparis",
+  "brand_did": "did:galileo:brand:maison-aurelle",
   "permissions": ["read:dpp", "read:audit"]
 }
 ```
@@ -156,7 +160,7 @@ Galileo resolver JWTs follow RFC 7519 with specific claim requirements.
 ```json
 {
   "role": "brand",
-  "brand_did": "did:galileo:brand:hermesparis"
+  "brand_did": "did:galileo:brand:maison-aurelle"
 }
 ```
 
@@ -197,7 +201,7 @@ Galileo resolver JWTs follow RFC 7519 with specific claim requirements.
 
 | Claim | Required | Description |
 |-------|----------|-------------|
-| `identity_address` | Yes | ONCHAINID contract address |
+| `identity_address` | Yes | Wallet address registered in the identity registry, which resolves it to the ONCHAINID contract |
 | `service_types` | No | Authorized service types |
 | `brand_did` | No | Specific brand authorization |
 
@@ -465,7 +469,7 @@ async function authorizeRegulator(
   // NOT the on-chain identity registry. The auth service is responsible for
   // validating regulator identity before issuing tokens.
   //
-  // See: TSC decision TSC-2026-007 (Regulator Authentication Policy)
+  // This policy is subject to review through the RFC process.
 
   // Optional: check jurisdiction against product geo-restrictions
   // (e.g., FR regulator can only access EU-market products)
@@ -496,9 +500,9 @@ async function authorizeServiceCenter(
   }
 
   // Verify ONCHAINID has SERVICE_CENTER claim
-  const hasValidClaim = await identityRegistry.hasValidClaim(
+  const [hasValidClaim] = await identityRegistry.batchVerify(
     claims.identity_address,
-    SERVICE_CENTER_TOPIC
+    [SERVICE_CENTER_TOPIC]
   );
 
   if (!hasValidClaim) {
@@ -816,8 +820,8 @@ Content-Type: application/json
   "errorCode": "BRAND_DID_MISMATCH",
   "message": "Your brand DID does not match the product controller",
   "details": {
-    "yourBrandDID": "did:galileo:brand:chanel",
-    "productController": "did:galileo:brand:hermesparis"
+    "yourBrandDID": "did:galileo:brand:atelier-corvane",
+    "productController": "did:galileo:brand:maison-aurelle"
   }
 }
 ```
@@ -911,7 +915,7 @@ All authorization decisions are logged:
   "event": "authorization",
   "decision": "granted",
   "requester": {
-    "identity": "did:galileo:brand:hermesparis",
+    "identity": "did:galileo:brand:maison-aurelle",
     "role": "brand",
     "ip": "192.168.1.100"
   },
@@ -946,7 +950,7 @@ Service center authorization requires on-chain identity verification via ONCHAIN
 
 ### 9.2 SERVICE_CENTER Claim Topic
 
-**Namespace:** `galileoprotocol.io.service_center`
+**Namespace:** `galileo.luxury.service_center`
 
 **Topic ID:**
 ```
@@ -955,7 +959,7 @@ Service center authorization requires on-chain identity verification via ONCHAIN
 
 **Computation:**
 ```solidity
-uint256 topicId = uint256(keccak256(bytes("galileoprotocol.io.service_center")));
+uint256 topicId = uint256(keccak256(bytes("galileo.luxury.service_center")));
 ```
 
 ### 9.3 Claim Verification Interface
@@ -963,28 +967,38 @@ uint256 topicId = uint256(keccak256(bytes("galileoprotocol.io.service_center")))
 ```typescript
 interface IdentityRegistryInterface {
   /**
-   * Check if identity has valid claim for topic
+   * Check, for each topic, that the wallet's identity holds a valid claim
+   * from a trusted issuer
    */
-  hasValidClaim(
-    identity: address,
-    claimTopic: uint256
-  ): boolean;
+  batchVerify(
+    userAddress: address,
+    claimTopics: uint256[]
+  ): boolean[];
 
   /**
-   * Get claim data for topic
+   * Get the ONCHAINID contract registered for a wallet
    */
-  getClaim(
-    identity: address,
-    claimTopic: uint256
-  ): ClaimData;
+  identity(userAddress: address): IdentityInterface;
+}
+
+interface IdentityInterface {
+  /**
+   * Get one claim (ERC-735).
+   * claimId = keccak256(abi.encode(issuer, topic))
+   */
+  getClaim(claimId: bytes32): ClaimData;
+}
+
+interface TrustedIssuersRegistryInterface {
+  /**
+   * List the issuers trusted for a topic
+   */
+  getTrustedIssuersForClaimTopic(claimTopic: uint256): address[];
 
   /**
-   * Check if claim issuer is trusted for topic
+   * Check if an issuer is trusted for a topic
    */
-  isTrustedIssuer(
-    issuer: address,
-    claimTopic: uint256
-  ): boolean;
+  hasClaimTopic(issuer: address, claimTopic: uint256): boolean;
 }
 
 interface ClaimData {
@@ -1029,37 +1043,37 @@ const SERVICE_CENTER_TOPIC = BigInt(
 
 async function verifyServiceCenterClaim(
   identityAddress: string,
+  issuerAddress: string,
   productBrandDID: string | null
 ): Promise<VerificationResult> {
   // 1. Check identity exists
-  const identity = await identityRegistry.getIdentity(identityAddress);
-  if (!identity) {
+  const identity = await identityRegistry.identity(identityAddress);
+  if (identity.address === ZERO_ADDRESS) {
     return { valid: false, reason: "identity_not_found" };
   }
 
   // 2. Check for SERVICE_CENTER claim
-  const hasClaim = await identityRegistry.hasValidClaim(
+  const [hasClaim] = await identityRegistry.batchVerify(
     identityAddress,
-    SERVICE_CENTER_TOPIC
+    [SERVICE_CENTER_TOPIC]
   );
 
   if (!hasClaim) {
     return { valid: false, reason: "claim_not_found" };
   }
 
-  // 3. Get claim details
-  const claim = await identityRegistry.getClaim(
-    identityAddress,
-    SERVICE_CENTER_TOPIC
+  // 3. Get claim details (issuerAddress: the issuer whose claim is read)
+  const claim = await identity.getClaim(
+    keccak256(abi.encode(issuerAddress, SERVICE_CENTER_TOPIC))
   );
 
   // 4. Verify issuer is trusted
-  const isTrusted = await trustedIssuersRegistry.isTrustedIssuer(
-    claim.issuer,
+  const isTrusted = await trustedIssuersRegistry.hasClaimTopic(
+    issuerAddress,
     SERVICE_CENTER_TOPIC
   );
 
-  if (!isTrusted) {
+  if (!isTrusted || claim.issuer !== issuerAddress) {
     return { valid: false, reason: "untrusted_issuer" };
   }
 
@@ -1104,12 +1118,12 @@ async function verifyServiceCenterClaim(
   },
   "payload": {
     "iss": "https://auth.galileoprotocol.io",
-    "sub": "did:galileo:brand:hermesparis",
+    "sub": "did:galileo:brand:maison-aurelle",
     "aud": "https://id.galileoprotocol.io",
     "iat": 1738345200,
     "exp": 1738348800,
     "role": "brand",
-    "brand_did": "did:galileo:brand:hermesparis",
+    "brand_did": "did:galileo:brand:maison-aurelle",
     "permissions": ["read:dpp", "read:audit", "read:events"]
   }
 }
@@ -1156,7 +1170,7 @@ async function verifyServiceCenterClaim(
     "role": "service_center",
     "identity_address": "0x1234567890abcdef1234567890abcdef12345678",
     "service_types": ["REPAIR", "RESTORATION"],
-    "brand_did": "did:galileo:brand:hermesparis"
+    "brand_did": "did:galileo:brand:maison-aurelle"
   }
 }
 ```

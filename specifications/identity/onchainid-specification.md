@@ -5,6 +5,10 @@
 **Last Updated:** 2026-01-31
 **Specification Series:** GSPEC-IDENTITY-005
 
+> **Note:** Hostnames under `galileoprotocol.io` used in examples are illustrative; only `www.galileoprotocol.io` is live (checked 2027-01-01).
+>
+> **Implementation status:** The `IGalileoIdentity` extension (consent functions and participant types, section 4) is a specification proposal and has no contract in `contracts/src`. `GalileoIdentityRegistry` represents consent as an ERC-735 claim from a trusted issuer on the holder's identity, with topic `uint256(keccak256(abi.encode("galileo.consent.brand", brandRegistryAddress)))`. That consent applies to a brand as a whole, not to one topic.
+
 ---
 
 ## Table of Contents
@@ -32,7 +36,7 @@ ONCHAINID is the identity contract standard for Galileo participants. Based on E
 | **Persistent Identity** | Identity not tied to wallet addresses; survives key rotation |
 | **Key Rotation** | Add/remove/rotate keys without losing claims or history |
 | **Cross-Chain Consistency** | Deterministic addresses via CREATE2 deployment |
-| **Consent-Based Sharing** | GDPR-compliant consent mechanism for claim access |
+| **Consent-Based Sharing** | Consent mechanism for claim access, designed to support GDPR obligations |
 | **Multi-Signature Support** | MANAGEMENT keys can require multi-sig at identity level |
 
 ### 1.3 Design Principles
@@ -80,12 +84,12 @@ Keys are stored as `bytes32` values computed from the key material:
 
 ```solidity
 // Key type constants
-uint256 constant ECDSA = 1;        // keccak256(abi.encodePacked(address))
+uint256 constant ECDSA = 1;        // keccak256(abi.encode(address))
 uint256 constant RSA = 2;          // Reserved for RSA keys
 uint256 constant ML_DSA = 3;       // Future: ML-DSA post-quantum keys
 
 // Computing key hash for ECDSA
-bytes32 keyHash = keccak256(abi.encodePacked(walletAddress));
+bytes32 keyHash = keccak256(abi.encode(walletAddress));
 ```
 
 **Key Type Support Timeline:**
@@ -235,7 +239,7 @@ struct Claim {
 
 ### 3.2 Claim Data Encoding
 
-**Critical:** The `data` field contains encoded references, never raw PII. This ensures GDPR compliance per hybrid-architecture.md.
+**Critical:** The `data` field contains encoded references, never raw PII. This supports GDPR obligations as described in hybrid-architecture.md.
 
 ```solidity
 // Claim data encoding
@@ -297,7 +301,7 @@ function verifyClaimSignature(
 
     // Verify signer has CLAIM purpose on issuer identity
     IClaimIssuer issuerContract = IClaimIssuer(issuer);
-    bytes32 signerKey = keccak256(abi.encodePacked(signer));
+    bytes32 signerKey = keccak256(abi.encode(signer));
 
     return issuerContract.keyHasPurpose(signerKey, 3); // CLAIM purpose
 }
@@ -528,7 +532,7 @@ interface IGalileoIdentity is IIdentity {
     /**
      * @notice Participant type within the Galileo ecosystem
      * @dev Service-center and authenticator roles are conveyed via claim
-     *      topics (galileoprotocol.io.service_center, galileoprotocol.io.authenticator),
+     *      topics (galileo.luxury.service_center, galileo.luxury.authenticator),
      *      not via ParticipantType enum.
      */
     enum ParticipantType {
@@ -698,10 +702,10 @@ CROSS-CHAIN IDENTITY DEPLOYMENT
 | Type | Key Configuration | Typical Claims Held | Typical Claims Issued |
 |------|-------------------|---------------------|----------------------|
 | INDIVIDUAL | Single MANAGEMENT key, optional guardian | `galileo.kyc.basic`, `galileo.kyc.enhanced` | None |
-| BRAND | Multi-sig MANAGEMENT, separate ACTION keys | `galileo.kyb.verified`, internal brand claims | `galileoprotocol.io.authorized_retailer`, `galileoprotocol.io.service_center` |
-| RETAILER | Brand-delegated ACTION key | `galileoprotocol.io.authorized_retailer` | None (receives, doesn't issue) |
+| BRAND | Multi-sig MANAGEMENT, separate ACTION keys | `galileo.kyb.verified`, internal brand claims | `galileo.luxury.authorized_retailer`, `galileo.luxury.service_center` |
+| RETAILER | Brand-delegated ACTION key | `galileo.luxury.authorized_retailer` | None (receives, doesn't issue) |
 | ISSUER | Lab/KYC provider MANAGEMENT | `galileo.kyb.verified`, accreditation claims | `galileo.kyc.*`, `galileo.heritage.*` |
-| VERIFIER | Regulator or audit body | Regulatory authorization | `galileoprotocol.io.authenticator`, `galileoprotocol.io.auction_house` |
+| VERIFIER | Regulator or audit body | Regulatory authorization | `galileo.luxury.authenticator`, `galileo.luxury.auction_house` |
 
 ### 6.2 Type-Specific Behaviors
 
@@ -722,7 +726,7 @@ CROSS-CHAIN IDENTITY DEPLOYMENT
 - Operates under brand delegation
 - ACTION keys granted by authorizing brand
 - Cannot issue claims
-- Authorization verified via `galileoprotocol.io.authorized_retailer` claim
+- Authorization verified via `galileo.luxury.authorized_retailer` claim
 
 **ISSUER:**
 - Registered in TrustedIssuersRegistry
@@ -743,9 +747,9 @@ Service-center and authenticator roles are NOT ParticipantType values. They are 
 
 | Role | ParticipantType | Claim Topic |
 |------|----------------|-------------|
-| Service Center | RETAILER or BRAND | `galileoprotocol.io.service_center` |
-| Authenticator | ISSUER | `galileoprotocol.io.authenticator` |
-| Auction House | RETAILER | `galileoprotocol.io.auction_house` |
+| Service Center | RETAILER or BRAND | `galileo.luxury.service_center` |
+| Authenticator | ISSUER | `galileo.luxury.authenticator` |
+| Auction House | RETAILER | `galileo.luxury.auction_house` |
 
 This design allows:
 - A RETAILER to also be an authorized service center (has both claims)
@@ -773,9 +777,9 @@ For v1, identity recovery relies on secure key management:
 3. Separate ACTION keys from MANAGEMENT (ACTION can be software wallet)
 4. Regularly verify backup recovery works
 
-### 7.2 Social Recovery (v2, AA-04)
+### 7.2 Social Recovery (v2)
 
-Social recovery is deferred to v2 per requirement AA-04 (Account Abstraction):
+Social recovery is deferred to v2, together with account abstraction:
 
 ```solidity
 // v2 Preview: Social Recovery Interface (not implemented in v1)
@@ -830,9 +834,9 @@ Quick reference for common topics:
 | `galileo.kyc.basic` | `0xd89b93fa...` | Compliance (365d) |
 | `galileo.kyc.enhanced` | `0xa1fecd52...` | Compliance (365d) |
 | `galileo.kyb.verified` | `0x1dd51298...` | Compliance (365d) |
-| `galileoprotocol.io.authorized_retailer` | `0xfc1ed254...` | Compliance (365d) |
-| `galileoprotocol.io.service_center` | `0x10830870...` | Compliance (365d) |
-| `galileoprotocol.io.authenticator` | `0xda684ab8...` | Compliance (365d) |
+| `galileo.luxury.authorized_retailer` | `0xfc1ed254...` | Compliance (365d) |
+| `galileo.luxury.service_center` | `0x10830870...` | Compliance (365d) |
+| `galileo.luxury.authenticator` | `0xda684ab8...` | Compliance (365d) |
 | `galileo.heritage.origin_certified` | `0x1e1c32d6...` | Heritage (permanent) |
 | `galileo.heritage.authenticity_verified` | `0x4fc95faf...` | Heritage (permanent) |
 

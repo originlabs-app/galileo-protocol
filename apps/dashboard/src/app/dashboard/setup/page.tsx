@@ -132,7 +132,7 @@ export default function DashboardSetupPage() {
               <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4">
                 <p className="font-medium text-foreground">No blockers</p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Your account is approved for the current pilot workspace.
+                  Your account is approved for the current workspace.
                 </p>
               </div>
             )}

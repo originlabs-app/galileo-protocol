@@ -13,7 +13,7 @@ export default function IdentityPage() {
       <p>
         Galileo&apos;s identity layer enables decentralized, verifiable identification
         of both products and participants. It&apos;s built on W3C standards and
-        integrates with ERC-3643 for compliant token transfers.
+        integrates with ERC-3643, whose transfers check the identity of the recipient.
       </p>
 
       <h2>Components</h2>
