@@ -68,7 +68,7 @@ const EVENT_LABELS: Record<string, string> = {
   UPDATED: "Product updated",
   MINTED: "Passport minted",
   TRANSFERRED: "Product transferred",
-  VERIFIED: "Product verified",
+  VERIFIED: "Verification recorded",
   RECALLED: "Product recalled",
 };
 

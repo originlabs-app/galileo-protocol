@@ -253,7 +253,7 @@ const EVENT_LABELS: Record<string, string> = {
   MINTED: "Passport minted",
   RECALLED: "Product recalled",
   TRANSFERRED: "Ownership transferred",
-  VERIFIED: "Product verified",
+  VERIFIED: "Verification recorded",
 };
 
 function formatEventDate(timestamp: string): string {
