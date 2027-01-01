@@ -79,7 +79,7 @@ export default function SettingsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-serif text-2xl font-semibold text-foreground">
+        <h1 className="font-light tracking-tight text-2xl text-foreground">
           Settings
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">

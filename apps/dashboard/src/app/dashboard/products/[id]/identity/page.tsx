@@ -172,7 +172,7 @@ export default function ProductIdentityPage() {
               <Fingerprint className="size-3.5" />
               Identity locked in
             </div>
-            <h1 className="font-serif text-3xl text-foreground">
+            <h1 className="font-light tracking-tight text-3xl text-foreground">
               {product.name}
             </h1>
             <p className="max-w-2xl text-sm text-muted-foreground">
@@ -193,7 +193,7 @@ export default function ProductIdentityPage() {
 
       <Card className="border-border/70 bg-gradient-to-br from-card via-card to-emerald-500/5">
         <CardHeader>
-          <CardTitle className="font-serif text-xl">
+          <CardTitle className="font-medium text-xl">
             Permanent identity checkpoint
           </CardTitle>
           <CardDescription>
@@ -235,7 +235,7 @@ export default function ProductIdentityPage() {
       <div className="grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
         <Card>
           <CardHeader>
-            <CardTitle className="font-serif text-lg">
+            <CardTitle className="font-medium text-lg">
               What became permanent
             </CardTitle>
           </CardHeader>
@@ -258,7 +258,7 @@ export default function ProductIdentityPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="font-serif text-lg">Record snapshot</CardTitle>
+            <CardTitle className="font-medium text-lg">Record snapshot</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div className="flex flex-col gap-1">

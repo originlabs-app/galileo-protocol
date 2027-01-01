@@ -209,7 +209,7 @@ export function AbysseHero() {
       <div className="relative z-10 min-h-[100dvh] flex flex-col items-center justify-center px-6 md:px-8">
         {/* Depth indicator */}
         <div
-          className="absolute top-8 left-8 flex items-center gap-3"
+          className="absolute inset-x-0 top-24 mx-auto hidden max-w-7xl items-center gap-3 px-6 md:flex"
           style={{
             opacity: phase >= 3 ? 1 : 0,
             transform: `translateY(${phase >= 3 ? 0 : -20}px)`,
@@ -220,7 +220,7 @@ export function AbysseHero() {
             <div className="w-2 h-2 bg-cyan-400 rounded-full" />
             <div className="absolute inset-0 w-2 h-2 bg-cyan-400 rounded-full animate-ping" />
           </div>
-          <span className="text-[10px] tracking-[0.4em] uppercase text-white/60 font-light">
+          <span className="text-[10px] tracking-[0.4em] uppercase text-white">
             Surface · 0m
           </span>
         </div>
@@ -300,7 +300,7 @@ export function AbysseHero() {
               transition: 'all 1s cubic-bezier(0.16, 1, 0.3, 1)',
             }}
           >
-            An open protocol for luxury product authenticity.
+            An open protocol for luxury product authenticity.{' '}
             <br className="hidden md:block" />
             Built to make verification evidence easier to inspect.
           </p>
@@ -338,7 +338,7 @@ export function AbysseHero() {
 
         {/* Scroll indicator */}
         <div
-          className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4"
+          className="absolute bottom-12 left-1/2 -translate-x-1/2 hidden [@media(min-width:768px)_and_(min-height:940px)]:flex flex-col items-center gap-4"
           style={{
             opacity: phase >= 5 ? 1 : 0,
             transition: 'opacity 1s ease-out 0.5s',

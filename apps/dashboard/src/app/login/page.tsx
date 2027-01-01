@@ -81,10 +81,10 @@ export default function LoginPage() {
   if (isAuthenticated) return null;
 
   return (
-    <div className="dashboard-ocean-shell flex min-h-screen items-center justify-center px-4 py-10">
-      <Card className="w-full max-w-md border-cyan-200/15 bg-[linear-gradient(180deg,rgba(4,28,48,0.92),rgba(0,8,16,0.96))] shadow-[0_24px_90px_rgba(0,255,255,0.08)]">
+    <div className="ocean-hero flex min-h-screen items-center justify-center px-4 py-10">
+      <Card className="w-full max-w-md bg-[#020c18]/85">
         <CardHeader className="px-7 text-center">
-          <CardTitle className="font-serif text-3xl font-semibold text-[var(--champagne)]">
+          <CardTitle className="font-light tracking-tight text-3xl">
             Welcome Back
           </CardTitle>
           <CardDescription>

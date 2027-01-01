@@ -9,5 +9,5 @@
   <path d="M385 350 V720 M815 350 V720" stroke="#6f4938" stroke-width="10"/>
   <rect x="545" y="432" width="110" height="72" rx="10" fill="#d8bd79"/>
   <rect x="575" y="454" width="50" height="28" rx="5" fill="#34231e"/>
-  <text x="600" y="785" fill="#ece4d0" font-family="Georgia, serif" font-size="44" text-anchor="middle">Aurum Sac Meridian</text>
+  <text x="600" y="785" fill="#ece4d0" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="300" font-size="44" text-anchor="middle">Aurum Sac Meridian</text>
 </svg>

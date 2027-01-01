@@ -53,9 +53,7 @@ test.describe("Dashboard Home", () => {
     ).toBeVisible();
     await expect(page.getByText("Transferred", { exact: true })).toBeVisible();
     await expect(
-      page.locator('[data-slot="card-title"]').filter({
-        hasText: "Verifications",
-      }),
+      page.getByRole("term").filter({ hasText: "Verifications" }),
     ).toBeVisible();
   });
 
@@ -64,7 +62,7 @@ test.describe("Dashboard Home", () => {
 
     // Wait for loading to finish (em dashes should disappear)
     // Stats should show numbers (at least 0)
-    const statValues = page.locator('[data-slot="card-content"] .text-4xl');
+    const statValues = page.locator("dl dd span");
     await expect(statValues.first()).not.toHaveText("\u2014", {
       timeout: 10_000,
     });
@@ -107,9 +105,7 @@ test.describe("Dashboard Home", () => {
     ).toBeVisible();
     await expect(page.getByText("Transferred", { exact: true })).toBeVisible();
     await expect(
-      page.locator('[data-slot="card-title"]').filter({
-        hasText: "Verifications",
-      }),
+      page.getByRole("term").filter({ hasText: "Verifications" }),
     ).toBeVisible();
   });
 
@@ -118,7 +114,7 @@ test.describe("Dashboard Home", () => {
 
     // Wait for stats to load
     await expect(
-      page.locator(".text-4xl.font-semibold").first(),
+      page.locator("dl dd span").first(),
     ).not.toHaveText("\u2014", { timeout: 10_000 });
 
     // CTA should link to products

@@ -66,7 +66,7 @@ export function Navigation() {
             </Link>
 
             {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center gap-10">
+            <nav className="hidden xl:flex items-center gap-10">
               {navItems.map((item) => (
                 <Link
                   key={item.href}
@@ -83,7 +83,7 @@ export function Navigation() {
             </nav>
 
             {/* Right side */}
-            <div className="hidden md:flex items-center gap-6">
+            <div className="hidden xl:flex items-center gap-6">
               {/* GitHub */}
               <a
                 href="https://github.com/originlabs-app/galileo-protocol"
@@ -113,7 +113,7 @@ export function Navigation() {
             {/* Mobile Menu Button */}
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="md:hidden relative w-10 h-10 flex items-center justify-center"
+              className="xl:hidden relative w-10 h-10 flex items-center justify-center"
               aria-label="Toggle menu"
             >
               <div className="relative w-6 h-5 flex flex-col justify-between">
@@ -141,7 +141,7 @@ export function Navigation() {
       {/* Mobile Menu Overlay */}
       <div
         inert={!isOpen}
-        className={`fixed inset-0 z-40 md:hidden transition-all duration-500 ${
+        className={`fixed inset-0 z-40 xl:hidden transition-all duration-500 ${
           isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
       >

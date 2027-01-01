@@ -5,6 +5,36 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [2027-01-01] — One Look Across Site, Dashboard and Verifier
+
+The dashboard and the public verifier now use the same typeface, ocean background and buttons as
+galileoprotocol.io.
+
+### Changed
+- **Dashboard design** — Same typeface as the website, clearer welcome screen, and the four product figures
+  grouped in a single band
+- **Public verifier design** — Same typeface and background as the website, with the public test network
+  stated at the top of the page
+- **Website icon** — Browsers and search engines now receive the Galileo icon instead of the framework default
+
+### Fixed
+- **Homepage header** — The depth indicator no longer sits behind the Galileo name
+- **Security contact link** — The issue menu opens the current security policy
+- **Dashboard on phones and tablets** — The menu moves to the top of the screen instead of covering the page
+- **Website menu on tablets** — The compact menu stays until the full one fits beside the logo
+- **Repeated verification** — Checking the same link again always shows the current result, so a recall is visible at once
+- **Verified label** — The verifier says "Verified" only when the blockchain confirms the record
+- **Offline scan page** — The scan page opens without a network and says that scanning needs a connection
+
+## [2026-10-22] — Website Navigation & Search
+
+### Changed
+- **Specification library** — Readable titles, consistent category labels and links to the canonical pages
+- **Page metadata** — Each page declares its own canonical address and sharing details
+
+### Fixed
+- **Mobile menu** — The closed menu no longer receives keyboard focus
+
 ## [2026-05-04] — Live Base Sepolia Mint & Public Readiness
 
 Galileo now has a verified live mint on Base Sepolia and public documentation aligned with the current

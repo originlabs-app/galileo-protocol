@@ -6,14 +6,20 @@ const CACHE_NAME = "galileo-scanner-v2";
 // Static assets to pre-cache on install
 const PRECACHE_URLS = ["/", "/scan", "/manifest.json"];
 
-// Cache-first for static assets, network-first for API calls
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
-      .then(() => self.skipWaiting()),
+// A cached page only opens offline if its scripts and styles are cached too
+async function precache() {
+  const cache = await caches.open(CACHE_NAME);
+  await cache.addAll(PRECACHE_URLS);
+
+  const pages = await Promise.all(
+    ["/", "/scan"].map(async (url) => (await cache.match(url)).text()),
   );
+  const assets = pages.join("\n").match(/\/_next\/static\/[^"'\\\s<>]+/g) ?? [];
+  await cache.addAll([...new Set(assets)]);
+}
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(precache().then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -38,8 +44,13 @@ self.addEventListener("fetch", (event) => {
   // Skip non-GET requests
   if (request.method !== "GET") return;
 
-  // Verification pages (/01/...): network-first, cache fallback for offline
-  if (url.pathname.match(/^\/01\/\d+\/21\//)) {
+  // Pages and verification results: network-first, cache fallback for offline
+  if (
+    url.origin === self.location.origin &&
+    (url.pathname === "/" ||
+      url.pathname === "/scan" ||
+      url.pathname.match(/^\/01\/\d+\/21\//))
+  ) {
     const cacheKey = `${url.pathname}${url.search}`;
 
     event.respondWith(
@@ -63,9 +74,7 @@ self.addEventListener("fetch", (event) => {
   // Static assets: cache-first, network fallback
   if (
     url.origin === self.location.origin &&
-    (url.pathname === "/" ||
-      url.pathname === "/scan" ||
-      url.pathname.startsWith("/_next/") ||
+    (url.pathname.startsWith("/_next/") ||
       url.pathname.endsWith(".svg") ||
       url.pathname.endsWith(".json"))
   ) {

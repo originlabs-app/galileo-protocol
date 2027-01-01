@@ -45,12 +45,15 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
-  --font-sans: var(--font-outfit);
-  --font-serif: var(--font-cormorant);
+  /* Same system font as galileoprotocol.io, for every text. */
+  --font-sans: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-serif: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-mono: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
 /* ABYSSE Dark Theme — always dark */
 :root {
+  color-scheme: dark;
   --radius: 0.625rem;
 
   /* Background: #020204 (obsidian) */
@@ -118,10 +121,6 @@
   --ocean-abyssal: #021020;
   --ocean-hadal: #000810;
   --ocean-void: #000000;
-  --bio-cyan: #00ffff;
-  --bio-emerald: #00ff88;
-  --bio-blue: #4488ff;
-  --champagne: #f5e6c8;
 }
 
 /* Also support .dark class for shadcn/ui convention */
@@ -222,19 +221,14 @@ body {
 }
 
 .dashboard-kicker {
-  color: rgba(245, 230, 200, 0.72);
+  color: rgba(255, 255, 255, 0.6);
   font-size: 0.6875rem;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0.22em;
   text-transform: uppercase;
 }
 
-.bio-text {
-  color: var(--bio-cyan);
-  text-shadow: 0 0 24px rgba(0, 255, 255, 0.28);
-}
-
-.bio-emerald-text {
-  color: var(--bio-emerald);
-  text-shadow: 0 0 22px rgba(0, 255, 136, 0.24);
+/* Same sky-to-deep gradient as the galileoprotocol.io landing page */
+.ocean-hero {
+  background: linear-gradient(180deg, #3a8cb8 0%, #1e6e9e 16%, #145580 34%, #0a3c64 54%, #062840 78%, #041c30 100%);
 }

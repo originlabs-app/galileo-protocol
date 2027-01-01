@@ -40,7 +40,17 @@ export default function ScanPage() {
     let animationId: number;
 
     async function init() {
-      const { BarcodeDetector } = await import("barcode-detector/ponyfill");
+      let BarcodeDetector: typeof import("barcode-detector/ponyfill").BarcodeDetector;
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        ({ BarcodeDetector } = await import("barcode-detector/ponyfill"));
+      } catch {
+        if (!cancelled) {
+          setError("No connection. Go back online to scan a code, then retry.");
+          setState("error");
+        }
+        return;
+      }
       const detector = new BarcodeDetector({ formats: ["qr_code"] });
 
       let stream: MediaStream;
@@ -269,7 +279,7 @@ export default function ScanPage() {
           <p className="text-[10px] uppercase tracking-[0.24em] text-primary/80">
             Scanner
           </p>
-          <h1 className="font-serif text-xl font-semibold text-white">
+          <h1 className="font-medium text-xl text-white">
             Galileo Verify
           </h1>
         </div>

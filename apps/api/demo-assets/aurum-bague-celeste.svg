@@ -8,5 +8,5 @@
   <path d="M600 225 705 365 600 505 495 365 Z" fill="#dfeff2" stroke="#d8bd79" stroke-width="8"/>
   <path d="M495 365 H705 M600 225 V505 M548 292 652 438 M652 292 548 438" stroke="#9fb0b5" stroke-width="5"/>
   <circle cx="600" cy="365" r="26" fill="#ffffff" opacity="0.85"/>
-  <text x="600" y="785" fill="#ece4d0" font-family="Georgia, serif" font-size="44" text-anchor="middle">Aurum Bague Celeste</text>
+  <text x="600" y="785" fill="#ece4d0" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="300" font-size="44" text-anchor="middle">Aurum Bague Celeste</text>
 </svg>

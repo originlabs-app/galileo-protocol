@@ -12,8 +12,10 @@
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-border: var(--border);
-  --font-sans: var(--font-outfit);
-  --font-serif: var(--font-cormorant);
+  /* Same system font as galileoprotocol.io, for every text. */
+  --font-sans: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-serif: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-mono: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
 :root {
@@ -54,37 +56,8 @@
   }
 }
 
+/* Same sky-to-deep gradient as the galileoprotocol.io landing page */
 .scanner-ocean-shell {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
   background:
-    linear-gradient(180deg, rgba(10, 60, 100, 0.35) 0%, rgba(2, 16, 32, 0.88) 44%, rgba(0, 0, 0, 0.98) 100%);
-}
-
-.scanner-ocean-shell::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  pointer-events: none;
-  background-image:
-    linear-gradient(105deg, transparent 0 12%, rgba(255, 255, 255, 0.052) 13%, transparent 15% 36%, rgba(0, 255, 255, 0.045) 37%, transparent 39% 100%),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 88px),
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 88px);
-  opacity: 0.72;
-  mask-image: linear-gradient(180deg, black 0%, black 72%, transparent 100%);
-}
-
-.scanner-ocean-shell::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 22% 4%, rgba(0, 255, 255, 0.16), transparent 30%),
-    radial-gradient(circle at 76% 10%, rgba(0, 255, 136, 0.12), transparent 28%),
-    linear-gradient(180deg, rgba(135, 206, 235, 0.08), transparent 20%);
-  opacity: 0.66;
+    linear-gradient(180deg, #3a8cb8 0, #1e6e9e 90px, #145580 190px, #0a3c64 330px, #062840 560px, #041c30 900px, #020c18 1500px);
 }

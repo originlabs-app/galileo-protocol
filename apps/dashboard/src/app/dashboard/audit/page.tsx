@@ -92,7 +92,7 @@ export default function AuditExportPage() {
     <div className="mx-auto max-w-2xl">
       <Card>
         <CardHeader>
-          <CardTitle className="font-serif text-2xl">Audit log export</CardTitle>
+          <CardTitle className="font-light tracking-tight text-2xl">Audit log export</CardTitle>
           <CardDescription>
             Export audit trail entries for compliance review. Use the date range
             to narrow the export window.
