@@ -373,7 +373,7 @@ export default async function BlogPostPage({
                 Have questions or feedback about this post?
               </p>
               <a
-                href="https://github.com/originlabs-app/galileo-protocol/discussions"
+                href="https://github.com/originlabs-app/galileo-protocol/issues"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-[var(--precision-blue)] hover:text-[var(--cyan-primary)] transition-colors"

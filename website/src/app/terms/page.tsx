@@ -153,11 +153,11 @@ export default function TermsPage() {
             <p>
               For questions about these terms, please reach out through{" "}
               <a
-                href="https://github.com/originlabs-app/galileo-protocol/discussions"
+                href="https://github.com/originlabs-app/galileo-protocol/issues"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                GitHub Discussions
+                GitHub Issues
               </a>
               .
             </p>

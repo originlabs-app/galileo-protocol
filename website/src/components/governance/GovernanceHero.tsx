@@ -108,7 +108,7 @@ export function GovernanceHero() {
             >
               <div className="absolute inset-0 bg-[var(--platinum)] opacity-0 group-hover:opacity-10 blur-xl rounded-lg transition-opacity duration-300" />
               <a
-                href="https://github.com/originlabs-app/galileo-protocol/discussions"
+                href="https://github.com/originlabs-app/galileo-protocol/issues"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="relative precision-line button-haptic inline-flex items-center gap-2 px-8 py-4 border border-[var(--platinum)]/20 text-[var(--platinum)] font-semibold rounded-lg hover:bg-[var(--platinum)]/5 hover:border-[var(--platinum)]/40 transition-all"
