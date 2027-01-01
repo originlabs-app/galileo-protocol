@@ -173,7 +173,7 @@ test.describe("Scanner — Active product verification", () => {
       page.getByRole("heading", { name: productName }),
     ).toBeVisible({ timeout: 15_000 });
     await expect(
-      page.locator("span").filter({ hasText: /^verified$/i }),
+      page.locator("span").filter({ hasText: /^(verified|active)$/i }),
     ).toBeVisible();
     await expect(
       page.getByText(/Verified on blockchain|Blockchain mismatch/),
@@ -200,7 +200,7 @@ test.describe("Scanner — Offline cache", () => {
       page.getByRole("heading", { name: productName }),
     ).toBeVisible({ timeout: 15_000 });
     await expect(
-      page.locator("span").filter({ hasText: /^verified$/i }),
+      page.locator("span").filter({ hasText: /^(verified|active)$/i }),
     ).toBeVisible();
 
     const hasController = await page.evaluate(async () => {
@@ -228,7 +228,7 @@ test.describe("Scanner — Offline cache", () => {
         page.getByRole("heading", { name: productName }),
       ).toBeVisible({ timeout: 15_000 });
       await expect(
-        page.locator("span").filter({ hasText: /^verified$/i }),
+        page.locator("span").filter({ hasText: /^(verified|active)$/i }),
       ).toBeVisible();
       await expect(
         page.getByText(/Verified on blockchain|Blockchain mismatch/),
@@ -237,6 +237,32 @@ test.describe("Scanner — Offline cache", () => {
     } finally {
       await page.context().setOffline(false);
     }
+  });
+
+  test("shows the current result when the same link is verified again", async ({
+    page,
+    request,
+  }) => {
+    const suffix = String(Date.now()).slice(-10);
+    const productName = `Scanner Fresh E2E ${suffix}`;
+    const serialNumber = `FRE${suffix}`;
+    const link = `https://id.galileoprotocol.io/01/${VALID_GTIN_13}/21/${serialNumber}`;
+    const resultUrl = `${SCANNER_URL}/?link=${encodeURIComponent(link)}`;
+
+    await page.goto(SCANNER_URL);
+    await page.waitForFunction(
+      () => navigator.serviceWorker.controller !== null,
+    );
+    await page.goto(resultUrl);
+    await expect(
+      page.getByRole("heading", { name: "Unable to verify" }),
+    ).toBeVisible();
+
+    await createActiveProduct(request, productName, serialNumber);
+    await page.goto(resultUrl);
+    await expect(
+      page.getByRole("heading", { name: productName }),
+    ).toBeVisible();
   });
 
   test("serves the scanner app shell and scan page while offline", async ({
@@ -274,6 +300,7 @@ test.describe("Scanner — Offline cache", () => {
       await expect(
         page.getByRole("heading", { name: scannerHeading }),
       ).toBeVisible();
+      await expect(page.getByText(/No connection/)).toBeVisible();
     } finally {
       await page.context().setOffline(false);
     }

@@ -221,14 +221,23 @@ async function resolveLink(input: string): Promise<ResolveState> {
   };
 }
 
-function StatusPill({ status }: { status?: string }) {
+function StatusPill({
+  status,
+  onChain,
+}: {
+  status?: string;
+  onChain: boolean;
+}) {
   const normalized = status?.toLowerCase();
 
   const config =
     normalized === "active"
       ? {
-          label: "Verified",
-          className: "bg-success/15 text-success ring-success/25",
+          // "Verified" is reserved for a record confirmed on the blockchain
+          label: onChain ? "Verified" : "Active",
+          className: onChain
+            ? "bg-success/15 text-success ring-success/25"
+            : "bg-muted text-foreground ring-border",
         }
       : normalized === "recalled"
         ? {
@@ -786,7 +795,7 @@ export default async function Home({
                         : result.error}
                     </p>
                   </div>
-                  {result.ok ? <StatusPill status={resolved?.status} /> : null}
+                  {result.ok ? <StatusPill status={resolved?.status} onChain={isVerified} /> : null}
                 </div>
 
                 {result.ok ? (

@@ -21,7 +21,10 @@ galileoprotocol.io.
 - **Homepage header** — The depth indicator no longer sits behind the Galileo name
 - **Security contact link** — The issue menu opens the current security policy
 - **Dashboard on phones and tablets** — The menu moves to the top of the screen instead of covering the page
-- **Offline scan page** — The verifier keeps the files of its scan page, so it opens without a network
+- **Website menu on tablets** — The compact menu stays until the full one fits beside the logo
+- **Repeated verification** — Checking the same link again always shows the current result, so a recall is visible at once
+- **Verified label** — The verifier says "Verified" only when the blockchain confirms the record
+- **Offline scan page** — The scan page opens without a network and says that scanning needs a connection
 
 ## [2026-10-22] — Website Navigation & Search
 

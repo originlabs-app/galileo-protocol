@@ -18,7 +18,6 @@ async function precache() {
   await cache.addAll([...new Set(assets)]);
 }
 
-// Cache-first for static assets, network-first for API calls
 self.addEventListener("install", (event) => {
   event.waitUntil(precache().then(() => self.skipWaiting()));
 });
@@ -45,8 +44,13 @@ self.addEventListener("fetch", (event) => {
   // Skip non-GET requests
   if (request.method !== "GET") return;
 
-  // Verification pages (/01/...): network-first, cache fallback for offline
-  if (url.pathname.match(/^\/01\/\d+\/21\//)) {
+  // Pages and verification results: network-first, cache fallback for offline
+  if (
+    url.origin === self.location.origin &&
+    (url.pathname === "/" ||
+      url.pathname === "/scan" ||
+      url.pathname.match(/^\/01\/\d+\/21\//))
+  ) {
     const cacheKey = `${url.pathname}${url.search}`;
 
     event.respondWith(
@@ -70,9 +74,7 @@ self.addEventListener("fetch", (event) => {
   // Static assets: cache-first, network fallback
   if (
     url.origin === self.location.origin &&
-    (url.pathname === "/" ||
-      url.pathname === "/scan" ||
-      url.pathname.startsWith("/_next/") ||
+    (url.pathname.startsWith("/_next/") ||
       url.pathname.endsWith(".svg") ||
       url.pathname.endsWith(".json"))
   ) {
