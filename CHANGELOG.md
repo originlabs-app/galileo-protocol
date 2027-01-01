@@ -19,7 +19,9 @@ galileoprotocol.io.
 
 ### Fixed
 - **Homepage header** — The depth indicator no longer sits behind the Galileo name
-- **Security contact link** — The issue menu opens the current security policy
+- **Security contact** — Vulnerabilities are reported through GitHub private reporting; the email address that did not work is gone from
+  the policy, and the issue menu opens the current policy
+- **Contact links** — The website links that led to a missing GitHub page now open the issue list
 - **Dashboard on phones and tablets** — The menu moves to the top of the screen instead of covering the page
 - **Website menu on tablets** — The compact menu stays until the full one fits beside the logo
 - **Repeated verification** — Checking the same link again always shows the current result, so a recall is visible at once

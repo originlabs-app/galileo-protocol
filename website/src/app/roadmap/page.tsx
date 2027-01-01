@@ -889,7 +889,7 @@ export default function RoadmapPage() {
                   Share ideas, challenge assumptions, propose new directions.
                 </p>
                 <a
-                  href="https://github.com/originlabs-app/galileo-protocol/discussions"
+                  href="https://github.com/originlabs-app/galileo-protocol/issues"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm tracking-wide"

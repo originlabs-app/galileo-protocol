@@ -242,7 +242,8 @@ T-0h     Public release and advisory`}</code>
         </li>
       </ul>
       <p>
-        Report vulnerabilities to: <code>security@galileoprotocol.io</code>
+        Report vulnerabilities through{" "}
+        <a href="https://github.com/originlabs-app/galileo-protocol/security/advisories/new">GitHub private reporting</a>.
       </p>
 
       <h2>7. Long-Term Support (LTS)</h2>

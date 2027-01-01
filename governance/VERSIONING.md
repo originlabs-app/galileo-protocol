@@ -351,7 +351,7 @@ Vulnerabilities are assessed using CVSS (Common Vulnerability Scoring System):
 
 ### Security Contact
 
-Report vulnerabilities to: **security@galileoprotocol.io**
+Report vulnerabilities through [GitHub private reporting](https://github.com/originlabs-app/galileo-protocol/security/advisories/new).
 
 Include:
 - Description of the vulnerability

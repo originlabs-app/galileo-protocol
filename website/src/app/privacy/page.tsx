@@ -31,7 +31,7 @@ export default function PrivacyPage() {
           >
             Privacy Policy
           </h1>
-          <p className="text-sm text-white/40">Last updated: March 2026</p>
+          <p className="text-sm text-white/40">Last updated: January 2027</p>
         </div>
       </section>
 
@@ -104,8 +104,7 @@ export default function PrivacyPage() {
             <p>
               Since we collect minimal data, there is very little personal
               information to manage. If you have questions about any data we may
-              hold, please open an issue on our GitHub repository or contact us
-              through GitHub Discussions.
+              hold, please open an issue on our GitHub repository.
             </p>
 
             <h2>Changes to This Policy</h2>
@@ -120,11 +119,11 @@ export default function PrivacyPage() {
             <p>
               For privacy-related inquiries, please reach out through{" "}
               <a
-                href="https://github.com/originlabs-app/galileo-protocol/discussions"
+                href="https://github.com/originlabs-app/galileo-protocol/issues"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                GitHub Discussions
+                GitHub Issues
               </a>
               .
             </p>

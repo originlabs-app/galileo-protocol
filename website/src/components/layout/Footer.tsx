@@ -363,12 +363,12 @@ export function Footer() {
                 </li>
                 <li>
                   <a
-                    href="https://github.com/originlabs-app/galileo-protocol/discussions"
+                    href="https://github.com/originlabs-app/galileo-protocol/issues"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-sm text-white/70 hover:text-cyan-400 transition-colors"
                   >
-                    Discussions
+                    Issues
                   </a>
                 </li>
               </ul>

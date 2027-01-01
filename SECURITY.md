@@ -56,7 +56,7 @@ If you discover a security vulnerability in the Galileo Luxury Standard specific
 
 ### How to Report
 
-Send an email to **security@galileoprotocol.io** with:
+Use [GitHub private reporting](https://github.com/originlabs-app/galileo-protocol/security/advisories/new) (Security tab, then "Report a vulnerability") with:
 
 - A description of the vulnerability
 - Steps to reproduce the issue
