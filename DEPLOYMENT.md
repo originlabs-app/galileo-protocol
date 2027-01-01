@@ -27,8 +27,11 @@ Minting service: [`apps/api/src/services/blockchain/`](apps/api/src/services/blo
 
 > This set replaced a first deployment of 2026-03-21, which the example token and the May 2026 mint still reference.
 > Both deployed versions of GalileoIdentityRegistry predate the trusted-issuer check added on 2027-01-01 in
-> [`GalileoIdentityRegistry.sol`](contracts/src/identity/GalileoIdentityRegistry.sol). They hold test data only and the
-> registry must be redeployed before any real identity claim relies on it.
+> [`GalileoIdentityRegistry.sol`](contracts/src/identity/GalileoIdentityRegistry.sol), and accept consent from a suspended
+> issuer. Both deployed versions of GalileoAccessControl predate the same check in
+> [`GalileoAccessControl.sol`](contracts/src/infrastructure/GalileoAccessControl.sol): they accept a role claim from any
+> issuer. They hold test data only, and both contracts must be redeployed before any real identity claim or role relies
+> on them.
 
 > The example token is a pilot deployment. Production tokens are deployed per-product by the minting service — each product gets its own `GalileoToken` contract. The infrastructure addresses above are canonical and shared across all tokens.
 

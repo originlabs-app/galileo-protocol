@@ -911,6 +911,25 @@ contract GalileoIdentityRegistryTest is Test {
         );
     }
 
+    function test_hasConsent_ignoresSuspendedIssuer() public {
+        _setupVerifiedUser();
+        address consentIssuer = makeAddr("consentIssuer");
+        _setupConsentClaim(address(id1), id1, brandA, consentIssuer);
+        uint256[] memory topics = new uint256[](1);
+        topics[0] = TOPIC_KYC;
+
+        _mockIssuerSuspended(consentIssuer, false);
+        assertTrue(reg.isVerifiedWithConsent(user1, TOPIC_KYC, brandA));
+        assertTrue(reg.batchVerifyWithConsent(user1, topics, brandA)[0]);
+
+        _mockIssuerSuspended(consentIssuer, true);
+        assertFalse(
+            reg.isVerifiedWithConsent(user1, TOPIC_KYC, brandA),
+            "Consent from a suspended issuer must be ignored"
+        );
+        assertFalse(reg.batchVerifyWithConsent(user1, topics, brandA)[0]);
+    }
+
     // ─────────────────────────────────────────────────
     // Claim issuer must be the trusted issuer that was looked up
     // ─────────────────────────────────────────────────

@@ -4,10 +4,22 @@ pragma solidity ^0.8.17;
 import {Test} from "forge-std/Test.sol";
 import {GalileoAccessControl} from "../../src/infrastructure/GalileoAccessControl.sol";
 import {IGalileoAccessControl} from "../../src/interfaces/infrastructure/IAccessControl.sol";
+import {IGalileoIdentityRegistry} from "../../src/interfaces/identity/IIdentityRegistry.sol";
 import {IIdentityRegistry} from "@erc3643org/erc-3643/contracts/registry/interface/IIdentityRegistry.sol";
 import {IIdentity} from "@onchain-id/solidity/contracts/interface/IIdentity.sol";
-import {IERC735} from "@onchain-id/solidity/contracts/interface/IERC735.sol";
 import {IClaimIssuer} from "@onchain-id/solidity/contracts/interface/IClaimIssuer.sol";
+import {Identity} from "@onchain-id/solidity/contracts/Identity.sol";
+import {GalileoClaimTopicsRegistry} from "../../src/identity/GalileoClaimTopicsRegistry.sol";
+import {GalileoIdentityRegistry} from "../../src/identity/GalileoIdentityRegistry.sol";
+import {GalileoIdentityRegistryStorage} from "../../src/identity/GalileoIdentityRegistryStorage.sol";
+import {GalileoTrustedIssuersRegistry} from "../../src/identity/GalileoTrustedIssuersRegistry.sol";
+
+/// @dev Claim issuer that approves every claim
+contract ApprovingIssuer {
+    function isClaimValid(IIdentity, uint256, bytes calldata, bytes calldata) external pure returns (bool) {
+        return true;
+    }
+}
 
 contract GalileoAccessControlTest is Test {
     // Mirror IGalileoAccessControl events (Solidity 0.8.17 cannot emit interface-qualified events)
@@ -29,11 +41,9 @@ contract GalileoAccessControlTest is Test {
     // Mock addresses for identity infrastructure
     address internal mockRegistry = address(0xB001);
     address internal mockIdentity = address(0xB002);
-    address internal mockIssuer  = address(0xB003);
 
     uint256 internal constant KYB_TOPIC = uint256(keccak256("galileo.kyb.verified"));
     uint256 internal constant SERVICE_TOPIC = uint256(keccak256("galileo.service_center"));
-    bytes32 internal constant MOCK_CLAIM_ID = keccak256("mock_claim_id");
     bytes  internal constant MOCK_SIG  = abi.encodePacked("sig");
     bytes  internal constant MOCK_DATA = abi.encodePacked("data");
 
@@ -188,28 +198,16 @@ contract GalileoAccessControlTest is Test {
         }
 
         if (registered && identityMatches) {
-            // mock: identity.getClaimIdsByTopic(topic)
-            bytes32[] memory ids = claimValid ? _singletonArray(MOCK_CLAIM_ID) : new bytes32[](0);
+            // mock: registry.batchVerify(alice, [topic])
+            uint256[] memory topics = new uint256[](1);
+            topics[0] = KYB_TOPIC;
+            bool[] memory results = new bool[](1);
+            results[0] = claimValid;
             vm.mockCall(
-                mockIdentity,
-                abi.encodeWithSelector(IERC735.getClaimIdsByTopic.selector, KYB_TOPIC),
-                abi.encode(ids)
+                mockRegistry,
+                abi.encodeWithSelector(IGalileoIdentityRegistry.batchVerify.selector, alice, topics),
+                abi.encode(results)
             );
-
-            if (claimValid) {
-                // mock: identity.getClaim(claimId)
-                vm.mockCall(
-                    mockIdentity,
-                    abi.encodeWithSelector(bytes4(keccak256("getClaim(bytes32)")), MOCK_CLAIM_ID),
-                    abi.encode(KYB_TOPIC, uint256(1), mockIssuer, MOCK_SIG, MOCK_DATA, "")
-                );
-                // mock: issuer.isClaimValid(...)
-                vm.mockCall(
-                    mockIssuer,
-                    abi.encodeWithSelector(IClaimIssuer.isClaimValid.selector),
-                    abi.encode(true)
-                );
-            }
         }
     }
 
@@ -775,13 +773,71 @@ contract GalileoAccessControlTest is Test {
     }
 
     // ─────────────────────────────────────────────────────────────────
-    // Helpers
+    // Claim issuers (real registries and identity contract)
     // ─────────────────────────────────────────────────────────────────
 
-    function _singletonArray(bytes32 val) internal pure returns (bytes32[] memory arr) {
-        arr = new bytes32[](1);
-        arr[0] = val;
+    function _deployRegistry() internal returns (GalileoTrustedIssuersRegistry tir, Identity identity) {
+        vm.startPrank(admin);
+        tir = new GalileoTrustedIssuersRegistry(admin);
+        GalileoIdentityRegistryStorage idStorage = new GalileoIdentityRegistryStorage(admin);
+        GalileoIdentityRegistry reg = new GalileoIdentityRegistry(
+            admin, address(tir), address(new GalileoClaimTopicsRegistry(admin)), address(idStorage)
+        );
+        idStorage.bindIdentityRegistry(address(reg));
+        reg.grantRole(reg.AGENT_ROLE(), admin);
+        identity = new Identity(alice, false);
+        reg.registerIdentity(alice, identity, 250);
+        ac.setIdentityRegistry(address(reg));
+        ac.setRoleClaimRequirement(ac.SERVICE_CENTER_ADMIN_ROLE(), SERVICE_TOPIC);
+        vm.stopPrank();
     }
+
+    function _trust(GalileoTrustedIssuersRegistry tir, address issuer) internal {
+        uint256[] memory topics = new uint256[](1);
+        topics[0] = SERVICE_TOPIC;
+        vm.prank(admin);
+        tir.addTrustedIssuer(IClaimIssuer(issuer), topics);
+    }
+
+    /// The holder manages their identity contract, so they can add a claim from any issuer.
+    function test_roleClaim_rejectsIssuerChosenByHolder() public {
+        (GalileoTrustedIssuersRegistry tir, Identity identity) = _deployRegistry();
+        bytes32 role = ac.SERVICE_CENTER_ADMIN_ROLE();
+        _trust(tir, address(new ApprovingIssuer()));
+
+        address ownIssuer = address(new ApprovingIssuer()); // not in the trusted issuers registry
+        vm.prank(alice);
+        identity.addClaim(SERVICE_TOPIC, 1, ownIssuer, MOCK_SIG, MOCK_DATA, "");
+
+        vm.prank(admin);
+        vm.expectRevert(abi.encodeWithSelector(IGalileoAccessControl.ClaimNotValid.selector, alice, SERVICE_TOPIC));
+        ac.grantRoleWithIdentity(role, alice, address(identity), SERVICE_TOPIC);
+
+        vm.prank(admin);
+        ac.grantRole(role, alice);
+        assertFalse(ac.hasRoleWithIdentity(role, alice));
+    }
+
+    function test_roleClaim_followsTrustedIssuerStatus() public {
+        (GalileoTrustedIssuersRegistry tir, Identity identity) = _deployRegistry();
+        bytes32 role = ac.SERVICE_CENTER_ADMIN_ROLE();
+        address issuer = address(new ApprovingIssuer());
+        _trust(tir, issuer);
+        vm.prank(alice);
+        identity.addClaim(SERVICE_TOPIC, 1, issuer, MOCK_SIG, MOCK_DATA, "");
+
+        vm.prank(admin);
+        ac.grantRoleWithIdentity(role, alice, address(identity), SERVICE_TOPIC);
+        assertTrue(ac.hasRoleWithIdentity(role, alice));
+
+        vm.prank(admin);
+        tir.suspendIssuer(issuer, "key compromised", 0);
+        assertFalse(ac.hasRoleWithIdentity(role, alice));
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // Helpers
+    // ─────────────────────────────────────────────────────────────────
 
     function _assertContains(bytes32[] memory arr, bytes32 val) internal pure {
         for (uint256 i = 0; i < arr.length; i++) {

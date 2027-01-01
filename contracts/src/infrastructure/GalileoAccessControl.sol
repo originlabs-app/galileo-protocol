@@ -4,9 +4,9 @@ pragma solidity ^0.8.17;
 import {AccessControlEnumerable} from "@openzeppelin/contracts/access/AccessControlEnumerable.sol";
 import {EnumerableSet} from "@openzeppelin/contracts/utils/structs/EnumerableSet.sol";
 import {IGalileoAccessControl} from "../interfaces/infrastructure/IAccessControl.sol";
+import {IGalileoIdentityRegistry} from "../interfaces/identity/IIdentityRegistry.sol";
 import {IIdentityRegistry} from "@erc3643org/erc-3643/contracts/registry/interface/IIdentityRegistry.sol";
 import {IIdentity} from "@onchain-id/solidity/contracts/interface/IIdentity.sol";
-import {IClaimIssuer} from "@onchain-id/solidity/contracts/interface/IClaimIssuer.sol";
 
 /**
  * @title GalileoAccessControl
@@ -177,8 +177,7 @@ contract GalileoAccessControl is AccessControlEnumerable, IGalileoAccessControl 
         IIdentityRegistry reg = IIdentityRegistry(_identityRegistryAddress);
         if (!reg.contains(account)) return false;
 
-        IIdentity identity = reg.identity(account);
-        return _hasValidClaim(identity, requiredTopic);
+        return _hasValidClaim(account, requiredTopic);
     }
 
     // ─────────────────────────────────────────────────────────────────
@@ -427,7 +426,7 @@ contract GalileoAccessControl is AccessControlEnumerable, IGalileoAccessControl 
     /**
      * @dev Verifies that `account` is registered in the identity registry with
      *      `identityAddress` as their identity contract, and that the identity
-     *      holds a valid claim for `claimTopic`.
+     *      holds a valid claim for `claimTopic` from a trusted issuer.
      *
      * @return verified  True if all checks pass
      * @return reason    Human-readable failure reason when !verified
@@ -448,7 +447,7 @@ contract GalileoAccessControl is AccessControlEnumerable, IGalileoAccessControl 
             return (false, "Identity address mismatch");
         }
 
-        if (!_hasValidClaim(identity, claimTopic)) {
+        if (!_hasValidClaim(account, claimTopic)) {
             return (false, "No valid claim for required topic");
         }
 
@@ -456,23 +455,13 @@ contract GalileoAccessControl is AccessControlEnumerable, IGalileoAccessControl 
     }
 
     /**
-     * @dev Checks whether `identity` has at least one valid claim for `claimTopic`.
-     *      Iterates over all claim IDs for the topic and validates each one.
+     * @dev Checks whether `account` holds a valid claim for `claimTopic` from a trusted issuer.
+     *      The identity contract is controlled by its holder, so the registry decides which issuers count.
      */
-    function _hasValidClaim(IIdentity identity, uint256 claimTopic) internal view returns (bool) {
-        bytes32[] memory claimIds = identity.getClaimIdsByTopic(claimTopic);
-
-        for (uint256 i = 0; i < claimIds.length; i++) {
-            (, , address issuer, bytes memory sig, bytes memory data, ) = identity.getClaim(claimIds[i]);
-            // solhint-disable-next-line no-empty-blocks
-            try IClaimIssuer(issuer).isClaimValid(identity, claimTopic, sig, data) returns (bool valid) {
-                if (valid) return true;
-            } catch {
-                // Skip unresponsive or malicious issuers
-            }
-        }
-
-        return false;
+    function _hasValidClaim(address account, uint256 claimTopic) internal view returns (bool) {
+        uint256[] memory topics = new uint256[](1);
+        topics[0] = claimTopic;
+        return IGalileoIdentityRegistry(_identityRegistryAddress).batchVerify(account, topics)[0];
     }
 
     /**
