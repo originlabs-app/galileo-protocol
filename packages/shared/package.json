@@ -11,7 +11,9 @@
       "types": "./dist/index.d.ts"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc --project tsconfig.build.json",
     "typecheck": "tsc --noEmit",
@@ -19,13 +21,13 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "zod": "4.3.6"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "eslint": "10.0.2",
     "typescript": "5.9.3",
     "typescript-eslint": "8.56.1",
-    "vitest": "4.0.18"
+    "vitest": "^4.1.0"
   }
 }
