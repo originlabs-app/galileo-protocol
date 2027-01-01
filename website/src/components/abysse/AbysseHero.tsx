@@ -338,7 +338,7 @@ export function AbysseHero() {
 
         {/* Scroll indicator */}
         <div
-          className="absolute bottom-12 left-1/2 -translate-x-1/2 hidden [@media(min-width:768px)_and_(min-height:900px)]:flex flex-col items-center gap-4"
+          className="absolute bottom-12 left-1/2 -translate-x-1/2 hidden [@media(min-width:768px)_and_(min-height:940px)]:flex flex-col items-center gap-4"
           style={{
             opacity: phase >= 5 ? 1 : 0,
             transition: 'opacity 1s ease-out 0.5s',

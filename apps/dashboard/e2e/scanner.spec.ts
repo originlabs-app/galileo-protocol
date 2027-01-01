@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import type { APIRequestContext } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import fs from "node:fs";
 
 // Scanner runs on a separate port (3001). All scanner tests target it directly.
@@ -75,6 +75,15 @@ async function createActiveProduct(
   expect(mintResponse.status()).toBe(200);
 
   return createBody.data.product;
+}
+
+async function expectStatusToMatchBlockchain(page: Page) {
+  const evidence = page.getByText(/^(Verified on blockchain|Blockchain mismatch)$/);
+  await expect(evidence).toBeVisible();
+  const confirmed = (await evidence.textContent()) === "Verified on blockchain";
+  await expect(
+    page.locator("span").filter({ hasText: /^(Verified|Active)$/i }),
+  ).toHaveText(confirmed ? "Verified" : "Active");
 }
 
 test.describe("Scanner — Home page", () => {
@@ -172,9 +181,7 @@ test.describe("Scanner — Active product verification", () => {
     await expect(
       page.getByRole("heading", { name: productName }),
     ).toBeVisible({ timeout: 15_000 });
-    await expect(
-      page.locator("span").filter({ hasText: /^(verified|active)$/i }),
-    ).toBeVisible();
+    await expectStatusToMatchBlockchain(page);
     await expect(
       page.getByText(/Verified on blockchain|Blockchain mismatch/),
     ).toBeVisible();
@@ -199,9 +206,7 @@ test.describe("Scanner — Offline cache", () => {
     await expect(
       page.getByRole("heading", { name: productName }),
     ).toBeVisible({ timeout: 15_000 });
-    await expect(
-      page.locator("span").filter({ hasText: /^(verified|active)$/i }),
-    ).toBeVisible();
+    await expectStatusToMatchBlockchain(page);
 
     const hasController = await page.evaluate(async () => {
       if (!("serviceWorker" in navigator)) {
@@ -227,9 +232,7 @@ test.describe("Scanner — Offline cache", () => {
       await expect(
         page.getByRole("heading", { name: productName }),
       ).toBeVisible({ timeout: 15_000 });
-      await expect(
-        page.locator("span").filter({ hasText: /^(verified|active)$/i }),
-      ).toBeVisible();
+      await expectStatusToMatchBlockchain(page);
       await expect(
         page.getByText(/Verified on blockchain|Blockchain mismatch/),
       ).toBeVisible();

@@ -221,44 +221,29 @@ async function resolveLink(input: string): Promise<ResolveState> {
   };
 }
 
-function StatusPill({
-  status,
-  onChain,
-}: {
-  status?: string;
-  onChain: boolean;
-}) {
-  const normalized = status?.toLowerCase();
+/** "Verified" is reserved for a record confirmed on the blockchain. */
+function statusLabel(status: string | undefined, onChain: boolean) {
+  switch (status?.toLowerCase()) {
+    case "verified":
+      return onChain ? "Verified" : "Active";
+    case "recalled":
+      return "Recalled";
+    default:
+      return status ?? "Unknown";
+  }
+}
 
-  const config =
-    normalized === "active"
-      ? {
-          // "Verified" is reserved for a record confirmed on the blockchain
-          label: onChain ? "Verified" : "Active",
-          className: onChain
-            ? "bg-success/15 text-success ring-success/25"
-            : "bg-muted text-foreground ring-border",
-        }
-      : normalized === "recalled"
-        ? {
-            label: "Recalled",
-            className: "bg-primary/15 text-primary ring-primary/25",
-          }
-        : normalized === "draft"
-          ? {
-              label: "Draft",
-              className: "bg-muted text-muted-foreground ring-border",
-            }
-          : {
-              label: status ?? "Unknown",
-              className: "bg-muted text-foreground ring-border",
-            };
+const STATUS_PILL_CLASSES: Record<string, string> = {
+  Verified: "bg-success/15 text-success ring-success/25",
+  Recalled: "bg-primary/15 text-primary ring-primary/25",
+};
 
+function StatusPill({ label }: { label: string }) {
   return (
     <span
-      className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] ring-1 ${config.className}`}
+      className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] ring-1 ${STATUS_PILL_CLASSES[label] ?? "bg-muted text-foreground ring-border"}`}
     >
-      {config.label}
+      {label}
     </span>
   );
 }
@@ -631,6 +616,7 @@ export default async function Home({
   const result = rawQuery ? await resolveLink(rawQuery) : undefined;
   const resolved = result?.ok ? result.data : undefined;
   const isVerified = resolved?.blockchain?.verified === true;
+  const passportStatus = statusLabel(resolved?.status, isVerified);
   const chainLabel = resolved?.passport?.chainId
     ? (CHAIN_NAMES[resolved.passport.chainId] ?? `Chain ${resolved.passport.chainId}`)
     : "Pending";
@@ -689,7 +675,7 @@ export default async function Home({
               </p>
               <div className="mt-6 grid grid-cols-3 gap-3">
                 <SummaryTile label="Resolver" value="Live" />
-                <SummaryTile label="Passport" value={resolved?.status ?? "Ready"} />
+                <SummaryTile label="Passport" value={resolved ? passportStatus : "Ready"} />
                 <SummaryTile label="Evidence" value={isVerified ? "Verified" : "Review"} />
               </div>
             </div>
@@ -795,7 +781,7 @@ export default async function Home({
                         : result.error}
                     </p>
                   </div>
-                  {result.ok ? <StatusPill status={resolved?.status} onChain={isVerified} /> : null}
+                  {result.ok ? <StatusPill label={passportStatus} /> : null}
                 </div>
 
                 {result.ok ? (
