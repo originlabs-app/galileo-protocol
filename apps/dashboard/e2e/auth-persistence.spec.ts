@@ -45,10 +45,8 @@ test.describe("Dashboard auth persistence", () => {
     expect(refreshResponse.ok()).toBe(true);
     expect(retriedStatsResponse.ok()).toBe(true);
 
-    const statValue = page.locator(".text-4xl.font-semibold").first();
-    await expect(
-      page.locator(".text-4xl.font-semibold").first(),
-    ).not.toHaveText("\u2014", { timeout: 10_000 });
+    const statValue = page.locator("dl dd span").first();
+    await expect(statValue).not.toHaveText("\u2014", { timeout: 10_000 });
     await expect(page.getByText("Welcome back, admin@galileo.test")).toBeVisible();
 
     await page.reload();

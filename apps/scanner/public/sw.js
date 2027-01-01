@@ -6,14 +6,21 @@ const CACHE_NAME = "galileo-scanner-v2";
 // Static assets to pre-cache on install
 const PRECACHE_URLS = ["/", "/scan", "/manifest.json"];
 
+// A cached page only opens offline if its scripts and styles are cached too
+async function precache() {
+  const cache = await caches.open(CACHE_NAME);
+  await cache.addAll(PRECACHE_URLS);
+
+  const pages = await Promise.all(
+    ["/", "/scan"].map(async (url) => (await cache.match(url)).text()),
+  );
+  const assets = pages.join("\n").match(/\/_next\/static\/[^"'\\\s<>]+/g) ?? [];
+  await cache.addAll([...new Set(assets)]);
+}
+
 // Cache-first for static assets, network-first for API calls
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
-      .then(() => self.skipWaiting()),
-  );
+  event.waitUntil(precache().then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {

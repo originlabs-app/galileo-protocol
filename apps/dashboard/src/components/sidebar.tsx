@@ -49,8 +49,8 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="flex h-screen w-72 shrink-0 flex-col border-r border-white/10 bg-[#000810]/82 backdrop-blur-xl">
-      <div className="flex h-20 shrink-0 items-center border-b border-white/10 px-6">
+    <aside className="flex shrink-0 flex-col border-b border-white/10 bg-[#000810]/82 backdrop-blur-xl lg:w-72 lg:border-r lg:border-b-0">
+      <div className="flex h-14 shrink-0 items-center border-b border-white/10 px-5 lg:h-20 lg:px-6">
         <Link
           href="/dashboard"
           className="text-3xl font-extralight tracking-[-0.04em] text-white"
@@ -59,7 +59,7 @@ export function Sidebar() {
         </Link>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-1 px-3 py-4">
+      <nav className="flex gap-1 px-2 py-2 lg:flex-1 lg:flex-col lg:px-3 lg:py-4">
         {navItems
           .filter(
             (item) =>
@@ -76,7 +76,7 @@ export function Sidebar() {
                 key={item.label}
                 href={item.href}
                 className={cn(
-                  "group flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition-colors",
+                  "group flex flex-1 flex-col items-center gap-1 rounded-md py-2 text-[11px] transition-colors lg:flex-none lg:flex-row lg:gap-3 lg:px-3 lg:py-2.5 lg:text-sm",
                   isActive
                     ? "border border-cyan-300/20 bg-cyan-300/10 text-cyan-100"
                     : "text-white/68 hover:bg-white/7 hover:text-white",
@@ -93,11 +93,11 @@ export function Sidebar() {
             );
           })}
 
-        <div className="flex-1" />
+        <div className="hidden flex-1 lg:block" />
 
         <button
           onClick={handleLogout}
-          className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm text-white/62 transition-colors hover:bg-white/7 hover:text-white"
+          className="flex flex-1 flex-col items-center gap-1 rounded-md py-2 text-[11px] text-white/62 transition-colors hover:bg-white/7 hover:text-white lg:flex-none lg:flex-row lg:gap-3 lg:px-3 lg:py-2.5 lg:text-sm"
         >
           <LogOut className="size-4" />
           Logout

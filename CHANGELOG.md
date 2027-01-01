@@ -20,6 +20,8 @@ galileoprotocol.io.
 ### Fixed
 - **Homepage header** — The depth indicator no longer sits behind the Galileo name
 - **Security contact link** — The issue menu opens the current security policy
+- **Dashboard on phones and tablets** — The menu moves to the top of the screen instead of covering the page
+- **Offline scan page** — The verifier keeps the files of its scan page, so it opens without a network
 
 ## [2026-10-22] — Website Navigation & Search
 
