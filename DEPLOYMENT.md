@@ -88,7 +88,7 @@ Set `FAUCET_ENABLED=false` in `apps/api/.env` and restart the API to disable wit
 
 ## Post-Deployment TODOs
 
-These steps are required before the first product can be minted end-to-end:
+These steps remain before products can be transferred on-chain:
 
 - [ ] **Add trusted issuer** — register Galileo's issuer DID in `GalileoTrustedIssuersRegistry` so identity claims are accepted
 - [ ] **Register brand identities** — each brand deploying products must have an on-chain identity in `GalileoIdentityRegistry`
@@ -101,15 +101,14 @@ These steps are required before the first product can be minted end-to-end:
 
 ### Mint a product token (API)
 
-The minting service at `apps/api/src/services/blockchain/` handles the full lifecycle:
+Create a product, then mint it as a brand administrator:
 
-```ts
-// Deploy a new product token
-await mintingService.deployProductToken({ gtin, serial, brandId });
-
-// Issue DPP to consumer wallet
-await mintingService.issueToken({ tokenAddress, recipientAddress });
+```http
+POST /products/:id/mint
 ```
+
+The service in `apps/api/src/services/blockchain/` deploys one compliance contract and one `GalileoToken` for the
+product, then stores the contract address and the transaction hash on its passport.
 
 Configuration is read from `contracts/deployments/base-sepolia.json` at startup — no hardcoded addresses in application code.
 The API minting service embeds the compiled `GalileoCompliance` and
@@ -151,7 +150,3 @@ and the RPC points to Base Sepolia:
 ```bash
 node scripts/check-base-sepolia-readiness.mjs
 ```
-
-Identity registry role administration is intentionally kept outside public
-documentation. Operators should use the internal runbook and secret manager for
-custody, approvals, and one-time role grants.

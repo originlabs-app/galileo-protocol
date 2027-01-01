@@ -34,7 +34,7 @@ pragma solidity >=0.8.17 <0.9.0;
  *      }
  *      ```
  *
- * @custom:security-contact security@galileoprotocol.io
+ * @custom:security-contact https://github.com/originlabs-app/galileo-protocol/security/advisories/new
  */
 library IdentityEvents {
     // ═══════════════════════════════════════════════════════════════════════════

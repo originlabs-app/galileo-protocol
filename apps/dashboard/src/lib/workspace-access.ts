@@ -57,7 +57,7 @@ export function evaluateWorkspaceAccess(user: WorkspaceUser | null) {
     blockingItems.push({
       title: "Role approval required",
       detail:
-        "This account can authenticate, but only ADMIN, BRAND_ADMIN, and OPERATOR can enter the pilot workspace.",
+        "This account can authenticate, but only ADMIN, BRAND_ADMIN, and OPERATOR can enter the workspace.",
     });
   }
 
@@ -70,7 +70,7 @@ export function evaluateWorkspaceAccess(user: WorkspaceUser | null) {
     blockingItems.push({
       title: "Brand assignment required",
       detail:
-        "Your account is signed in, but it is not assigned to the pilot brand workspace yet.",
+        "Your account is signed in, but it is not assigned to the brand workspace yet.",
     });
   }
 
@@ -83,7 +83,7 @@ export function evaluateWorkspaceAccess(user: WorkspaceUser | null) {
     infoItems.push({
       title: "Wallet optional for now",
       detail:
-        "Email and password access is enough for the demo room. Link a wallet when signature-based actions are needed.",
+        "Email and password access is enough to start. Link a wallet when signature-based actions are needed.",
     });
   }
 

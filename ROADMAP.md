@@ -125,11 +125,10 @@ All features shipped across the initial development cycle.
 - ✅ Verify deployment manifest and public contract references
 - ✅ Fund the minting wallet on Base Sepolia
 - ✅ Execute and record a first product mint
-- ✅ Record public evidence:
-  - Minting wallet: `0xf9e9633D6f23dEa639B64c5A16b5BB22636599B9`
-  - Token: `0x11ef46e76ae5fbd0b14e29ac7b1fd93ad5ea01f9`
-  - Compliance: `0x688e071B5C7C09c7A9aA6fF0fdd204AD8a7a95Ee`
-  - Mint transaction: `0x9cca203f8c3d988ac79bd5ea5c17cfd23a76d0d1393f32e0fb0f82875ccbc026`
+- ✅ Minting wallet: `0xf9e9633D6f23dEa639B64c5A16b5BB22636599B9`
+- ✅ Token: `0x11ef46e76ae5fbd0b14e29ac7b1fd93ad5ea01f9`
+- ✅ Compliance: `0x688e071B5C7C09c7A9aA6fF0fdd204AD8a7a95Ee`
+- ✅ Mint transaction: `0x9cca203f8c3d988ac79bd5ea5c17cfd23a76d0d1393f32e0fb0f82875ccbc026`
 
 ### Identity Roles 📋
 - 📋 Redeploy `GalileoIdentityRegistry` with the trusted-issuer check
@@ -163,7 +162,7 @@ All features shipped across the initial development cycle.
 
 ### Developer Tools 🔄
 - ✅ **Gas estimator** — Preview the cost of minting, transferring, and recalling a product
-- ✅ **Developer faucet** — Testnet ETH for developers on Base Sepolia, rate-limited by wallet address
+- ✅ **Developer faucet** — Testnet ETH for developers on Base Sepolia, rate-limited by wallet and IP address
 - 📋 **Bridge page** — Move testnet ETH to Base Sepolia from the website
 
 ---
@@ -280,7 +279,7 @@ All features shipped across the initial development cycle.
 - 💡 Docker images on GitHub Container Registry
 
 ### Community & Governance
-- 💡 Technical Steering Committee: 3–5 members, max 2 seats per organization (anti-dominance rule)
+- 💡 Technical Steering Committee: 11 seats, max 2 per organization (anti-dominance rule)
 - 💡 Discord server and developer mailing list
 - 💡 Public bug bounty program
 - 💡 Design partner program: 2–3 mid-market luxury brands for the initial pilot

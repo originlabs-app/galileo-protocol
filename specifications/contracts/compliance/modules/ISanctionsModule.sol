@@ -45,7 +45,7 @@ import "../IComplianceModule.sol";
  *
  * Reference: Chainalysis Oracle Documentation
  * Specification: GSPEC-COMPLIANCE-009
- * @custom:security-contact security@galileoprotocol.io
+ * @custom:security-contact https://github.com/originlabs-app/galileo-protocol/security/advisories/new
  */
 interface ISanctionsModule is IComplianceModule {
     // ═══════════════════════════════════════════════════════════════════════════

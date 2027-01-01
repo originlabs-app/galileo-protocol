@@ -29,7 +29,7 @@ import {IGalileoIdentityRegistry} from "../interfaces/identity/IIdentityRegistry
  *
  *      Specification: GSPEC-TOKEN-001
  *
- * @custom:security-contact security@galileoprotocol.io
+ * @custom:security-contact https://github.com/originlabs-app/galileo-protocol/security/advisories/new
  */
 contract GalileoToken is IGalileoToken, AccessControlEnumerable {
     // ============ Constructor Config ============

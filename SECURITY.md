@@ -44,7 +44,7 @@
 
 ### CI/CD Security
 - pnpm install --frozen-lockfile (deterministic installs)
-- Exact semver pinning on all dependencies
+- Dependency versions locked by `pnpm-lock.yaml`
 - E2E tests run in CI with production API build
 - Test database isolation (galileo_test)
 

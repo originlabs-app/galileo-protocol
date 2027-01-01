@@ -38,7 +38,7 @@ import {IAccessControlEnumerable} from "@openzeppelin/contracts/access/IAccessCo
  *      Implements: GSPEC-INFRA-001 (RBAC Framework Specification)
  *      References: ERC-3643 (T-REX), OpenZeppelin AccessControl v5.x
  *
- * @custom:security-contact security@galileoprotocol.io
+ * @custom:security-contact https://github.com/originlabs-app/galileo-protocol/security/advisories/new
  */
 interface IGalileoAccessControl is IAccessControlEnumerable {
     // ═══════════════════════════════════════════════════════════════════════════

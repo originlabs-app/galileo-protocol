@@ -35,7 +35,7 @@ import {IModularCompliance} from "@erc3643org/erc-3643/contracts/compliance/modu
  *
  * Reference: ERC-3643 T-REX v4.1.3 (extended)
  * Specification: GSPEC-COMPLIANCE-002
- * @custom:security-contact security@galileoprotocol.io
+ * @custom:security-contact https://github.com/originlabs-app/galileo-protocol/security/advisories/new
  */
 interface IGalileoCompliance is IModularCompliance {
     // ═══════════════════════════════════════════════════════════════════════════

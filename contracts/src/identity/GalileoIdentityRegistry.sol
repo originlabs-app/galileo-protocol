@@ -39,7 +39,7 @@ import {IGalileoTrustedIssuersRegistry} from "../interfaces/identity/ITrustedIss
  *
  *      Specification: GSPEC-IDENTITY-006
  *
- * @custom:security-contact security@galileoprotocol.io
+ * @custom:security-contact https://github.com/originlabs-app/galileo-protocol/security/advisories/new
  */
 contract GalileoIdentityRegistry is IGalileoIdentityRegistry, AccessControlEnumerable {
     // ============ Roles ============

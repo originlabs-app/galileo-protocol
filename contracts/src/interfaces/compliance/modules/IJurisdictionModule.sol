@@ -40,7 +40,7 @@ import "../IComplianceModule.sol";
  *
  * Reference: ERC-3643 CountryAllowModule / CountryRestrictModule patterns
  * Specification: GSPEC-JURISDICTION-001
- * @custom:security-contact security@galileoprotocol.io
+ * @custom:security-contact https://github.com/originlabs-app/galileo-protocol/security/advisories/new
  */
 interface IJurisdictionModule is IComplianceModule {
     // ═══════════════════════════════════════════════════════════════════════════

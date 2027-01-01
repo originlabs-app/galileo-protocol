@@ -48,7 +48,7 @@ import {IIdentityRegistryStorage} from "@erc3643org/erc-3643/contracts/registry/
  *      - storedIdentity(address) returns (IIdentity) - Get stored identity
  *      - storedInvestorCountry(address) returns (uint16) - Get stored country
  *
- * @custom:security-contact security@galileoprotocol.io
+ * @custom:security-contact https://github.com/originlabs-app/galileo-protocol/security/advisories/new
  */
 interface IGalileoIdentityRegistryStorage is IIdentityRegistryStorage {
     // ═══════════════════════════════════════════════════════════════════════════

@@ -36,7 +36,7 @@ pragma solidity ^0.8.20;
  *      5. After transfer, compliance.transferred() notifies all modules
  *
  * Reference: ERC-3643 T-REX v4.1.3
- * @custom:security-contact security@galileoprotocol.io
+ * @custom:security-contact https://github.com/originlabs-app/galileo-protocol/security/advisories/new
  */
 
 import {IModularCompliance} from "@erc3643org/erc-3643/contracts/compliance/IModularCompliance.sol";

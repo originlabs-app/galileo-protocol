@@ -76,7 +76,7 @@ const KNOWN_TAGS = new Set<string>([
 
 function parseChangelog(raw: string): Release[] {
   // A list item may continue on indented lines in the Markdown source.
-  const lines = raw.replace(/\n {2,}(?=[^\s*-])/g, ' ').split('\n');
+  const lines = raw.replace(/`/g, '').replace(/\n {2,}(?=[^\s*-])/g, ' ').split('\n');
 
   // Find indices of all ## release headers
   const releaseStarts: number[] = [];

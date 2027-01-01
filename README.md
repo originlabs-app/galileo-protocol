@@ -49,7 +49,7 @@ The Galileo Protocol provides specifications for Digital Product Passports, dece
 
 ## Architecture & Tech Stack
 
-**Turborepo** monorepo using **pnpm** (exact semver pinned):
+**Turborepo** monorepo using **pnpm** (versions locked by `pnpm-lock.yaml`):
 - **API**: Fastify 5 server, Prisma 7, PostgreSQL
 - **Dashboard**: Next.js app, shadcn/ui, Playwright e2e tests
 - **Scanner**: Next.js PWA with QR scanning (barcode-detector), material composition display, GS1 deep links
@@ -121,10 +121,11 @@ export DATABASE_URL_TEST="postgresql://YOUR_USER@localhost:5432/galileo_test"
 env DATABASE_URL="$DATABASE_URL_TEST" pnpm db:push
 
 pnpm test                                      # Unit and integration tests
+pnpm --filter @galileo/dashboard exec playwright install chromium
 pnpm --filter @galileo/dashboard test:e2e      # Browser tests
 (cd contracts && forge test)                   # Smart contract tests, requires Foundry
 pnpm typecheck && pnpm lint
-NEXT_PUBLIC_RESOLVER_BASE_URL=http://localhost:4000 pnpm build
+NEXT_PUBLIC_API_URL=http://localhost:4000 NEXT_PUBLIC_RESOLVER_BASE_URL=http://localhost:4000 pnpm build
 ```
 
 ---
@@ -133,7 +134,7 @@ NEXT_PUBLIC_RESOLVER_BASE_URL=http://localhost:4000 pnpm build
 
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
-| POST | `/auth/register` | public | Create account (+ optional brand) |
+| POST | `/auth/register` | public | Create account (an administrator assigns the brand) |
 | POST | `/auth/login` | public | Login (sets httpOnly cookies) |
 | POST | `/auth/logout` | authenticated | Clear cookies |
 | POST | `/auth/refresh` | cookie | Refresh access token |
@@ -161,8 +162,8 @@ NEXT_PUBLIC_RESOLVER_BASE_URL=http://localhost:4000 pnpm build
 | GET | `/01/:gtin/21/:serial` | public | GS1 Digital Link resolver (JSON-LD) |
 | GET | `/audit-log` | ADMIN | Audit log entries (paginated) |
 | GET | `/audit-log/export` | ADMIN | Export audit log (CSV/JSON) |
-| POST | `/webhooks` | ADMIN | Register webhook subscription |
-| GET | `/webhooks` | ADMIN | List webhook subscriptions |
+| POST | `/webhooks` | BRAND_ADMIN+ | Register webhook subscription |
+| GET | `/webhooks` | BRAND_ADMIN+ | List webhook subscriptions |
 
 ---
 

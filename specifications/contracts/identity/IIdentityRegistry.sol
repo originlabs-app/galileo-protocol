@@ -31,7 +31,7 @@ import {IIdentityRegistry} from "@erc3643org/erc-3643/contracts/registry/interfa
  *      - identity(address) returns (IIdentity) - Get user's identity contract
  *      - investorCountry(address) returns (uint16) - Get user's country code
  *
- * @custom:security-contact security@galileoprotocol.io
+ * @custom:security-contact https://github.com/originlabs-app/galileo-protocol/security/advisories/new
  */
 interface IGalileoIdentityRegistry is IIdentityRegistry {
     // ═══════════════════════════════════════════════════════════════════════════

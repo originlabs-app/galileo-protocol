@@ -48,7 +48,7 @@ Index: `slug`
 | Column | Type | Notes |
 |--------|------|-------|
 | `id` | String (cuid) | PK |
-| `gtin` | String | GTIN-13 or GTIN-14 input with check digit, stored as 14 digits |
+| `gtin` | String | GTIN-13 or GTIN-14 with check digit, stored as entered |
 | `serialNumber` | String | 1-20 chars: letters, digits, `-` and `.` |
 | `did` | String | UNIQUE, `did:galileo:01:{gtin}:21:{serial}` |
 | `name` | String | max 255 chars |

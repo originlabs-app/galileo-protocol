@@ -30,7 +30,7 @@ pragma solidity >=0.8.17 <0.9.0;
  *
  * Reference: ERC-3643 Module Pattern
  * Specification: GSPEC-COMPLIANCE-001
- * @custom:security-contact security@galileoprotocol.io
+ * @custom:security-contact https://github.com/originlabs-app/galileo-protocol/security/advisories/new
  */
 interface IComplianceModule {
     // ═══════════════════════════════════════════════════════════════════════════
