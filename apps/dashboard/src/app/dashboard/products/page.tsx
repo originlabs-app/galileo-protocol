@@ -328,7 +328,7 @@ export default function ProductsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-serif text-2xl font-semibold text-foreground">
+          <h1 className="font-light tracking-tight text-2xl text-foreground">
             Products
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
@@ -545,7 +545,7 @@ export default function ProductsPage() {
           <div className="rounded-full bg-muted p-4">
             <Package className="size-8 text-muted-foreground" />
           </div>
-          <h2 className="mt-4 font-serif text-xl font-semibold text-foreground">
+          <h2 className="mt-4 font-medium text-xl text-foreground">
             No products yet
           </h2>
           <p className="mt-2 max-w-sm text-sm text-muted-foreground">

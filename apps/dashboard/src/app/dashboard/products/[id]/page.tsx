@@ -515,7 +515,7 @@ export default function ProductDetailPage() {
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
             Passport workspace
           </p>
-          <h1 className="font-serif text-2xl font-semibold text-foreground">
+          <h1 className="font-light tracking-tight text-2xl text-foreground">
             {product.name}
           </h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
@@ -530,7 +530,7 @@ export default function ProductDetailPage() {
           </Button>
           {canAuthorDraft && !isEditing && (
             <>
-              <Button size="sm" onClick={startEditing}>
+              <Button variant="outline" size="sm" onClick={startEditing}>
                 <Edit3 className="size-4" />
                 Edit passport draft
               </Button>
@@ -579,7 +579,7 @@ export default function ProductDetailPage() {
       <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         <Card className="border-border/70">
           <CardHeader>
-            <CardTitle className="font-serif text-lg">
+            <CardTitle className="font-medium text-lg">
               Identity baseline
             </CardTitle>
             <CardDescription>
@@ -605,7 +605,7 @@ export default function ProductDetailPage() {
         {isEditing ? (
           <Card>
             <CardHeader>
-              <CardTitle className="font-serif text-lg">
+              <CardTitle className="font-medium text-lg">
                 Edit passport draft
               </CardTitle>
               <CardDescription>
@@ -689,7 +689,7 @@ export default function ProductDetailPage() {
         ) : (
           <Card>
             <CardHeader>
-              <CardTitle className="font-serif text-lg">
+              <CardTitle className="font-medium text-lg">
                 {passportSectionTitle}
               </CardTitle>
               <CardDescription>
@@ -754,7 +754,7 @@ export default function ProductDetailPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="font-serif text-lg">Linked media</CardTitle>
+          <CardTitle className="font-medium text-lg">Linked media</CardTitle>
           <CardDescription>
             {canAuthorDraft
               ? "Media stays mutable only while the passport remains in DRAFT."
@@ -774,7 +774,7 @@ export default function ProductDetailPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="font-serif text-lg">Record history</CardTitle>
+          <CardTitle className="font-medium text-lg">Record history</CardTitle>
           <CardDescription>
             Lifecycle and authoring updates stay auditable across the full
             passport lifecycle.
@@ -848,7 +848,7 @@ export default function ProductDetailPage() {
       {product.status === "ACTIVE" && (
         <Card className="border-success/30 bg-success/5">
           <CardHeader>
-            <CardTitle className="font-serif text-lg">Public proof</CardTitle>
+            <CardTitle className="font-medium text-lg">Public proof</CardTitle>
             <CardDescription>
               Use this block during demos to move from brand dashboard to public
               verification evidence.
@@ -956,7 +956,7 @@ export default function ProductDetailPage() {
       {product.status === "ACTIVE" && (
         <Card className="border-destructive/30">
           <CardHeader>
-            <CardTitle className="font-serif text-lg">Product actions</CardTitle>
+            <CardTitle className="font-medium text-lg">Product actions</CardTitle>
             <CardDescription>
               Lifecycle actions for active products. These are irreversible.
             </CardDescription>

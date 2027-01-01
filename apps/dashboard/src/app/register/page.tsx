@@ -94,10 +94,10 @@ export default function RegisterPage() {
   if (isAuthenticated) return null;
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
-      <Card className="w-full max-w-md">
+    <div className="ocean-hero flex min-h-screen items-center justify-center px-4 py-10">
+      <Card className="w-full max-w-md bg-[#020c18]/85">
         <CardHeader className="text-center">
-          <CardTitle className="font-serif text-3xl font-semibold">
+          <CardTitle className="font-light tracking-tight text-3xl">
             Create Account
           </CardTitle>
           <CardDescription>
@@ -170,7 +170,7 @@ export default function RegisterPage() {
             </div>
           </CardContent>
 
-          <CardFooter className="flex flex-col gap-4">
+          <CardFooter className="flex flex-col gap-4 pt-3">
             <Button
               type="submit"
               className="w-full"

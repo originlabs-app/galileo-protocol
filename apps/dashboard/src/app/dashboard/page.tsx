@@ -2,15 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  Package,
-  Shield,
-  ArrowRightLeft,
-  CheckCircle,
-  Activity,
-  Radar,
-  Waves,
-} from "lucide-react";
+import { Activity } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { api, ApiError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -125,7 +117,6 @@ export default function DashboardPage() {
   }, [fetchStats]);
 
   const displayName = user?.email ?? "there";
-  const activeBrandName = user?.brand?.name ?? "pilot workspace";
 
   const totalProducts =
     (byStatus.DRAFT ?? 0) +
@@ -138,120 +129,75 @@ export default function DashboardPage() {
     {
       label: "Total Products",
       value: totalProducts,
-      icon: Package,
       trend: trends?.productsCreated,
     },
     {
       label: "Active Passports",
       value: byStatus.ACTIVE ?? 0,
-      icon: Shield,
       trend: undefined,
     },
     {
       label: "Transferred",
       value: byStatus.TRANSFERRED ?? 0,
-      icon: ArrowRightLeft,
       trend: undefined,
     },
     {
       label: "Verifications",
       value: verificationCount,
-      icon: CheckCircle,
       trend: trends?.verifications,
     },
   ];
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="dashboard-panel relative overflow-hidden rounded-lg p-6 sm:p-8">
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-200/70 to-transparent" />
-        <div className="absolute inset-y-0 right-0 hidden w-1/2 bg-[linear-gradient(115deg,transparent,rgba(0,255,255,0.07),transparent_62%)] lg:block" />
-        <div className="relative grid gap-8 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
-          <div>
-            <div className="flex items-center gap-3">
-              <span className="flex size-8 items-center justify-center rounded-md border border-cyan-300/25 bg-cyan-300/10 text-cyan-100">
-                <Waves className="size-4" />
-              </span>
-              <p className="dashboard-kicker">Depth 004 · operator command</p>
-            </div>
-            <h1 className="mt-5 max-w-3xl font-serif text-4xl font-semibold leading-tight text-foreground sm:text-5xl">
-              Welcome back, <span className="bio-text">{displayName}</span>
-            </h1>
-            <p className="mt-4 max-w-2xl text-sm leading-6 text-white/66">
-              {activeBrandName} is live as the active workspace. Monitor passport
-              issuance, lifecycle evidence, and verification signals from one
-              luxury-grade control surface.
-            </p>
-          </div>
-
-          <div className="rounded-lg border border-white/10 bg-black/24 p-5">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="dashboard-kicker">Protocol signal</p>
-                <p className="mt-2 text-2xl font-semibold text-foreground">
-                  {isLoading ? "\u2014" : "Live"}
-                </p>
-              </div>
-              <div className="relative flex size-14 items-center justify-center rounded-lg border border-emerald-300/20 bg-emerald-300/10 text-emerald-200">
-                <Radar className="size-6" />
-                <span className="absolute size-14 animate-ping rounded-lg border border-emerald-300/20" />
-              </div>
-            </div>
-            <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
-              <div className="rounded-md border border-white/8 bg-white/5 p-3">
-                <p className="text-white/45">Active passports</p>
-                <p className="mt-1 text-xl font-semibold text-emerald-200">
-                  {isLoading ? "\u2014" : (byStatus.ACTIVE ?? 0)}
-                </p>
-              </div>
-              <div className="rounded-md border border-white/8 bg-white/5 p-3">
-                <p className="text-white/45">Verifications</p>
-                <p className="mt-1 text-xl font-semibold text-cyan-100">
-                  {isLoading ? "\u2014" : verificationCount}
-                </p>
-              </div>
-            </div>
-          </div>
+      <section className="ocean-hero overflow-hidden rounded-lg border border-white/10 px-6 py-10 sm:px-10 sm:py-14">
+        <p className="inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-[0.6875rem] uppercase tracking-[0.22em] text-white/80">
+          <span className="size-1.5 rounded-full bg-emerald-400" />
+          Galileo Protocol
+        </p>
+        <h1 className="mt-7 text-5xl font-extralight leading-none tracking-[-0.04em] text-white sm:text-7xl">
+          Welcome back,{" "}
+          <span className="mt-4 block break-words text-base font-light leading-6 tracking-normal text-white/80 sm:text-lg">
+            {displayName}
+          </span>
+        </h1>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button asChild size="lg">
+            <Link href="/dashboard/products/new">New product</Link>
+          </Button>
+          <Button
+            asChild
+            size="lg"
+            variant="outline"
+            className="border-white/30 bg-white/5 text-white dark:border-white/30 dark:bg-white/5"
+          >
+            <Link href="/dashboard/products">View products</Link>
+          </Button>
         </div>
       </section>
 
-      {/* Stat cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Key figures */}
+      <dl className="dashboard-panel grid grid-cols-2 rounded-lg lg:grid-cols-4">
         {stats.map((stat) => (
-          <Card key={stat.label} className="overflow-hidden">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="dashboard-kicker">
-                {stat.label}
-              </CardTitle>
-              <div className="rounded-md border border-white/10 bg-white/6 p-2 text-cyan-100">
-                <stat.icon className="size-4" />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-end justify-between gap-2">
-                <p className="text-4xl font-semibold tracking-tight text-foreground">
-                  {isLoading ? "\u2014" : stat.value}
-                </p>
-                {!isLoading && stat.trend && (
-                  <div className="text-cyan-200">
-                    <Sparkline data={stat.trend} />
-                  </div>
-                )}
-              </div>
-              <div className="mt-4 h-px bg-gradient-to-r from-cyan-200/40 via-white/10 to-transparent" />
-            </CardContent>
-          </Card>
+          <div key={stat.label} className="px-6 py-7">
+            <dt className="text-sm text-white/60">{stat.label}</dt>
+            <dd className="mt-3 flex items-end justify-between gap-2">
+              <span className="text-5xl font-extralight tracking-tight text-foreground">
+                {isLoading ? "\u2014" : stat.value}
+              </span>
+              {!isLoading && stat.trend && (
+                <span className="text-cyan-200">
+                  <Sparkline data={stat.trend} />
+                </span>
+              )}
+            </dd>
+          </div>
         ))}
-      </div>
+      </dl>
 
       <Card className="overflow-hidden">
         <CardHeader>
-          <CardTitle className="flex items-center gap-3 text-base font-medium">
-            <span className="flex size-8 items-center justify-center rounded-md border border-cyan-300/20 bg-cyan-300/8 text-cyan-100">
-              <Activity className="size-4" />
-            </span>
-            Recent Activity
-          </CardTitle>
+          <CardTitle className="text-lg font-normal">Recent Activity</CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
@@ -266,7 +212,7 @@ export default function DashboardPage() {
                   className="flex items-center justify-between gap-4 py-4"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="size-2 shrink-0 rounded-full bg-cyan-200 shadow-[0_0_18px_rgba(0,255,255,0.55)]" />
+                    <span className="size-2 shrink-0 rounded-full bg-cyan-200" />
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-foreground">
                         {EVENT_LABELS[event.type] ?? event.type}
@@ -292,15 +238,6 @@ export default function DashboardPage() {
           )}
         </CardContent>
       </Card>
-
-      {/* CTA */}
-      <div className="flex justify-center pb-2">
-        <Button asChild size="lg">
-          <Link href="/dashboard/products">
-            {totalProducts > 0 ? "View products" : "Create your first product"}
-          </Link>
-        </Button>
-      </div>
     </div>
   );
 }

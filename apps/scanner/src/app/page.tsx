@@ -653,34 +653,24 @@ export default async function Home({
               </svg>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-[0.45em] text-primary/85">
+              <p className="text-xs uppercase tracking-[0.3em] text-white/80">
                 Galileo Protocol
               </p>
-              <h1 className="font-serif text-3xl font-semibold tracking-tight lg:text-4xl">
+              <h1 className="font-light text-3xl tracking-tight lg:text-4xl">
                 Verify
               </h1>
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-2 text-xs uppercase tracking-[0.18em] text-muted-foreground">
-            <div className="rounded-lg border border-border/70 bg-background/35 px-4 py-3">
-              Public resolver
-            </div>
-            <div className="rounded-lg border border-border/70 bg-background/35 px-4 py-3">
-              DPP evidence
-            </div>
-            <div className="rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 text-primary">
-              Base Sepolia
-            </div>
-          </div>
+          <p className="text-sm text-white/80">Public test network: Base Sepolia</p>
         </header>
 
         <section className="grid gap-6 lg:grid-cols-[0.92fr_1.08fr]">
           <div className="flex flex-col gap-5">
             <div className="rounded-lg border border-border/80 bg-card/80 p-7 shadow-2xl shadow-black/30 backdrop-blur">
-              <p className="text-xs uppercase tracking-[0.42em] text-primary/85">
+              <p className="text-xs uppercase tracking-[0.3em] text-white/70">
                 Digital Product Passport
               </p>
-              <h2 className="mt-4 max-w-xl font-serif text-5xl font-medium leading-[0.95] tracking-tight">
+              <h2 className="mt-4 max-w-xl font-light text-5xl leading-[0.95] tracking-tight">
                 Public luxury verification, resolved in seconds.
               </h2>
               <p className="mt-5 max-w-2xl text-sm leading-7 text-muted-foreground">
@@ -746,7 +736,7 @@ export default async function Home({
                 <div className="mt-3 flex gap-3">
                   <button
                     type="submit"
-                    className="inline-flex flex-1 items-center justify-center rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-95"
+                    className="inline-flex flex-1 items-center justify-center rounded-lg bg-gradient-to-r from-cyan-500 to-emerald-500 px-4 py-3 text-sm font-medium text-black transition hover:from-cyan-400 hover:to-emerald-400"
                   >
                     Verify link
                   </button>
@@ -784,7 +774,7 @@ export default async function Home({
                     <p className="text-xs uppercase tracking-[0.32em] text-muted-foreground">
                       Verification result
                     </p>
-                    <h2 className="mt-3 font-serif text-4xl font-medium leading-tight">
+                    <h2 className="mt-3 font-light tracking-tight text-4xl leading-tight">
                       {result.ok
                         ? (resolved?.name ?? "Verified product")
                         : "Unable to verify"}

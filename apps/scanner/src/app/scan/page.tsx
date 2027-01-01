@@ -269,7 +269,7 @@ export default function ScanPage() {
           <p className="text-[10px] uppercase tracking-[0.24em] text-primary/80">
             Scanner
           </p>
-          <h1 className="font-serif text-xl font-semibold text-white">
+          <h1 className="font-medium text-xl text-white">
             Galileo Verify
           </h1>
         </div>

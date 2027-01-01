@@ -106,7 +106,7 @@ export default function WebhooksPage() {
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="font-serif text-3xl font-semibold">Webhooks</h1>
+          <h1 className="font-light tracking-tight text-3xl">Webhooks</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Subscribe to product lifecycle events. Deliveries retry with
             exponential backoff up to 5 attempts.
@@ -179,7 +179,7 @@ export default function WebhooksPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="font-serif text-xl">Subscriptions</CardTitle>
+          <CardTitle className="font-medium text-xl">Subscriptions</CardTitle>
           <CardDescription>
             Each subscription receives signed HTTPS POST requests for the
             selected events.

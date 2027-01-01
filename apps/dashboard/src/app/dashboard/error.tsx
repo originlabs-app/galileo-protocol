@@ -21,7 +21,7 @@ export default function DashboardError({
       <div className="rounded-full bg-destructive/10 p-4">
         <AlertTriangle className="size-8 text-destructive" />
       </div>
-      <h2 className="mt-4 font-serif text-xl font-semibold text-foreground">
+      <h2 className="mt-4 font-medium text-xl text-foreground">
         Something went wrong
       </h2>
       <p className="mt-2 max-w-sm text-sm text-muted-foreground">

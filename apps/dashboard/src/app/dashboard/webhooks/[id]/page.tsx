@@ -253,7 +253,7 @@ export default function WebhookDetailPage() {
         <CardHeader>
           <div className="flex items-center justify-between gap-4">
             <div>
-              <CardTitle className="font-serif text-xl">Deliveries</CardTitle>
+              <CardTitle className="font-medium text-xl">Deliveries</CardTitle>
               <CardDescription>
                 Delivered events are removed from the queue on success; only
                 in-flight and retrying events appear here.

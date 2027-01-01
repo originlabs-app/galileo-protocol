@@ -144,7 +144,7 @@ export default function NewProductPage() {
     <div className="mx-auto max-w-2xl">
       <Card>
         <CardHeader>
-          <CardTitle className="font-serif text-2xl">
+          <CardTitle className="font-light tracking-tight text-2xl">
             Create New Product
           </CardTitle>
           <CardDescription>

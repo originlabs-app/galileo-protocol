@@ -65,7 +65,7 @@ export default function DashboardSetupPage() {
             {access.readinessLabel}
           </Badge>
           <div className="space-y-1">
-            <h1 className="font-serif text-3xl font-semibold text-foreground">
+            <h1 className="font-light tracking-tight text-3xl text-foreground">
               Workspace readiness
             </h1>
             <p className="max-w-3xl text-sm text-muted-foreground">

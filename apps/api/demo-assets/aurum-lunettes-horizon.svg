@@ -10,5 +10,5 @@
   <path d="M545 430 C580 405 620 405 655 430" fill="none" stroke="#ece4d0" stroke-width="16" stroke-linecap="round"/>
   <path d="M300 435 H505 M695 435 H900" stroke="#d8bd79" stroke-width="6"/>
   <path d="M315 475 C365 440 430 525 500 465 M700 475 C750 440 815 525 885 465" fill="none" stroke="#9fb0b5" stroke-width="5"/>
-  <text x="600" y="785" fill="#ece4d0" font-family="Georgia, serif" font-size="44" text-anchor="middle">Aurum Lunettes Horizon</text>
+  <text x="600" y="785" fill="#ece4d0" font-family="ui-sans-serif, system-ui, sans-serif" font-weight="300" font-size="44" text-anchor="middle">Aurum Lunettes Horizon</text>
 </svg>
