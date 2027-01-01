@@ -226,6 +226,8 @@ function statusLabel(status: string | undefined, onChain: boolean) {
   switch (status?.toLowerCase()) {
     case "verified":
       return onChain ? "Verified" : "Active";
+    case "active":
+      return "Active";
     case "recalled":
       return "Recalled";
     default:

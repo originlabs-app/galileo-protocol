@@ -26,10 +26,10 @@ const EXPLORER_BASE_URLS: Record<number, string> = {
 /**
  * Maps internal product status to public-safe resolver values.
  * Only ACTIVE and RECALLED are exposed; other statuses are hidden behind 404.
- * This is the state of the record: the on-chain proof is `blockchain.verified`.
+ * An ACTIVE product becomes "verified" when its contract confirms the record.
  */
 const STATUS_MAP: Partial<Record<ProductStatus, string>> = {
-  ACTIVE: "verified",
+  ACTIVE: "active",
   RECALLED: "recalled",
 };
 
@@ -112,8 +112,6 @@ export default async function resolveDigitalLinkRoute(
         });
       }
 
-      const mappedStatus = STATUS_MAP[product.status];
-
       const authoringMetadata = readProductPassportAuthoringMetadata(
         product.passport?.metadata,
       );
@@ -165,7 +163,9 @@ export default async function resolveDigitalLinkRoute(
         gtin: gtin14,
         serialNumber: product.serialNumber,
         category: product.category,
-        status: mappedStatus,
+        status: blockchain?.verified
+          ? "verified"
+          : STATUS_MAP[product.status],
         brand: product.brand
           ? {
               "@type": "Brand",

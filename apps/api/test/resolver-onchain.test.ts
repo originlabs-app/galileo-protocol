@@ -77,13 +77,17 @@ describe("resolver blockchain verification", () => {
     productId = product.id;
   });
 
-  async function resolveBlockchain() {
+  async function resolveProduct() {
     const response = await app.inject({
       method: "GET",
       url: `/01/${GTIN}/21/${SERIAL}`,
     });
     expect(response.statusCode).toBe(200);
-    return response.json().blockchain;
+    return response.json();
+  }
+
+  async function resolveBlockchain() {
+    return (await resolveProduct()).blockchain;
   }
 
   it("verifies a product whose contract carries the same identity", async () => {
@@ -122,6 +126,27 @@ describe("resolver blockchain verification", () => {
       data: { status: "RECALLED" },
     });
     expect((await resolveBlockchain()).verified).toBe(false);
+  });
+
+  it("says \"verified\" only when the contract confirms the product", async () => {
+    verifyOnChain.mockResolvedValue(onChain);
+    expect((await resolveProduct()).status).toBe("verified");
+
+    for (const result of [
+      { ...onChain, isDecommissioned: true },
+      { ...onChain, serialNumber: "SN-OTHER" },
+      { found: false },
+    ]) {
+      verifyOnChain.mockResolvedValue(result);
+      expect((await resolveProduct()).status).toBe("active");
+    }
+
+    verifyOnChain.mockResolvedValue(onChain);
+    await app.prisma.product.update({
+      where: { id: productId },
+      data: { status: "RECALLED" },
+    });
+    expect((await resolveProduct()).status).toBe("recalled");
   });
 
   it("finds a product by either form of its GTIN", async () => {

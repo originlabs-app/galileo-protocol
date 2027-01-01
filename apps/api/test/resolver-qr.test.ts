@@ -172,7 +172,7 @@ describe("Resolver & QR endpoints", () => {
       expect(body.gtin).toBe("0" + activeProductGtin); // 14-digit padded
       expect(body.serialNumber).toBe(activeProductSerial);
       expect(body.category).toBe("Jewelry");
-      expect(body.status).toBe("verified");
+      expect(body.status).toBe("active");
 
       // Passport fields
       expect(body.passport).toBeDefined();
@@ -275,7 +275,7 @@ describe("Resolver & QR endpoints", () => {
       const body = response.json();
       expect(body.name).toBe("Active Resolver Product");
       expect(body.gtin).toBe(gtin14); // always returns 14-digit padded
-      expect(body.status).toBe("verified");
+      expect(body.status).toBe("active");
     });
 
     it("resolves product with original 13-digit GTIN as well", async () => {
@@ -288,7 +288,7 @@ describe("Resolver & QR endpoints", () => {
       expect(response.statusCode).toBe(200);
       const body = response.json();
       expect(body.name).toBe("Active Resolver Product");
-      expect(body.status).toBe("verified");
+      expect(body.status).toBe("active");
     });
 
     it("includes hasMaterialComposition when product has materials in metadata", async () => {
