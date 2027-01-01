@@ -33,8 +33,12 @@ galileoprotocol.io.
   GTIN and serial number as the record, and is still in service. Otherwise it says "Not verified on blockchain"
 - **Verification events** — The public verification endpoint records an event only when the contract matches the product
 - **GTIN lookup** — A product is found with the 13-digit or the 14-digit form of its GTIN, whichever one was recorded
-- **Identity registry** — A claim is accepted only when it comes from the trusted issuer being checked. The registry
-  already deployed on Base Sepolia predates this fix and will be redeployed
+- **Public product page data** — The resolver answers `status: "verified"` only when the contract confirms the product.
+  An active product without that confirmation is now `"active"`
+- **Identity registry** — A claim is accepted only when it comes from the trusted issuer being checked, and a suspended
+  issuer can no longer validate a consent given to another brand
+- **Role claims** — A role that requires a claim accepts it only from a trusted issuer that is not suspended. The identity
+  registry and access control contracts already deployed on Base Sepolia predate these fixes and will be redeployed
 - **Offline scan page** — The scan page opens without a network and says that scanning needs a connection
 - **Offline results** — A saved result is no longer shown without a connection, because the product may have been recalled since
 
@@ -42,7 +46,9 @@ galileoprotocol.io.
 - **Webhooks** — A brand receives only the events of its own products, and targets must be public HTTPS addresses
 - **Public verification endpoint** — Returns only the fields already shown on the public product page
 - **Rate limits** — Sign-in, registration and faucet limits apply per IP address and can no longer be raised with a cookie
-- **Account erasure** — The audit log no longer keeps the account identifier, IP address or email of a deleted account
+- **Account erasure** — The audit log no longer keeps the account identifier, IP address or email of a deleted account.
+  The place and browser of its verifications are erased too, its access token stops working at once, and the entries of
+  an account with a longer email ending the same way are kept
 - **Dependencies** — Next.js, Fastify and the JWT library updated past their published security advisories
 
 ## [2026-10-22] — Website Navigation & Search
