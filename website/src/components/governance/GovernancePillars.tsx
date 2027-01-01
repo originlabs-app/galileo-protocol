@@ -14,8 +14,8 @@ export function GovernancePillars() {
         >
           <h2 className="text-[var(--platinum)] mb-4">Governance Pillars</h2>
           <p className="text-[var(--silver)] max-w-2xl mx-auto">
-            Three interconnected structures ensure balanced decision-making and
-            sustainable growth.
+            The draft charter proposes three structures for balanced
+            decision-making. It has not been ratified yet.
           </p>
         </div>
 
@@ -51,12 +51,13 @@ export function GovernancePillars() {
                 Technical Steering Committee
               </h3>
               <p className="text-[var(--cyan-dim)] text-sm font-medium mb-4 opacity-80">
-                11 Voting Members
+                11 seats proposed, none filled yet
               </p>
               <p className="text-[var(--silver)] text-sm leading-relaxed mb-6 flex-grow">
-                The TSC holds final authority over specification changes, RFC
-                approvals, and technical direction. Composed of elected
-                contributors, appointed industry experts, and founding partners.
+                The TSC would hold final authority over specification changes, RFC
+                approvals, and technical direction. Its seats are planned for
+                elected contributors, appointed industry experts, and founding
+                partners.
               </p>
 
               {/* Stats */}

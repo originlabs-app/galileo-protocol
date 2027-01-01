@@ -66,7 +66,8 @@ export default function ConceptsPage() {
       <h3>Digital Product Passport (DPP)</h3>
       <p>
         A comprehensive data record containing a product&apos;s attributes, provenance,
-        sustainability data, and compliance declarations. Required by ESPR 2027.
+        sustainability data, and regulatory declarations. Introduced in EU law by the
+        ESPR framework regulation.
       </p>
 
       <h3>GTIN (Global Trade Item Number)</h3>
@@ -78,7 +79,7 @@ export default function ConceptsPage() {
       <h3>EPCIS Event</h3>
       <p>
         A standardized record of &quot;what, where, when, why&quot; for supply chain events.
-        Galileo uses EPCIS 2.0 for lifecycle tracking.
+        The Galileo specifications use EPCIS 2.0 for lifecycle tracking.
       </p>
 
       <h2>Infrastructure Concepts</h2>
@@ -99,27 +100,30 @@ export default function ConceptsPage() {
       <p>
         <strong>C</strong>laim hash on-chain, <strong>R</strong>aw data off-chain,
         <strong>A</strong>ccess controlled, <strong>B</strong>linded deletion.
-        Galileo&apos;s approach to GDPR compliance.
+        Galileo&apos;s design pattern for keeping personal data erasable.
       </p>
 
       <h2>Regulatory Terms</h2>
 
       <h3>ESPR</h3>
       <p>
-        Ecodesign for Sustainable Products Regulation. EU law mandating Digital
-        Product Passports for certain product categories starting 2027.
+        Ecodesign for Sustainable Products Regulation, Regulation (EU) 2024/1781.
+        Framework for Digital Product Passports in the EU. The data each product
+        group must carry, and the date, are set by delegated acts. None has been
+        adopted yet for textiles or leather goods.
       </p>
 
       <h3>MiCA</h3>
       <p>
-        Markets in Crypto-Assets Regulation. EU framework for crypto assets
-        effective June 2026, affecting tokenized products.
+        Markets in Crypto-Assets Regulation, the EU framework for crypto-assets.
+        In application since 30 December 2024; the longest transitional period for
+        existing service providers ended on 1 July 2026.
       </p>
 
       <h3>GDPR</h3>
       <p>
         General Data Protection Regulation. Requires personal data minimization
-        and right to erasure, addressed by Galileo&apos;s CRAB model.
+        and grants a right to erasure, which the CRAB model is designed to support.
       </p>
     </>
   );

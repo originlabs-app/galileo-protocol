@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { ArrowLeft } from "lucide-react";
+import remarkGfm from "remark-gfm";
 
 import {
   getSpecCategories,
@@ -11,6 +12,7 @@ import {
   getSpecification,
   capitalizeCategory,
 } from "@/lib/specifications";
+import { createSpecRehypePlugin, hasIllustrativeUrl } from "@/lib/spec-markdown";
 import { SpecMetadata } from "@/components/specifications/SpecMetadata";
 import { JSONSchemaViewer } from "@/components/specifications/JSONSchemaViewer";
 
@@ -187,50 +189,6 @@ const mdxComponents = {
 };
 
 // ============================================================================
-// Content Processing
-// ============================================================================
-
-/**
- * Escape curly braces in markdown content that would be interpreted as JSX.
- * This is necessary because MDX treats {expression} as JSX syntax.
- *
- * Strategy: Escape curly braces that contain variable-like content
- * but preserve code blocks and inline code.
- */
-function escapeJsxInMarkdown(content: string): string {
-  // Split into code blocks and non-code sections
-  const codeBlockRegex = /(```[\s\S]*?```|`[^`\n]+`)/g;
-  const parts = content.split(codeBlockRegex);
-
-  return parts
-    .map((part, index) => {
-      // Keep code blocks as-is (they're at odd indices after split)
-      if (index % 2 === 1) {
-        // This is a code block or inline code
-        // For code blocks, we still need to escape JSX expressions
-        // that would be evaluated by MDX
-        if (part.startsWith("```")) {
-          // Fenced code block - escape curly braces inside
-          const lines = part.split("\n");
-          const lang = lines[0]; // e.g., ```solidity
-          const code = lines.slice(1, -1).join("\n");
-          const closing = lines[lines.length - 1];
-          // Escape {identifier} patterns in code blocks
-          const escapedCode = code.replace(
-            /\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g,
-            "{'$1'}",
-          );
-          return `${lang}\n${escapedCode}\n${closing}`;
-        }
-        return part;
-      }
-      // Escape {identifier} patterns outside code blocks
-      return part.replace(/\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g, "\\{$1\\}");
-    })
-    .join("");
-}
-
-// ============================================================================
 // Page Component
 // ============================================================================
 
@@ -254,10 +212,10 @@ export default async function SpecDetailPage({
 
   const { type, content, metadata } = spec;
 
-  // For markdown files, escape JSX-like expressions
-  // Galileo specs have metadata in bold headers, not YAML frontmatter
-  const markdownContent =
-    type === "markdown" ? escapeJsxInMarkdown(content) : "";
+  const sourceFile = ["specifications", spec.category, spec.subcategory, spec.filename]
+    .filter(Boolean)
+    .join("/");
+  const rehypeSpec = await createSpecRehypePlugin(sourceFile);
 
   return (
     <div className="max-w-4xl">
@@ -284,10 +242,28 @@ export default async function SpecDetailPage({
         type={type}
       />
 
+      {hasIllustrativeUrl(content) && (
+        <p className="mb-8 text-sm text-[var(--platinum-dim)]">
+          URLs on <code>*.galileoprotocol.io</code> subdomains in this document
+          are illustrative and not live yet.
+        </p>
+      )}
+
       {/* Content */}
       {type === "markdown" ? (
         <div className="prose prose-invert max-w-none">
-          <MDXRemote source={markdownContent} components={mdxComponents} />
+          <MDXRemote
+            source={content}
+            components={mdxComponents}
+            options={{
+              mdxOptions: {
+                // Plain Markdown: braces and angle brackets stay as written.
+                format: "md",
+                remarkPlugins: [remarkGfm],
+                rehypePlugins: [rehypeSpec],
+              },
+            }}
+          />
         </div>
       ) : (
         <JSONSchemaViewer content={content} title={metadata.title} />

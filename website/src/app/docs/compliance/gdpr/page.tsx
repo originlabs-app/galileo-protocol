@@ -2,52 +2,62 @@ import { withPageMetadata } from "@/lib/page-metadata";
 export const metadata = withPageMetadata({
   alternates: { canonical: "/docs/compliance/gdpr" },
   title: 'GDPR Guide | Galileo Documentation',
-  description: 'Implementing GDPR compliance with Galileo.',
+  description: 'How the Galileo design keeps personal data off-chain and erasable.',
 });
 
 export default function GDPRGuidePage() {
   return (
     <>
-      <h1>GDPR Compliance Guide</h1>
+      <h1>GDPR Guide</h1>
 
       <p>
-        This guide explains how Galileo enables GDPR-compliant implementations
-        while maintaining blockchain immutability benefits.
+        This guide explains how the Galileo design keeps personal data off-chain,
+        where it can be corrected and deleted. Whoever deploys Galileo remains
+        responsible for the lawfulness of its own processing. This is not legal
+        advice.
       </p>
 
       <h2>The Challenge</h2>
       <p>
         GDPR Article 17 grants data subjects the &quot;right to erasure&quot; (right to be forgotten).
-        This conflicts with blockchain&apos;s immutability. Galileo solves this through
-        architectural separation.
+        Data written to a blockchain cannot be deleted. Galileo is designed around
+        that limit by separating the two kinds of data.
       </p>
 
       <h2>CRAB Model</h2>
       <p>
-        Galileo&apos;s CRAB (Claim-Raw-Access-Blinded) model provides GDPR compliance:
+        The Galileo specifications define the CRAB (Claim-Raw-Access-Blinded) model:
       </p>
 
       <h3>C — Claim Hash On-Chain</h3>
       <p>
-        Only cryptographic hashes are stored on-chain, not personal data:
+        The chain receives product identifiers and references, never names or
+        contact details. In the current contract, the link to the passport is
+        written once, at deployment, and can be read by anyone:
       </p>
-      <pre><code>{`// On-chain: just a hash
-bytes32 dppHash = keccak256(abi.encode(dppContent));
-token.setDPPHash(dppHash);`}</code></pre>
+      <pre><code>{`// Read-only functions of GalileoToken
+token.productDID(); // product identifier
+token.productURI(); // address of the off-chain passport`}</code></pre>
+      <p>
+        The contract has no function that stores a passport hash yet. Wallet
+        addresses are also public on-chain, and can be personal data when they can
+        be linked to a person. The same applies to a hash of personal data.
+      </p>
 
       <h3>R — Raw Data Off-Chain</h3>
       <p>
         Actual personal data lives in off-chain storage that can be deleted:
       </p>
-      <pre><code>{`// Off-chain DPP with personal data
+      <pre><code>{`// Fictional example of an off-chain record
 {
-  "ownerName": "Jean Dupont",  // Deletable
-  "email": "jean@example.com"   // Deletable
+  "ownerName": "Jane Example",  // Deletable
+  "email": "jane@example.com"   // Deletable
 }`}</code></pre>
 
       <h3>A — Access Controlled</h3>
       <p>
-        Role-based access control limits who can see personal data:
+        The specifications use role-based access control to limit who can see
+        personal data:
       </p>
       <ul>
         <li>Owner: Full access to own data</li>
@@ -57,7 +67,7 @@ token.setDPPHash(dppHash);`}</code></pre>
 
       <h3>B — Blinded Deletion</h3>
       <p>
-        When data is deleted, the hash remains valid but data is gone:
+        When data is deleted, only the on-chain reference remains:
       </p>
       <pre><code>{`// After deletion
 {
@@ -67,26 +77,25 @@ token.setDPPHash(dppHash);`}</code></pre>
   "_deletionReason": "GDPR_REQUEST"
 }`}</code></pre>
 
-      <h2>Implementation Checklist</h2>
+      <h2>What a Deployment Must Provide</h2>
       <ul>
-        <li>Personal data stored off-chain only</li>
-        <li>On-chain contains hashes, not raw data</li>
-        <li>Deletion API implemented</li>
-        <li>Access control enforced</li>
-        <li>Audit trail maintained</li>
-        <li>Data retention policy defined</li>
+        <li>A legal basis and an information notice for each processing activity</li>
+        <li>No personal data in product names, serial numbers or transfer descriptions sent on-chain</li>
+        <li>A data retention policy, audit log included</li>
+        <li>A process for requests from data subjects</li>
+        <li>An impact assessment where required</li>
       </ul>
 
       <h2>Data Subject Rights</h2>
       <table>
         <thead>
-          <tr><th>Right</th><th>Implementation</th></tr>
+          <tr><th>Right</th><th>In the reference API</th></tr>
         </thead>
         <tbody>
-          <tr><td>Access</td><td>API endpoint for data export</td></tr>
-          <tr><td>Rectification</td><td>Update off-chain data, new hash on-chain</td></tr>
-          <tr><td>Erasure</td><td>Delete off-chain, hash remains</td></tr>
-          <tr><td>Portability</td><td>JSON-LD export</td></tr>
+          <tr><td>Access</td><td>Account data export from the dashboard settings</td></tr>
+          <tr><td>Rectification</td><td>Off-chain records can be updated</td></tr>
+          <tr><td>Erasure</td><td>Account deletion from the dashboard settings; on-chain records remain</td></tr>
+          <tr><td>Portability</td><td>Account export in JSON</td></tr>
         </tbody>
       </table>
     </>

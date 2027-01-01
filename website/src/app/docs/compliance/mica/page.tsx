@@ -1,79 +1,106 @@
+import Link from "next/link";
 import { withPageMetadata } from "@/lib/page-metadata";
 export const metadata = withPageMetadata({
   alternates: { canonical: "/docs/compliance/mica" },
   title: 'MiCA Guide | Galileo Documentation',
-  description: 'Preparing for MiCA compliance with Galileo.',
+  description: 'What a Galileo product token is technically, and the MiCA questions to settle before using one.',
 });
 
 export default function MiCAGuidePage() {
   return (
     <>
-      <h1>MiCA Compliance Guide</h1>
+      <h1>MiCA Guide</h1>
 
       <p>
-        Markets in Crypto-Assets (MiCA) becomes fully effective in June 2026.
-        This guide covers how Galileo tokens relate to MiCA requirements.
+        The Markets in Crypto-Assets Regulation (MiCA) is in application in the
+        European Union. This page describes what a Galileo token is technically
+        and lists the questions a project must settle. It is not legal advice.
       </p>
 
-      <h2>Token Classification</h2>
-      <p>
-        Galileo tokens are classified as <strong>utility tokens</strong> under MiCA:
-      </p>
+      <h2>What a Galileo Token Is</h2>
       <ul>
-        <li>Represent ownership rights to physical goods</li>
-        <li>Not designed for investment returns</li>
-        <li>Utility is access to product authenticity data</li>
+        <li>One ERC-3643 contract per product, with a supply of one</li>
+        <li>It represents the passport of a single object</li>
+        <li>Transfers are restricted to wallets with a verified identity</li>
+        <li>Today it exists only on a public test network (Base Sepolia)</li>
       </ul>
 
-      <h2>Whitepaper Requirements</h2>
+      <h2>Classification</h2>
       <p>
-        MiCA requires a whitepaper for crypto-asset offerings. Galileo&apos;s DPP
-        satisfies this requirement:
+        How such a token is classified depends on the use case and the
+        jurisdiction. MiCA excludes crypto-assets that are unique and not
+        fungible, but a serial number alone does not settle the question: what
+        the token gives access to, and how it is offered, count too. See{' '}
+        <a href="https://www.esma.europa.eu/publications-and-data/interactive-single-rulebook/mica/article-2-scope">
+          Article 2 of MiCA
+        </a>
+        .
+      </p>
+
+      <h2>White Paper</h2>
+      <p>
+        A Digital Product Passport describes a product. It does not replace the
+        crypto-asset white paper that MiCA requires for some offers. If a project
+        falls in scope, the white paper is a separate document with its own
+        content and notification rules:
       </p>
       <ul>
-        <li>Issuer identification (brand DID)</li>
-        <li>Rights and obligations (ownership transfer rules)</li>
-        <li>Technology description (ERC-3643, identity system)</li>
-        <li>Risk disclosure (compliance module descriptions)</li>
+        <li>
+          <a href="https://www.esma.europa.eu/publications-and-data/interactive-single-rulebook/mica/article-4-offers-public-crypto-assets-other">
+            Article 4, offers to the public
+          </a>
+        </li>
+        <li>
+          <a href="https://www.esma.europa.eu/publications-and-data/interactive-single-rulebook/mica/article-6-content-and-form-crypto-asset">
+            Article 6, content and form of the white paper
+          </a>
+        </li>
+        <li>
+          <a href="https://www.esma.europa.eu/publications-and-data/interactive-single-rulebook/mica/article-8-notification-crypto-asset-white">
+            Article 8, notification of the white paper
+          </a>
+        </li>
       </ul>
 
-      <h2>CASP Requirements</h2>
+      <h2>Service Providers</h2>
       <p>
-        Crypto-Asset Service Providers must be licensed. Galileo provides:
+        Custody, exchange and transfer services for crypto-assets in scope are
+        reserved for authorized providers, or for financial institutions that used the
+        notification route. Galileo is software and holds no such
+        authorization. The contracts offer two technical controls that an operator
+        can use:
       </p>
       <ul>
-        <li>Service provider claim type (ONCHAINID topic 11)</li>
-        <li>License verification hooks</li>
-        <li>Geographic restriction modules</li>
+        <li>Identity claims required from every recipient</li>
+        <li>An optional module that restricts recipients by country</li>
       </ul>
-
-      <h2>Travel Rule</h2>
       <p>
-        MiCA implements the Travel Rule for transfers greater than 1,000 EUR:
+        Galileo does not implement the exchange of originator and beneficiary data
+        (Travel Rule).
       </p>
-      <pre><code>{`struct TravelRuleData {
-    string originatorName;
-    string originatorAddress;
-    string beneficiaryName;
-    bytes32 originatorIdHash;  // Privacy-preserving
-    bytes32 beneficiaryIdHash;
-}`}</code></pre>
 
-      <h2>Implementation Checklist</h2>
+      <h2>Questions to Settle</h2>
       <ul>
-        <li>DPP includes MiCA whitepaper fields</li>
-        <li>CASP verification implemented</li>
-        <li>Travel Rule data exchange configured</li>
-        <li>Geographic restrictions active</li>
-        <li>Complaint handling process documented</li>
+        <li>Does the token give a right other than access to the passport?</li>
+        <li>Is it offered to the public, and in which countries?</li>
+        <li>Who holds the wallets, the customer or a provider?</li>
+        <li>Can tokens be exchanged for one another or traded as a series?</li>
       </ul>
 
       <h2>Timeline</h2>
       <ul>
-        <li><strong>June 2024</strong> — MiCA enters force (stablecoins)</li>
-        <li><strong>December 2024</strong> — Full application</li>
-        <li><strong>June 2026</strong> — Transition period ends</li>
+        <li><strong>June 2023</strong>: MiCA enters into force</li>
+        <li><strong>30 June 2024</strong>: rules on stablecoins apply</li>
+        <li><strong>30 December 2024</strong>: full application</li>
+        <li><strong>1 July 2026</strong>: end of the longest transitional period for existing service providers</li>
       </ul>
+      <p>
+        Further reading:{' '}
+        <Link href="/blog/2026-08-25-mica-transitional-period-rwa">
+          what the end of the transitional period changes
+        </Link>
+        .
+      </p>
     </>
   );
 }

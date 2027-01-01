@@ -186,6 +186,7 @@ html {
 }
 
 body {
+  overflow-wrap: break-word;
   background: var(--ocean-void);
   color: var(--text-primary);
   font-family: var(--font-satoshi);
@@ -1278,6 +1279,11 @@ code, pre {
   border-color: var(--success);
 }
 
+/* Keeps an anchored heading below the fixed header */
+.prose :is(h1, h2, h3, h4, h5, h6)[id] {
+  scroll-margin-top: 7rem;
+}
+
 /* ============================================
    RESPONSIVE
    ============================================ */
@@ -1285,6 +1291,12 @@ code, pre {
 @media (max-width: 768px) {
   :root {
     --section-padding: 3rem;
+  }
+
+  /* Wide tables scroll inside the page instead of widening it */
+  .prose:not(.prose-blog) table {
+    display: block;
+    overflow-x: auto;
   }
 }
 

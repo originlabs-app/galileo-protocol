@@ -2,8 +2,11 @@ import { withPageMetadata } from "@/lib/page-metadata";
 export const metadata = withPageMetadata({
   alternates: { canonical: "/docs/quick-start" },
   title: "Quick Start | Galileo Documentation",
-  description: "Get started with Galileo in 5 minutes.",
+  description:
+    "Run the Galileo API, dashboard and verifier on your machine and create a first Digital Product Passport.",
 });
+
+const REPO = "https://github.com/originlabs-app/galileo-protocol";
 
 export default function QuickStartPage() {
   return (
@@ -11,109 +14,118 @@ export default function QuickStartPage() {
       <h1>Quick Start</h1>
 
       <p>
-        This guide walks you through the key concepts of Galileo in 5 minutes.
-        By the end, you&apos;ll understand how products are identified, tracked,
-        and transferred using the standard.
+        Run the Galileo API, dashboard and verifier on your machine, then create
+        a first Digital Product Passport. Blockchain writes are off by default,
+        so you need neither a wallet nor test funds.
       </p>
 
-      <h2>1. Product Identity</h2>
-      <p>
-        Every luxury product in Galileo has a unique Decentralized Identifier
-        (DID):
-      </p>
-      <pre>
-        <code>did:galileo:01:00614141123452:21:ABC123DEF456</code>
-      </pre>
-      <p>
-        This DID encodes the GS1 GTIN (product type) and serial number
-        (individual item). It&apos;s globally unique, resolvable, and not
-        controlled by any single party.
-      </p>
-
-      <h2>2. Digital Product Passport</h2>
-      <p>
-        Each product has an associated DPP containing its attributes,
-        provenance, and compliance data:
-      </p>
-      <pre>
-        <code>{`{
-  "@context": "https://vocab.galileoprotocol.io/contexts/galileo.jsonld",
-  "@type": "IndividualProduct",
-  "@id": "did:galileo:01:00614141123452:21:ABC123",
-  "gtin": "00614141123452",
-  "serialNumber": "ABC123",
-  "name": "Capucines MM",
-  "brand": {
-    "@type": "Brand",
-    "name": "Maison Heritage",
-    "@id": "did:galileo:brand:maison-heritage"
-  },
-  "materials": [
-    { "type": "Leather", "origin": "France", "certified": true }
-  ],
-  "carbonFootprint": {
-    "value": 12.5,
-    "unitCode": "KGM"
-  }
-}`}</code>
-      </pre>
-
-      <h2>3. On-Chain Ownership</h2>
-      <p>Ownership is recorded on an EVM blockchain using ERC-3643 tokens:</p>
+      <h2>1. Prerequisites</h2>
       <ul>
-        <li>One token = one physical product (1:1 ratio)</li>
-        <li>Transfers require identity verification (KYC/KYB)</li>
-        <li>Compliance modules enforce jurisdictional rules</li>
+        <li>Node.js 22</li>
+        <li>pnpm 10</li>
+        <li>PostgreSQL 16, running locally</li>
       </ul>
 
-      <h2>4. Lifecycle Events</h2>
-      <p>Every significant event in a product&apos;s life is recorded:</p>
+      <h2>2. Get the code</h2>
+      <pre>
+        <code>{`git clone ${REPO}.git
+cd galileo-protocol
+pnpm install`}</code>
+      </pre>
+
+      <h2>3. Configure the API</h2>
+      <pre>
+        <code>{`createdb galileo_dev
+cp apps/api/.env.example apps/api/.env`}</code>
+      </pre>
+      <p>
+        In <code>apps/api/.env</code>, replace <code>YOUR_USER</code> in{" "}
+        <code>DATABASE_URL</code> with your local PostgreSQL user. The other
+        values are development defaults: change the secrets and the seed
+        password before you expose the API to anyone. Every variable is
+        described in{" "}
+        <a href={`${REPO}/blob/main/apps/api/.env.example`}>.env.example</a>.
+      </p>
+
+      <h2>4. Create the tables and the sample data</h2>
+      <pre>
+        <code>{`pnpm --filter "@galileo/api..." build
+pnpm db:push
+pnpm db:seed
+pnpm db:seed:demo`}</code>
+      </pre>
+      <p>
+        The last command adds a fictional brand, Maison Aurum, with five draft
+        products.
+      </p>
+
+      <h2>5. Start the applications</h2>
+      <pre>
+        <code>pnpm dev</code>
+      </pre>
       <ul>
         <li>
-          <strong>Creation</strong> — Product manufactured
+          Dashboard: <code>http://localhost:3000</code>
         </li>
         <li>
-          <strong>Commission</strong> — Serial number assigned
+          Verifier: <code>http://localhost:3001</code>
         </li>
         <li>
-          <strong>First Sale</strong> — Initial retail purchase
-        </li>
-        <li>
-          <strong>Repair/MRO</strong> — Maintenance events
-        </li>
-        <li>
-          <strong>Resale</strong> — Secondary market transfers
-        </li>
-        <li>
-          <strong>Decommission</strong> — Product retired
+          API: <code>http://localhost:4000</code>, with its reference at{" "}
+          <code>/docs</code>
         </li>
       </ul>
+      <p>Check that the API answers:</p>
+      <pre>
+        <code>curl http://localhost:4000/health</code>
+      </pre>
 
-      <h2>5. Resolution</h2>
-      <p>Anyone can look up a product using its GS1 Digital Link:</p>
+      <h2>6. Create a first passport</h2>
+      <ol>
+        <li>
+          Open the dashboard and sign in as{" "}
+          <code>operator@maison-aurum.example</code> with the password{" "}
+          <code>demo-operator-password-change-me</code>.
+        </li>
+        <li>
+          Open a draft product, for example serial number{" "}
+          <code>AUR-WATCH-001</code>, and mint it.
+        </li>
+        <li>Read its passport through the GS1 Digital Link resolver:</li>
+      </ol>
       <pre>
         <code>
-          https://id.galileoprotocol.io/01/00614141123452/21/ABC123DEF456
+          curl http://localhost:4000/01/03760401230013/21/AUR-WATCH-001
         </code>
       </pre>
       <p>
-        The resolver returns different views based on who&apos;s asking:
-        consumers see authenticity info, brands see full history, regulators see
-        compliance data.
+        The answer is the passport in JSON-LD. Without a configured wallet the
+        mint is simulated, so the passport reports{" "}
+        <code>&quot;verified&quot;: false</code>: no contract exists on a chain.
+        A draft product that is not minted yet returns a 404.
+      </p>
+
+      <h2>7. Go on-chain (optional)</h2>
+      <p>
+        With a funded test wallet, the API deploys one ERC-3643 contract per
+        product on Base Sepolia, a public test network. The{" "}
+        <a href={`${REPO}/blob/main/DEPLOYMENT.md`}>deployment guide</a> lists
+        the variables to set. Never use a wallet that holds real funds.
       </p>
 
       <h2>Next Steps</h2>
       <ul>
         <li>
-          <a href="/docs/concepts">Core Concepts</a> — Deeper dive into
-          terminology
+          <a href="/docs/concepts">Core Concepts</a>: the terms used in the
+          specifications
         </li>
         <li>
-          <a href="/docs/architecture">Architecture</a> — Technical hybrid model
+          <a href="/docs/architecture">Architecture</a>: what is on-chain and
+          what is not
         </li>
         <li>
-          <a href="/docs/identity/did-method">DID Method</a> — Full identity
-          specification
+          <a href={REPO}>Source code on GitHub</a>: applications, contracts and
+          specifications
         </li>
       </ul>
     </>

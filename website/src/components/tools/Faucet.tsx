@@ -49,7 +49,9 @@ export function Faucet() {
   }, []);
 
   useEffect(() => {
-    fetchStatus();
+    void (async () => {
+      await fetchStatus();
+    })();
   }, [fetchStatus]);
 
   async function handleDrip() {
@@ -86,6 +88,14 @@ export function Faucet() {
     }
   }
 
+  const badge = statusLoading
+    ? { label: 'Checking status…', color: '#8899AA' }
+    : !status
+      ? { label: 'Status unavailable', color: '#8899AA' }
+      : status.active
+        ? { label: 'Active', color: '#00FF88' }
+        : { label: 'Inactive', color: '#FF6655' };
+
   const addressValid = isValidAddress(address);
   const canDrip = addressValid && !dripping && (status?.active ?? true);
 
@@ -107,11 +117,11 @@ export function Faucet() {
               <span
                 className="w-1.5 h-1.5 rounded-full animate-pulse"
                 style={{
-                  background: status?.active ? '#00FF88' : '#FF6655',
-                  boxShadow: `0 0 6px ${status?.active ? '#00FF88' : '#FF6655'}`,
+                  background: badge.color,
+                  boxShadow: `0 0 6px ${badge.color}`,
                 }}
               />
-              {status?.active ? 'Active' : 'Inactive'} · Base Sepolia · Chain {CHAIN_ID}
+              {badge.label} · Base Sepolia · Chain {CHAIN_ID}
             </span>
           </div>
 

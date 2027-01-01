@@ -12,29 +12,45 @@ export default function OnchainIDPage() {
 
       <p>
         ONCHAINID provides on-chain identity contracts that store verifiable claims
-        about participants. Galileo uses ONCHAINID for KYC/KYB verification in
-        compliant token transfers.
+        about participants. Galileo uses ONCHAINID to check the
+        recipient of a token transfer.
       </p>
 
       <h2>Claim Topics</h2>
       <p>
-        Galileo defines 12 standard claim topics:
+        Galileo defines 12 standard claim topics. A topic ID is not a small
+        number: it is the keccak256 hash of the topic name, read as a{' '}
+        <code>uint256</code>.
       </p>
+      <pre><code>{`// KYC_BASIC
+uint256(keccak256("galileo.kyc.basic"))
+// = 0xd89b93fafd03b627c912eb1e18654cf100b9b5aad98e9b4f189134ae5581c2f0`}</code></pre>
       <table>
         <thead>
-          <tr><th>Topic ID</th><th>Name</th><th>Purpose</th></tr>
+          <tr><th>Constant</th><th>Hashed name</th><th>Purpose</th></tr>
         </thead>
         <tbody>
-          <tr><td>1</td><td>KYC</td><td>Individual identity verified</td></tr>
-          <tr><td>2</td><td>KYB</td><td>Business identity verified</td></tr>
-          <tr><td>3</td><td>AML</td><td>Anti-money laundering cleared</td></tr>
-          <tr><td>4</td><td>ACCREDITED</td><td>Accredited investor status</td></tr>
-          <tr><td>10</td><td>BRAND_ISSUER</td><td>Authorized to create product DIDs</td></tr>
-          <tr><td>11</td><td>SERVICE_PROVIDER</td><td>Authorized service provider</td></tr>
-          <tr><td>20</td><td>COUNTRY</td><td>Country of residence/registration</td></tr>
-          <tr><td>21</td><td>JURISDICTION</td><td>Regulatory jurisdiction</td></tr>
+          <tr><td>KYC_BASIC</td><td><code>galileo.kyc.basic</code></td><td>Identity document and liveness check</td></tr>
+          <tr><td>KYC_ENHANCED</td><td><code>galileo.kyc.enhanced</code></td><td>Enhanced due diligence on an individual</td></tr>
+          <tr><td>KYB_VERIFIED</td><td><code>galileo.kyb.verified</code></td><td>Business identity verified</td></tr>
+          <tr><td>KYC_EU_MIFID</td><td><code>galileo.kyc.eu.mifid</code></td><td>KYC with MiFID II fields (EU)</td></tr>
+          <tr><td>KYC_US_SEC</td><td><code>galileo.kyc.us.sec</code></td><td>KYC with SEC/FinCEN fields (US)</td></tr>
+          <tr><td>KYC_APAC_SG</td><td><code>galileo.kyc.apac.sg</code></td><td>KYC with MAS fields (Singapore)</td></tr>
+          <tr><td>AUTHORIZED_RETAILER</td><td><code>galileo.luxury.authorized_retailer</code></td><td>Retailer authorized by a brand</td></tr>
+          <tr><td>SERVICE_CENTER</td><td><code>galileo.luxury.service_center</code></td><td>Authorized service center</td></tr>
+          <tr><td>AUTHENTICATOR</td><td><code>galileo.luxury.authenticator</code></td><td>Third-party authenticator</td></tr>
+          <tr><td>AUCTION_HOUSE</td><td><code>galileo.luxury.auction_house</code></td><td>Authorized auction house</td></tr>
+          <tr><td>ORIGIN_CERTIFIED</td><td><code>galileo.heritage.origin_certified</code></td><td>Origin certified</td></tr>
+          <tr><td>AUTHENTICITY_VERIFIED</td><td><code>galileo.heritage.authenticity_verified</code></td><td>Authenticity verified</td></tr>
         </tbody>
       </table>
+      <p>
+        All values are in the <code>GalileoClaimTopics</code> library of the{' '}
+        <a href="https://github.com/originlabs-app/galileo-protocol/blob/main/contracts/src/interfaces/identity/IClaimTopicsRegistry.sol">
+          claim topics contract
+        </a>
+        . The registry administrator chooses which topics a recipient must hold.
+      </p>
 
       <h2>Identity Contract</h2>
       <p>
@@ -70,7 +86,7 @@ export default function OnchainIDPage() {
         TrustedIssuersRegistry:
       </p>
       <ul>
-        <li>KYC providers (Onfido, Jumio, etc.)</li>
+        <li>KYC providers (fictional example: Example KYC Provider)</li>
         <li>Accreditation bodies</li>
         <li>Brand verification services</li>
       </ul>
@@ -78,20 +94,20 @@ export default function OnchainIDPage() {
       <h2>Transfer Verification Flow</h2>
       <ol>
         <li>Token transfer initiated</li>
-        <li>Compliance module queries receiver&apos;s ONCHAINID</li>
-        <li>Required claim topics checked (KYC, COUNTRY, etc.)</li>
-        <li>Issuer validity verified against TrustedIssuersRegistry</li>
+        <li>Identity registry looks up the receiver&apos;s ONCHAINID</li>
+        <li>Each required claim topic checked (for example KYC_BASIC)</li>
+        <li>Issuer checked against TrustedIssuersRegistry, claim validity checked with the issuer</li>
+        <li>Compliance contract consulted</li>
         <li>Transfer approved or rejected</li>
       </ol>
 
       <h2>Privacy Considerations</h2>
       <p>
-        Claims use minimal disclosure:
+        The specification aims for minimal disclosure:
       </p>
       <ul>
         <li>Claim data can be hashed (only hash stored on-chain)</li>
         <li>Actual data stored off-chain with controlled access</li>
-        <li>Zero-knowledge proofs supported for sensitive claims</li>
       </ul>
     </>
   );

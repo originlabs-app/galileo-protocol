@@ -29,6 +29,7 @@ export interface SpecFile {
 export interface SpecContent {
   category: string;
   slug: string;
+  filename: string;
   subcategory?: string;
   type: 'markdown' | 'json' | 'jsonld';
   content: string;
@@ -149,6 +150,7 @@ export async function getSpecification(
   return {
     category: spec.category,
     slug: spec.slug,
+    filename: spec.filename,
     subcategory: spec.subcategory,
     type: spec.type,
     content,
@@ -241,7 +243,7 @@ function parseJSONMetadata(content: string, filename: string): SpecMetadata {
 
     return {
       title,
-      status: 'Standard', // JSON schemas are typically stable
+      status: 'Draft',
       version,
       lastUpdated: '',
       specId: json.$id,

@@ -10,7 +10,7 @@ import { Footer } from '@/components/layout/Footer';
 export const metadata = withPageMetadata({
   alternates: { canonical: "/governance/tsc" },
   title: 'Technical Steering Committee | Galileo Luxury Standard',
-  description: 'The TSC is the meritocratic council that holds final authority over technical decisions for the Galileo Luxury Standard. Learn about seat composition, elections, and responsibilities.',
+  description: 'Proposed structure of the Galileo Technical Steering Committee: 11 seats, none filled yet. Seat composition, elections, and responsibilities set out in the draft charter.',
 });
 
 export default function TSCPage() {

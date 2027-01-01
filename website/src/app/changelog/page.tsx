@@ -75,7 +75,8 @@ const KNOWN_TAGS = new Set<string>([
 ]);
 
 function parseChangelog(raw: string): Release[] {
-  const lines = raw.split('\n');
+  // A list item may continue on indented lines in the Markdown source.
+  const lines = raw.replace(/\n {2,}(?=[^\s*-])/g, ' ').split('\n');
 
   // Find indices of all ## release headers
   const releaseStarts: number[] = [];
@@ -187,6 +188,9 @@ function parseChangelog(raw: string): Release[] {
     }
 
     flushSection();
+
+    // An empty "Unreleased" heading has nothing to tell a reader.
+    if (isUnreleased && sections.length === 0 && descLines.length === 0) continue;
 
     releases.push({
       version,
@@ -473,7 +477,7 @@ export default function ChangelogPage() {
                                               background: style.text + '70',
                                             }}
                                           />
-                                          <span>
+                                          <span className="min-w-0 wrap-anywhere">
                                             {item.headline && (
                                               <strong
                                                 className="font-medium"

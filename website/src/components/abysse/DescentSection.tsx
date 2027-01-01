@@ -59,7 +59,7 @@ const zones: Zone[] = [
     nameFr: 'Zone Hadopélagique',
     color: '#000810',
     message: 'The hadal zone. Stronger evidence. Clearer verification.',
-    feature: 'Permanent Verification',
+    feature: 'Public Verification',
   },
 ];
 
@@ -178,8 +178,8 @@ export function DescentSection() {
           </div>
         )}
 
-        {/* Depth gauge - left side (0m at top, 6000m at bottom) */}
-        <div className="absolute left-6 md:left-12 top-1/2 -translate-y-1/2 flex flex-col items-center gap-6">
+        {/* Depth gauge - left side, in the bottom corner on phones (0m at top, 6000m at bottom) */}
+        <div className="absolute left-6 bottom-8 md:left-12 md:bottom-auto md:top-1/2 md:-translate-y-1/2 flex flex-col items-center gap-3 md:gap-6">
           {/* Depth counter at top */}
           <div className="text-center">
             <div
@@ -196,7 +196,7 @@ export function DescentSection() {
           </div>
 
           {/* Gauge bar - fills from top (surface) to bottom (abyss) */}
-          <div className="relative w-1 h-48 md:h-64 bg-white/10 rounded-full overflow-hidden">
+          <div className="relative w-1 h-24 md:h-64 bg-white/10 rounded-full overflow-hidden">
             {/* Fill from top */}
             <div
               className="absolute top-0 left-0 right-0 rounded-full transition-all duration-300"
@@ -241,8 +241,8 @@ export function DescentSection() {
           </div>
         </div>
 
-        {/* Zone indicator - right side */}
-        <div className="absolute right-6 md:right-12 top-8 text-right">
+        {/* Zone indicator - right side, below the fixed header */}
+        <div className="absolute right-6 md:right-12 top-28 text-right">
           <div className="text-[10px] text-white/30 tracking-[0.3em] uppercase mb-3">
             Current Zone
           </div>

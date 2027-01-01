@@ -15,12 +15,19 @@ export default function DIDMethodPage() {
         created and resolved for luxury products and participants in the Galileo ecosystem.
       </p>
 
+      <p>
+        <em>
+          Fictional example. Every <code>*.galileoprotocol.io</code> address
+          other than <code>www</code> is an illustrative URL, not live yet.
+        </em>
+      </p>
+
       <h2>Method Syntax</h2>
       <pre><code>{`did:galileo:<type>:<identifier>[:<sub-identifier>]
 
 Examples:
 did:galileo:01:00614141123452:21:ABC123     (product)
-did:galileo:brand:louisvuitton              (brand)
+did:galileo:brand:maison-aurelle            (brand)
 did:galileo:customer:0x1234abcd             (customer)`}</code></pre>
 
       <h2>Product DIDs</h2>
@@ -44,7 +51,8 @@ GTIN-14: 01234567890123 (no padding)`}</code></pre>
 
       <h2>Resolution</h2>
       <p>
-        DIDs resolve to DID Documents via the Galileo resolver:
+        The specification resolves a DID to its DID Document through a resolver
+        (illustrative URL, not live yet):
       </p>
       <pre><code>GET https://resolver.galileoprotocol.io/1.0/identifiers/did:galileo:01:00614141123452:21:ABC123</code></pre>
 
@@ -55,17 +63,17 @@ GTIN-14: 01234567890123 (no padding)`}</code></pre>
     "https://vocab.galileoprotocol.io/v1"
   ],
   "id": "did:galileo:01:00614141123452:21:ABC123",
-  "controller": "did:galileo:brand:hermes",
+  "controller": "did:galileo:brand:maison-aurelle",
   "verificationMethod": [{
     "id": "did:galileo:01:00614141123452:21:ABC123#key-1",
     "type": "JsonWebKey2020",
-    "controller": "did:galileo:brand:hermes",
+    "controller": "did:galileo:brand:maison-aurelle",
     "publicKeyJwk": { "kty": "EC", "crv": "P-256", ... }
   }],
   "service": [{
     "id": "did:galileo:01:00614141123452:21:ABC123#dpp",
     "type": "DigitalProductPassport",
-    "serviceEndpoint": "https://dpp.hermes.com/ABC123"
+    "serviceEndpoint": "https://dpp.maison-aurelle.example/ABC123"
   }]
 }`}</code></pre>
 
@@ -98,9 +106,9 @@ GTIN-14: 01234567890123 (no padding)`}</code></pre>
       <h2>Security Considerations</h2>
       <ul>
         <li>DIDs are deterministic from GS1 identifiers — no collision risk</li>
-        <li>Controller change requires multi-sig approval</li>
+        <li>The specification requires multi-sig approval to change a controller</li>
         <li>Key rotation supported via versioned verification methods</li>
-        <li>Post-quantum ready via crypto-agile signature suite</li>
+        <li>The signature suite can be replaced, which leaves room for post-quantum algorithms</li>
       </ul>
     </>
   );

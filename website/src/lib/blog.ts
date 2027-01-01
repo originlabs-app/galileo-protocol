@@ -241,7 +241,7 @@ export function getAllPosts(): BlogPostMeta[] {
       const slug = filename.replace(/\.mdx?$/, '');
       const filePath = path.join(BLOG_DIR, filename);
       const fileContent = fs.readFileSync(filePath, 'utf-8');
-      const { data, content } = matter(fileContent);
+      const { data } = matter(fileContent);
 
       const frontmatter = normalizeFrontmatter(data, filename);
 

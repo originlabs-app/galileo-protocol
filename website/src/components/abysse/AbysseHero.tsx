@@ -227,7 +227,7 @@ export function AbysseHero() {
 
         {/* Protocol badge */}
         <div
-          className="mb-8"
+          className="mb-8 text-center"
           style={{
             opacity: phase >= 2 ? 1 : 0,
             transform: `translateY(${phase >= 2 ? 0 : 20}px)`,
@@ -240,6 +240,9 @@ export function AbysseHero() {
               Galileo Protocol
             </span>
           </div>
+          <p className="mt-3 text-xs tracking-wide text-white/70">
+            Public testnet (Base Sepolia)
+          </p>
         </div>
 
         {/* Main headline */}

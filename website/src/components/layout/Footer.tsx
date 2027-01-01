@@ -417,7 +417,7 @@ export function Footer() {
             <div className="flex items-center gap-2">
               <div className="w-1 h-1 bg-cyan-400/70 rounded-full" />
               <span className="text-[9px] tracking-[0.4em] uppercase text-white/60">
-                ABYSSE · MMXXVI
+                ABYSSE · MMXXVII
               </span>
               <div className="w-1 h-1 bg-cyan-400/70 rounded-full" />
             </div>

@@ -69,7 +69,7 @@ export function ElectionTimeline() {
         >
           <h2 className="text-[var(--platinum)] mb-4">Election Cycle</h2>
           <p className="text-[var(--silver)] max-w-2xl mx-auto">
-            Annual elections ensure fresh perspectives while maintaining continuity through staggered terms.
+            The yearly cycle proposed by the draft charter. No election has been scheduled yet.
           </p>
         </div>
 
@@ -131,7 +131,7 @@ export function ElectionTimeline() {
               <div>
                 <h4 className="font-semibold text-[var(--platinum)] mb-1 group-hover:text-[var(--precision-blue)] transition-colors">Staggered Terms</h4>
                 <p className="text-sm text-[var(--silver)] leading-relaxed">
-                  Only 3 elected seats are up for election each year, ensuring institutional memory
+                  Only 3 elected seats would be up for election each year, ensuring institutional memory
                   and preventing complete turnover. Terms are 2 years, renewable once. After two consecutive terms,
                   a 1-year gap is required before re-election.
                 </p>

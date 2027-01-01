@@ -11,7 +11,7 @@ export const metadata = withPageMetadata({
   alternates: { canonical: "/governance" },
   title: "Governance",
   description:
-    "Explore the Galileo Protocol governance model. A neutral framework enabling competing luxury brands to collaborate on shared authentication infrastructure via the TSC.",
+    "The governance model proposed for the Galileo Protocol: a neutral framework for competing luxury brands, set out in a draft charter that is not ratified yet.",
 });
 
 export default function GovernancePage() {

@@ -67,13 +67,13 @@ const seatTypes = [
     color: "var(--emerald-primary)",
     variant: "default" as const,
     description:
-      "Reserved for founding organizations during the launch phase. Ensures early stewardship while maintaining meritocratic long-term governance.",
+      "Reserved for founding organizations once the charter is ratified. Ensures early stewardship while maintaining meritocratic long-term governance.",
     requirements: [
       "Founding Partner organization",
       "Jointly nominated by partners",
       "Seats convert to elected on expiry",
     ],
-    term: "Sunset after 3 years",
+    term: "Ends 3 years after ratification",
     icon: (
       <svg
         className="w-7 h-7"
@@ -103,8 +103,8 @@ export function SeatTypes() {
         >
           <h2 className="text-[var(--platinum)] mb-4">Seat Composition</h2>
           <p className="text-[var(--silver)] max-w-2xl mx-auto">
-            Three distinct pathways to TSC membership, each serving a unique
-            purpose.
+            Three planned pathways to TSC membership, each serving a unique
+            purpose. All 11 seats are vacant.
           </p>
         </div>
 

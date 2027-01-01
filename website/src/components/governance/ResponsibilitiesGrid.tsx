@@ -106,7 +106,7 @@ const responsibilities = [
   {
     title: "Standards Liaison",
     description:
-      "Represent Galileo in external standards bodies (W3C, GS1, ISO).",
+      "Follow the work of external standards bodies (W3C, GS1, ISO).",
     icon: (
       <svg
         className="w-6 h-6"
@@ -136,8 +136,8 @@ export function ResponsibilitiesGrid() {
         >
           <h2 className="text-[var(--platinum)] mb-4">TSC Responsibilities</h2>
           <p className="text-[var(--silver)] max-w-2xl mx-auto">
-            The Technical Steering Committee holds authority over all technical
-            aspects of the Galileo standard.
+            Once formed, the Technical Steering Committee would hold authority
+            over all technical aspects of the Galileo standard.
           </p>
         </div>
 
@@ -178,7 +178,7 @@ export function ResponsibilitiesGrid() {
           style={{ animationDelay: "600ms" }}
         >
           <p className="text-[var(--silver)] text-sm">
-            Decisions require{" "}
+            Under the draft charter, decisions require{" "}
             <span className="text-[var(--cyan-primary)] font-medium">
               simple majority
             </span>{" "}

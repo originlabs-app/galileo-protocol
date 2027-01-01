@@ -14,7 +14,7 @@ const useCases = [
       "Independent Watchmakers",
       "Certified Dealers",
     ],
-    metrics: { value: "Global", label: "Market reach" },
+    metrics: { value: "Watch", label: "Dedicated schema" },
     visual: (
       <svg viewBox="0 0 120 120" className="w-full h-full">
         <circle
@@ -90,7 +90,7 @@ const useCases = [
     description:
       "Give each product a verifiable record that can support authentication checks across its lifecycle.",
     brands: ["Heritage Maisons", "Global Luxury Groups", "Artisan Ateliers"],
-    metrics: { value: "∞", label: "Traceability depth" },
+    metrics: { value: "Leather", label: "Dedicated schema" },
     visual: (
       <svg viewBox="0 0 120 120" className="w-full h-full">
         <rect
@@ -139,9 +139,9 @@ const useCases = [
     category: "Joaillerie",
     title: "Fine Jewelry",
     description:
-      "Diamond certification, gem provenance, and ethical sourcing - all immutably recorded.",
+      "Gem certificates, provenance, and sourcing statements gathered in one product record.",
     brands: ["High Jewelry Houses", "Estate Dealers", "Certified Gemologists"],
-    metrics: { value: "4C+", label: "Certification depth" },
+    metrics: { value: "Core", label: "Shared schema" },
     visual: (
       <svg viewBox="0 0 120 120" className="w-full h-full">
         <polygon
@@ -194,9 +194,9 @@ const useCases = [
     category: "Art & Collectibles",
     title: "Fine Art",
     description:
-      "Provenance chains for masterpieces. Exhibition history, restoration records, ownership lineage.",
+      "Exhibition history, restoration records, and ownership lineage gathered in one product record.",
     brands: ["Major Auction Houses", "Private Galleries", "Estate Collections"],
-    metrics: { value: "∞", label: "Provenance depth" },
+    metrics: { value: "Core", label: "Shared schema" },
     visual: (
       <svg viewBox="0 0 120 120" className="w-full h-full">
         <rect
@@ -398,8 +398,11 @@ export function UseCasesSection() {
                   {useCase.description}
                 </p>
 
-                {/* Brands */}
-                <div className="mt-6 flex flex-wrap gap-2">
+                {/* Intended audience */}
+                <p className="mt-6 mb-2 text-[10px] text-white/50 uppercase tracking-wider">
+                  Intended for
+                </p>
+                <div className="flex flex-wrap gap-2">
                   {useCase.brands.map((brand) => (
                     <span
                       key={brand}
