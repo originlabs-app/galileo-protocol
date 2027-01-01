@@ -408,7 +408,7 @@ function BlockchainBadge({
           </svg>
         </div>
         <span className="text-sm font-medium text-yellow-400">
-          Blockchain mismatch
+          Not verified on blockchain
         </span>
       </div>
     );

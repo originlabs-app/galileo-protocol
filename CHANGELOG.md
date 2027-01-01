@@ -25,7 +25,8 @@ galileoprotocol.io.
 - **Dashboard on phones and tablets** — The menu moves to the top of the screen instead of covering the page
 - **Website menu on tablets** — The compact menu stays until the full one fits beside the logo
 - **Repeated verification** — Checking the same link again always shows the current result, so a recall is visible at once
-- **Verified label** — The verifier says "Verified" only when the blockchain confirms the record
+- **Verified label** — The verifier says "Verified" only when the product's contract carries the same identifier,
+  GTIN and serial number as the record, and is still in service. Otherwise it says "Not verified on blockchain"
 - **Offline scan page** — The scan page opens without a network and says that scanning needs a connection
 
 ## [2026-10-22] — Website Navigation & Search

@@ -8,7 +8,10 @@ import {
   type BlockchainVerification,
 } from "@galileo/shared";
 import { getPublicClient } from "../../services/blockchain/client.js";
-import { verifyOnChain } from "../../services/blockchain/verify.js";
+import {
+  matchesOnChainRecord,
+  verifyOnChain,
+} from "../../services/blockchain/verify.js";
 
 const CHAIN_NAMES: Record<number, string> = {
   8453: "Base",
@@ -144,7 +147,8 @@ export default async function resolveDigitalLinkRoute(
       const blockchain: BlockchainVerification | null = product.passport?.txHash
         ? {
             verified:
-              product.status === "ACTIVE" && (onChainData?.found ?? false),
+              product.status === "ACTIVE" &&
+              matchesOnChainRecord(product, onChainData),
             txHash: product.passport.txHash,
             tokenId: product.passport.tokenAddress ?? null,
             chain: product.passport.chainId

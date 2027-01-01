@@ -68,11 +68,18 @@ const allowedIdentity = 'Pierre Beunardeau <pierre.beunardeau@originlabs.app>';
 const githubAuthor = 'originlabs-app <pierre.beunardeau@originlabs.app>';
 const githubCommitter = 'GitHub <noreply@github.com>';
 const repository = 'originlabs-app/galileo-protocol';
+// The owner made these two published commits before setting the public email on
+// that computer. Each exception is bound to an exact commit hash, never to a name.
+const reviewedCommits = new Set([
+  '91e4bc948384dc983ed3de4eebdacb8703716cc7',
+  'ccbe32d9db16d47632642c180b031ff0e6dd9a32',
+]);
 const identity = value => `${value?.name} <${value?.email}>`;
 
 export async function auditIdentity(commit, verifyMerge) {
   const { sha, author, committer, parents } = commit;
   if (author === allowedIdentity && committer === allowedIdentity) return [];
+  if (reviewedCommits.has(sha)) return [];
   // Names alone are forgeable. Only GitHub's verified, matching merge object
   // may use the repository owner's account alias and the web-flow committer.
   if (author === githubAuthor && committer === githubCommitter &&

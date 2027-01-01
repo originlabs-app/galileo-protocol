@@ -5,6 +5,7 @@
  * or decommissioning. Returns {found: false} on any RPC/contract error
  * so callers can gracefully degrade when chain is unavailable.
  */
+import { padGtin14 } from "@galileo/shared";
 import { GALILEO_TOKEN_ABI } from "./abi.js";
 import type { VerifyResult } from "./types.js";
 
@@ -62,4 +63,24 @@ export async function verifyOnChain(
   } catch {
     return { found: false };
   }
+}
+
+/**
+ * Whether the contract describes this exact product and is still in service.
+ *
+ * GTINs are compared in their 14-digit GS1 form, because the database keeps the
+ * length typed by the brand. The category is a label, not part of the identity.
+ */
+export function matchesOnChainRecord(
+  product: { did: string; gtin: string; serialNumber: string },
+  onChain: VerifyResult | null,
+): boolean {
+  return (
+    onChain?.found === true &&
+    onChain.isDecommissioned === false &&
+    onChain.productDID === product.did &&
+    onChain.serialNumber === product.serialNumber &&
+    onChain.gtin !== undefined &&
+    padGtin14(onChain.gtin) === padGtin14(product.gtin)
+  );
 }

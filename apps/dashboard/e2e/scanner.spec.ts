@@ -78,7 +78,7 @@ async function createActiveProduct(
 }
 
 async function expectStatusToMatchBlockchain(page: Page) {
-  const evidence = page.getByText(/^(Verified on blockchain|Blockchain mismatch)$/);
+  const evidence = page.getByText(/^(Verified on blockchain|Not verified on blockchain)$/);
   await expect(evidence).toBeVisible();
   const confirmed = (await evidence.textContent()) === "Verified on blockchain";
   await expect(
@@ -183,7 +183,7 @@ test.describe("Scanner — Active product verification", () => {
     ).toBeVisible({ timeout: 15_000 });
     await expectStatusToMatchBlockchain(page);
     await expect(
-      page.getByText(/Verified on blockchain|Blockchain mismatch/),
+      page.getByText(/Verified on blockchain|Not verified on blockchain/),
     ).toBeVisible();
     await expect(page.getByText("Base Sepolia").first()).toBeVisible();
     await expect(page.getByText("Provenance Timeline")).toBeVisible();
@@ -234,7 +234,7 @@ test.describe("Scanner — Offline cache", () => {
       ).toBeVisible({ timeout: 15_000 });
       await expectStatusToMatchBlockchain(page);
       await expect(
-        page.getByText(/Verified on blockchain|Blockchain mismatch/),
+        page.getByText(/Verified on blockchain|Not verified on blockchain/),
       ).toBeVisible();
       await expect(page.getByText("Provenance Timeline")).toBeVisible();
     } finally {

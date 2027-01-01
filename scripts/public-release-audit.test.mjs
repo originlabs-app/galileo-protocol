@@ -37,6 +37,14 @@ test('ordinary contributions require both approved identities', async () => {
   }
 });
 
+test('a reviewed commit is accepted by its exact hash, not by its identity', async () => {
+  const local = 'Pierre Beunardeau <owner@computer.home>';
+  for (const reviewed of ['91e4bc948384dc983ed3de4eebdacb8703716cc7', 'ccbe32d9db16d47632642c180b031ff0e6dd9a32']) {
+    assert.deepEqual(await auditIdentity({ sha: reviewed, parents: [], author: local, committer: local }), []);
+  }
+  assert.ok((await auditIdentity({ sha, parents: [], author: local, committer: local })).length > 0);
+});
+
 test('a GitHub merge requires matching signed API evidence', async () => {
   assert.deepEqual(await auditIdentity(merge, async () => verifiedMerge), []);
   for (const alter of [
