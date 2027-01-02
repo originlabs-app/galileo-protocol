@@ -1,6 +1,6 @@
 # Galileo Protocol — Roadmap
 
-Galileo Protocol is an open-source platform enabling luxury brands to issue blockchain-backed Digital Product Passports (DPPs). Designed around the EU ESPR framework regulation 2024/1781, it combines GS1 Digital Link, W3C Decentralized Identifiers, and ERC-3643 permissioned tokens on Base L2. The project is led by Galileo Network EURL with support from Origin Labs. The open-source stack lets any brand, developer, or reseller take part without vendor lock-in.
+Galileo Protocol is an open-source platform enabling luxury brands to issue blockchain-backed Digital Product Passports (DPPs). Designed around the EU ESPR framework regulation 2024/1781, it combines GS1 Digital Link, W3C Decentralized Identifiers, and ERC-3643 permissioned tokens on Base L2. The project is led by Galileo Network EURL with the support of a software development company. The open-source stack lets any brand, developer, or reseller take part without vendor lock-in.
 
 ## Vision
 
