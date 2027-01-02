@@ -13,11 +13,7 @@
 
 ## Project Stewardship
 
-**Galileo Luxury Standard** is an open-source software project led by **Galileo Network EURL**, based in France, with support from **Origin Labs**.
-
-The project is developed as part of a collaboration between Galileo Network EURL and Origin Labs. Origin Labs provides technical assistance, development support, and repository hosting.
-
-This repository is hosted under the Origin Labs GitHub organization for practical development and maintenance purposes.
+**Galileo Luxury Standard** is an open-source software project led by **Galileo Network EURL**, based in France, with the support of a software development company that provides technical assistance and repository hosting.
 
 ---
 
